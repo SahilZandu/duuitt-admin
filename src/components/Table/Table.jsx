@@ -3,6 +3,7 @@ import SvgIcon from "../../lib/SvgIcon/SvgIcon";
 import Input from "../Input/Input";
 
 const Table = ({ columns, headers, data, actions, rowKey, className }) => {
+    console.log("🚀 ~ Table ~ data:", data)
     const [searchQuery, setSearchQuery] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
     const [filteredData, setFilteredData] = useState([]);
@@ -116,7 +117,7 @@ const Table = ({ columns, headers, data, actions, rowKey, className }) => {
             </table>
 
             {/* Pagination */}
-            {filteredData.length > rowsPerPage && (
+            {filteredData && filteredData?.length > rowsPerPage && (
                 <div className="flex justify-between items-center p-4">
                     <span>
                         Showing {startIndex + 1} to {Math.min(startIndex + rowsPerPage, filteredData?.length)} of{" "}

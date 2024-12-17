@@ -57,7 +57,7 @@ const VendorList = () => {
             <div className="page-header mb-11 flex flex-wrap">
                 <div className="flex-auto">
                     <h1 className="text-[24px] 2xl:text-[32px] font-semibold text-left mb-0">
-                        Duitt Vendor List
+                        Duuitt Vendor List
                     </h1>
                 </div>
                 <div className="flex-initial">

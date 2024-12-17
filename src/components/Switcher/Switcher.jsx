@@ -1,13 +1,13 @@
-import React, { useState } from 'react';
+import { useState } from "react";
 
 const Switcher = ({ initial = false, onClick, disabled = false, disabledMessage = "" }) => {
-    const [isOn, setIsOn] = useState(initial);
-    console.log("🚀 ~ Switcher ~ isOn:", isOn)
+    const [isOn, setIsOn] = useState(initial); // Initialize the state with the 'initial' prop
+    console.log("🚀 ~ Switcher ~ isOn:", isOn);
 
     const toggleSwitch = () => {
-        setIsOn(!isOn);
+        setIsOn(!isOn); // Toggle the internal state
         if (onClick) {
-            onClick(!isOn);
+            onClick(!isOn); // Pass the updated value back to the parent component
         }
     };
 

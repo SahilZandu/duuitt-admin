@@ -48,17 +48,12 @@ const Sidebar = () => {
                             <>
                                 <div
                                     onClick={() => toggleSubmenu(index)}
-                                    style={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        cursor: 'pointer',
-                                        color: '#333',
-                                    }}
+                                    className='flex items-center gap-[10px] text-black'
                                 >
                                     {/* <span style={{ marginRight: '10px' }}>{menu.icon}</span> */}
                                     <MenuIcon name={menu?.icon} size="1em"></MenuIcon>
 
-                                    {menu.name}
+                                    <h6>{menu?.name}</h6>
                                     <span style={{ marginLeft: 'auto' }}>
                                         {activeMenu === index ? <div className="dropdown ml-auto">
                                             <MenuIcon name="dropdown" size="1em"></MenuIcon>
@@ -85,13 +80,6 @@ const Sidebar = () => {
                             <Link
                                 to={menu.slug}
                                 className='flex items-center gap-[10px] text-black'
-                            // style={{
-                            //     textDecoration: 'none',
-                            //     color: menu.isDisabled ? '#ccc' : '#333',
-                            //     pointerEvents: menu.isDisabled ? 'none' : 'auto',
-                            //     display: 'flex',
-                            //     alignItems: 'center',
-                            // }}
                             >
                                 <MenuIcon name={menu?.icon} size="1em"></MenuIcon>
                                 <h4>{menu.name}</h4>

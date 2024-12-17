@@ -5,7 +5,9 @@ import Input from '@/components/Input/Input';
 import Switcher from '@/components/Switcher/Switcher';
 import apiRequest from "@/lib/utils/apiInstance";
 import PhoneNumberInput from '@/components/PhoneNumberInput/PhoneNumberInput';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import Dropdown from '../../../../components/DropDown/DropDown';
+import { toast } from 'react-toastify';
 
 const AddVendor = () => {
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -14,15 +16,20 @@ const AddVendor = () => {
         last_name: '',
         phone: '',
         email: '',
-        restaurant_name: '',
-        status: false,
+        date_of_birth: '',
+        gender: '',
+        is_active: false,
+        // restaurant_name: '',
+        // status: false,
     });
+    console.log("🚀 ~ AddVendor ~ formData:", formData)
     const [errors, setErrors] = useState({});
     console.log("🚀 ~ AddVendor ~ errors:", errors)
     const location = useLocation();
     const queryParams = new URLSearchParams(location.search);
     const isEditVendor = queryParams.get('edit');
     console.log("🚀 ~ AddVendor ~ isEditVendor:", isEditVendor);
+    const navigate = useNavigate();
 
     const validateForm = () => {
         const newErrors = {};
@@ -76,9 +83,10 @@ const AddVendor = () => {
     const handleSwitcherChange = () => {
         setFormData((prev) => ({
             ...prev,
-            status: !prev.status,
+            is_active: !prev.is_active,
         }));
     };
+
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -88,18 +96,29 @@ const AddVendor = () => {
             setIsSubmitting(false);
             return;
         }
+
         try {
+            // Ensure the date is in the YYYY-MM-DD format
+            const formattedDate = new Date(formData.date_of_birth).toISOString().split('T')[0];
+
             const newFormData = {
                 ...formData,
                 name: `${formData.first_name.trim()} ${formData.last_name.trim()}`,
-                status: formData.status ? 1 : 0,
+                date_of_birth: formattedDate,
+                gender: formData.gender,
+                is_active: formData?.is_active ? "true" : "false"
             };
+
+            console.log("🚀 ~ handleSubmit ~ newFormData:", newFormData);
             delete newFormData?.first_name;
             delete newFormData?.last_name;
-            console.log("🚀 ~ handleSubmit ~ newFormData:", newFormData);
 
-            const response = await apiRequest("POST", "/update-profile", newFormData);
-            console.log("🚀 ~ handleSubmit ~ response:", response);
+            // const response = await apiRequest("POST", "/add-profile", newFormData);
+            // console.log("🚀 ~ handleSubmit ~ response:", response);
+            // if (response?.data?.statusCode === 200) {
+            //     toast.success(response?.data?.message);
+            //     navigate('/vendors');
+            // }
         } catch (error) {
             console.error(error);
         } finally {
@@ -107,6 +126,11 @@ const AddVendor = () => {
         }
     };
 
+    const genderOptions = [
+        { value: "male", label: "Male" },
+        { value: "female", label: "Female" },
+        { value: "others", label: "Other" },
+    ];
     return (
         <div className="max-w-full">
             <div className="grid grid-cols-1 gap-20">
@@ -171,6 +195,35 @@ const AddVendor = () => {
                                         </span>
                                     )}
                                 </FormControl>
+                                <FormControl label="Date Of Birth">
+                                    <Input
+                                        name="date_of_birth"
+                                        type="date"
+                                        value={formData?.date_of_birth}
+                                        onChange={handleChange}
+                                    />
+                                    {errors && errors?.date_of_birth && (
+                                        <span className="error">
+                                            {errors?.date_of_birth}
+                                        </span>
+                                    )}
+                                </FormControl>
+                                <FormControl label="Select Gender">
+                                    <Dropdown
+                                        placeholder="Select Gender"
+                                        options={genderOptions}
+                                        value={formData.gender} // Bind formData.gender to the dropdown value
+                                        onChange={(value) => setFormData({ ...formData, gender: value })}
+                                        error={errors.gender} // Display any error for gender
+                                    />
+                                    {errors && errors?.gender && (
+                                        <span className="error">
+                                            {errors?.gender}
+                                        </span>
+                                    )}
+                                </FormControl>
+
+
                                 <FormControl label="Restaurant Name">
                                     <Input
                                         name="restaurant_name"
@@ -187,7 +240,7 @@ const AddVendor = () => {
                                 </FormControl>
                                 <div className="flex items-center mt-4 gap-[10px]">
                                     <Switcher
-                                        checked={formData.status}
+                                        initial={formData.is_active}
                                         onChange={handleSwitcherChange}
                                     />
                                     <span>Active/Inactive Account</span>

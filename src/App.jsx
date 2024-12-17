@@ -25,6 +25,7 @@ import VendorList from './pages/Home/VendorsList/VendorsList'
 import AddVendor from './pages/Home/VendorsList/AddVendor/AddVendor'
 import AllVendorRequest from './pages/Home/VendorRequest/AllVendorRequest/AllVendorRequest'
 import PendingVendorRequest from './pages/Home/VendorRequest/PendingVendorRequest/PendingVendorRequest'
+import EditAllVendorRequest from './pages/Home/VendorRequest/AllVendorRequest/EditAllVendorRequest/EditAllVendorRequest'
 
 function App() {
   return (
@@ -38,6 +39,9 @@ function App() {
           <Route path="vendors/add-vendor" element={<AddVendor />} />
           <Route path="vendor-requests/all" element={<AllVendorRequest />} />
           <Route path="/vendor-requests/pending" element={<PendingVendorRequest />} />
+          <Route path="/edit-vendor-request" element={<EditAllVendorRequest />} />
+
+          
         </Route>
         
         <Route path="*" element={<NotFound />} />
