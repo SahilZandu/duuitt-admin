@@ -3,7 +3,6 @@ import SvgIcon from "../../lib/SvgIcon/SvgIcon";
 import Input from "../Input/Input";
 
 const Table = ({ columns, headers, data, actions, rowKey, className }) => {
-    console.log("🚀 ~ Table ~ data:", data)
     const [searchQuery, setSearchQuery] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
     const [filteredData, setFilteredData] = useState([]);
@@ -127,7 +126,7 @@ const Table = ({ columns, headers, data, actions, rowKey, className }) => {
                         <button
                             onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
                             disabled={currentPage === 1}
-                            className={`px-3 py-1 mx-1 border rounded ${currentPage === 1 ? "bg-gray-300" : ""}`}
+                            className={`px-3 py-1 mx-1 border-slate-200 rounded ${currentPage === 1 ? "bg-gray-300" : ""}`}
                         >
                             Previous
                         </button>
@@ -135,7 +134,7 @@ const Table = ({ columns, headers, data, actions, rowKey, className }) => {
                             <button
                                 key={index}
                                 onClick={() => setCurrentPage(index + 1)}
-                                className={`px-3 py-1 mx-1 border rounded ${currentPage === index + 1 ? "bg-green-600 text-white" : ""
+                                className={`px-3 py-1 mx-1 border-slate-200 rounded ${currentPage === index + 1 ? "bg-green-600 text-white" : ""
                                     }`}
                             >
                                 {index + 1}
@@ -144,7 +143,7 @@ const Table = ({ columns, headers, data, actions, rowKey, className }) => {
                         <button
                             onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
                             disabled={currentPage === totalPages}
-                            className={`px-3 py-1 mx-1 border rounded ${currentPage === totalPages ? "bg-gray-300" : ""}`}
+                            className={`px-3 py-1 mx-1 border-slate-200 rounded ${currentPage === totalPages ? "bg-gray-300" : ""}`}
                         >
                             Next
                         </button>

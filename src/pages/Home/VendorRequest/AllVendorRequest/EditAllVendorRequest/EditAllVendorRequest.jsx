@@ -15,12 +15,12 @@ const EditAllVendorRequest = () => {
     const queryParams = new URLSearchParams(location.search);
 
     const editId = queryParams.get('editId');
-    const requestToUpdate = queryParams.get('requestToUpdate'); // e.g., "Gst", "Pan", etc.
+    const requestToUpdate = queryParams.get('requestToUpdate'); 
     console.log("🚀 ~ EditAllVendorRequest ~ requestToUpdate:", requestToUpdate)
 
     useEffect(() => {
         if (requestToUpdate) {
-            setFormType(requestToUpdate); // Set the form type based on request_to_update
+            setFormType(requestToUpdate); 
         }
     }, [requestToUpdate]);
 
@@ -49,10 +49,8 @@ const EditAllVendorRequest = () => {
 
     return (
         <div className="edit-vendor-page">
-            <h2>Edit Vendor</h2>
             <form onSubmit={handleSubmit}>
                 {renderForm()}
-                <button type="submit">Save</button>
             </form>
         </div>
     );

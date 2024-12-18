@@ -1,9 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const Switcher = ({ initial = false, onClick, disabled = false, disabledMessage = "" }) => {
     const [isOn, setIsOn] = useState(initial); // Initialize the state with the 'initial' prop
-    console.log("🚀 ~ Switcher ~ isOn:", isOn);
 
+    useEffect(() => {
+        if (initial) {
+            setIsOn(initial)
+        }
+    }, [initial]);
+    
     const toggleSwitch = () => {
         setIsOn(!isOn); // Toggle the internal state
         if (onClick) {

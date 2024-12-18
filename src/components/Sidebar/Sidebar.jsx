@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import MenuIcon from '../../lib/MenuIcon/MenuIcon';
+import logo from '@/assets/Images/logo.svg';
 
 const Sidebar = () => {
     const handleLogoeut = () => {
         console.log("logout");
-        
+
     }
     const [menus] = useState([
         { name: "Dashboard", slug: "/dashboard", icon: "home" },
@@ -38,8 +39,8 @@ const Sidebar = () => {
 
     return (
         <div className="sidebar bg-[#F2F2F2] h-full">
-            <div className="logo" style={{ textAlign: 'center' }}>
-                <h1>Duuitt</h1>
+            <div className="h-[60px] 2xl:h-[90px] flex items-center justify-start px-5 2xl:px-5 py-1.5 2xl:py-2 mt-[20px]">
+                <img src={logo}></img>
             </div>
             <ul style={{ listStyle: 'none' }} className='p-[20px]'>
                 {menus.map((menu, index) => (

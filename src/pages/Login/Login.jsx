@@ -4,8 +4,8 @@ import { toast } from "react-toastify";
 import Input from "../../components/Input/Input";
 import FormControl from "@/components/FormControl/FormControl";
 import Button from "@/components/Button/Button";
-import apiRequest from "@/lib/utils/apiInstance";
 import axios from "axios";
+import Cookies from "js-cookie";
 
 const validatePassword = (password) => {
   const trimmedPassword = password?.trim();
@@ -55,9 +55,17 @@ const Login = () => {
     setIsSubmitting(true);
     try {
       const response = await axios.post("https://duuitt.hashsoft.io/admin/", formData);
-      toast.success(response?.data?.message || "Login successful!");
-      // navigate(`/verify-otp?email=${formData?.email}`);
-      navigate(`/dashboard`);
+      console.log("🚀 ~ handleSubmit ~ response:", response)
+      if (response?.data?.statusCode === 200) {
+        toast.success(response?.data?.message || "Admin registered successfully");
+        navigate(`/dashboard`);
+        Cookies.set("authToken", response?.data?.data?.access_token);
+      }
+   
+      if (response?.data?.statusCode === 400) {
+        toast.error(response?.data?.message);
+        setFormData("");
+      }
     } catch (error) {
       console.error(error);
       toast.error("Login failed. Please try again.");

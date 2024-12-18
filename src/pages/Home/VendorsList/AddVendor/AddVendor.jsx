@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Button from '@/components/Button/Button';
 import FormControl from '@/components/FormControl/FormControl';
 import Input from '@/components/Input/Input';
@@ -16,10 +16,11 @@ const AddVendor = () => {
         last_name: '',
         phone: '',
         email: '',
+        password: '',
         date_of_birth: '',
         gender: '',
         is_active: false,
-        // restaurant_name: '',
+        restaurant_name: '',
         // status: false,
     });
     console.log("🚀 ~ AddVendor ~ formData:", formData)
@@ -53,7 +54,7 @@ const AddVendor = () => {
         }
 
         setErrors(newErrors);
-        return Object.keys(newErrors).length === 0; // Return true if no errors
+        return Object.keys(newErrors).length === 0;
     };
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -80,12 +81,54 @@ const AddVendor = () => {
     };
 
 
-    const handleSwitcherChange = () => {
+    const handleSwitcherChange = (value) => {
         setFormData((prev) => ({
             ...prev,
-            is_active: !prev.is_active,
+            is_active: value,
+        }));
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            is_active: undefined,
         }));
     };
+
+    useEffect(() => {
+        const fetchVendorDetails = async () => {
+            if (isEditVendor) {
+                try {
+                    const editId = queryParams.get('editId');
+                    const response = await apiRequest("POST", `/get`, { vendor_id: editId });
+                    const vendorData = response?.data?.data[0];
+                    console.log("🚀 ~ fetchVendorDetails ~ vendorData:", vendorData)
+
+                    const fullName = vendorData?.name || '';
+                    const nameParts = fullName.split(' ');
+                    const firstName = nameParts[0] || '';
+                    const lastName = nameParts.slice(1).join(' ') || '';
+                    const dob = vendorData?.date_of_birth ? new Date(vendorData?.date_of_birth) : null;
+                    const formattedDateOfBirth = dob ? dob.toISOString().split('T')[0] : '';
+
+                    setFormData({
+                        first_name: firstName,
+                        last_name: lastName,
+                        phone: vendorData?.phone ? String(vendorData?.phone) : '',
+                        email: vendorData?.email || '',
+                        password: '',
+                        date_of_birth: formattedDateOfBirth || '',
+                        gender: vendorData?.gender || '',
+                        is_active: vendorData?.is_active || false,
+                        restaurant_name: vendorData?.restaurants[0]?.name || '',
+                    });
+                } catch (error) {
+                    console.error('Error fetching vendor details:', error);
+                }
+            }
+        };
+
+        fetchVendorDetails();
+    }, [isEditVendor]);
+
+
 
 
     const handleSubmit = async (e) => {
@@ -113,12 +156,12 @@ const AddVendor = () => {
             delete newFormData?.first_name;
             delete newFormData?.last_name;
 
-            // const response = await apiRequest("POST", "/add-profile", newFormData);
-            // console.log("🚀 ~ handleSubmit ~ response:", response);
-            // if (response?.data?.statusCode === 200) {
-            //     toast.success(response?.data?.message);
-            //     navigate('/vendors');
-            // }
+            const response = await apiRequest("POST", "/add-profile", newFormData);
+            console.log("🚀 ~ handleSubmit ~ response:", response);
+            if (response?.data?.statusCode === 200) {
+                toast.success(response?.data?.message);
+                navigate('/vendors');
+            }
         } catch (error) {
             console.error(error);
         } finally {
@@ -195,6 +238,23 @@ const AddVendor = () => {
                                         </span>
                                     )}
                                 </FormControl>
+                                {!isEditVendor && (
+                                    <FormControl label="Password">
+                                        <Input
+                                            name="password"
+                                            placeholder="******"
+                                            value={formData?.password}
+                                            onChange={handleChange}
+                                        />
+                                        {errors && errors?.password && (
+                                            <span className="error">
+                                                {errors?.password}
+                                            </span>
+                                        )}
+                                    </FormControl>
+                                )}
+
+
                                 <FormControl label="Date Of Birth">
                                     <Input
                                         name="date_of_birth"
@@ -212,9 +272,9 @@ const AddVendor = () => {
                                     <Dropdown
                                         placeholder="Select Gender"
                                         options={genderOptions}
-                                        value={formData.gender} // Bind formData.gender to the dropdown value
+                                        value={formData.gender}
                                         onChange={(value) => setFormData({ ...formData, gender: value })}
-                                        error={errors.gender} // Display any error for gender
+                                        error={errors.gender}
                                     />
                                     {errors && errors?.gender && (
                                         <span className="error">
@@ -240,11 +300,12 @@ const AddVendor = () => {
                                 </FormControl>
                                 <div className="flex items-center mt-4 gap-[10px]">
                                     <Switcher
-                                        initial={formData.is_active}
-                                        onChange={handleSwitcherChange}
+                                        initial={formData?.is_active}
+                                        onClick={handleSwitcherChange}
                                     />
                                     <span>Active/Inactive Account</span>
                                 </div>
+
                             </div>
                         </div>
                         <Button
