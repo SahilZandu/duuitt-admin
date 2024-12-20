@@ -68,90 +68,77 @@ const Login = () => {
   };
 
   return (
-    <section className="login-content">
-      <style>
-        {`
-          .error {
-            color: red;
-            font-size: 14px;
-            margin-top: 5px;
-          }
-        `}
-      </style>
-
-      <div className="flex flex-wrap  h-screen">
-        {/* Left Side (Form Area) */}
-        <div className="w-full md:w-1/2 flex items-center justify-center bg-slate-300">
-          <div className="w-full max-w-md px-6 py-8">
-            <div className="text-center mb-6">
-              <a href="#" className="font-semibold text-xl text-gray-900">
-                <img
-                  className="mx-auto mb-4"
-                  src="src/assets/Images/logo.svg"
-                  alt="Logo"
-                  width="100"
-                />
-              </a>
-              <h2 className="text-2xl font-bold  mb-2">Sign In</h2>
-              <p className="text-center">Login to stay connected.</p>
-            </div>
-
-            {isSubmitting ? (
-              <Loader />
-            ) : (
-              <form onSubmit={handleSubmit}>
-                <div className="space-y-4">
-                  <div>
-                    <label htmlFor="email" className="block text-sm font-medium ">Email</label>
-                    <input
-                      id="email"
-                      type="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      className="w-full p-2.5 mt-2 border rounded-lg"
-                      placeholder="Enter email"
-                      required
-                    />
-                    {errors?.email && <p className="error">{errors.email}</p>}
-                  </div>
-
-                  {/* Password Field */}
-                  <div>
-                    <label htmlFor="password" className="block text-sm font-medium ">Password</label>
-                    <input
-                      id="password"
-                      type="password"
-                      name="password"
-                      value={formData.password}
-                      onChange={handleChange}
-                      className="w-full p-2.5 mt-2 border rounded-lg"
-                      placeholder="Enter password"
-                      required
-                    />
-                    {errors?.password && <p className="error">{errors.password}</p>}
-                  </div>
-
-                  {/* Submit Button */}
-                  <div className="flex justify-center">
-                    <button
-                      type="submit"
-                      className="py-2 px-4 bg-green-600 text-white rounded-full"
-                    >
-                      {isSubmitting ? "Signing in..." : "Sign In"}
-                    </button>
-                  </div>
-                </div>
-              </form>
-            )}
-          </div>
+    <section className="min-h-screen flex items-center justify-center ">
+      <div className="w-full max-w-md px-6 py-8 bg-white shadow-lg hover:shadow-2xl transition-transform transform hover:-translate-y-2 rounded-lg">
+        <div className="text-center mb-6">
+          <a href="#" className="font-semibold text-xl text-gray-900">
+            <img
+              className="mx-auto mb-4"
+              src="src/assets/Images/logo.svg"
+              alt="Logo"
+              width="100"
+            />
+          </a>
+          <h2 className="text-2xl font-bold mb-2">Sign In</h2>
+          <p className="text-center text-gray-600">Login to stay connected.</p>
         </div>
 
-        {/* Right Side (Background Image Area) */}
-        <div className="w-full md:w-1/2 bg-cover bg-center p-0" style={{ backgroundImage: 'url("src/assets/Images/logo2.png")' }}></div>
+        {isSubmitting ? (
+          <Loader />
+        ) : (
+          <form onSubmit={handleSubmit}>
+            <div className="space-y-4">
+              <div>
+                <label htmlFor="email" className="block text-sm font-medium">
+                  Email
+                </label>
+                <input
+                  id="email"
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  className="w-full p-2.5 mt-2 border rounded-lg"
+                  placeholder="Enter email"
+                  required
+                />
+                {errors?.email && <p className="text-red-500 text-sm mt-2">{errors.email}</p>}
+              </div>
+
+              <div>
+                <label htmlFor="password" className="block text-sm font-medium">
+                  Password
+                </label>
+                <input
+                  id="password"
+                  type="password"
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  className="w-full p-2.5 mt-2 border rounded-lg"
+                  placeholder="Enter password"
+                  required
+                />
+                {errors?.password && <p className="text-red-500 text-sm mt-2">{errors.password}</p>}
+              </div>
+
+              <div className="flex justify-center">
+                <button
+                  type="submit"
+                  className="py-2 w-full px-4 bg-green-600 text-white rounded-full"
+                >
+                  {isSubmitting ? "Signing in..." : "Sign In"}
+                </button>
+              </div>
+            </div>
+          </form>
+        )}
       </div>
     </section>
+
+
   );
+
 };
 
 export default Login;

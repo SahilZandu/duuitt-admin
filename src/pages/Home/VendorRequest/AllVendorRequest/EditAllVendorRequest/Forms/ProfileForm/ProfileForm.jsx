@@ -47,7 +47,7 @@ const ProfileForm = () => {
         <div className="row align-items-center">
           <div className="col">
             <div className="header-title mb-2">
-              <button className="btn btn-grey btn-xs rounded-sm" onClick={redirectBack}>
+              <button className="btn btn-blue-500 btn-xs rounded-full" onClick={redirectBack}>
                 <i className="mdi mdi-arrow-left"></i>
                 <span>Back</span>
               </button>

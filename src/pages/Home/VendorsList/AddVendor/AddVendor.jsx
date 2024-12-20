@@ -174,21 +174,24 @@ const AddVendor = () => {
         { value: "female", label: "Female" },
         { value: "others", label: "Other" },
     ];
-    const redirectBack=()=>{
+    const redirectBack = () => {
         navigate('/vendors')
     }
     return (
         <div className="max-w-full">
-            <div className="page-header">
+            <div className="page-header mb-2">
                 <div className="row align-items-center">
                     <div className="col">
                         <div className="header-title">
-                            <button className="text-gray bg-gray-500 rounded" onClick={redirectBack}>Back</button>
+                            <button className="btn btn-blue-500 btn-xs rounded-full" onClick={redirectBack}>
+                                <i className="mdi mdi-arrow-left"></i>
+                                <span>Back</span>
+                            </button>
                         </div>
                     </div>
                 </div>
             </div>
-            <div className="grid grid-cols-1 gap-20">
+            <div className="grid grid-cols-1 gap-20 bg-white">
                 <div className="grid grid-cols-1 gap-12">
                     <div className="grid grid-cols-1 gap-3">
                         <h4 className="text-[24px] 2xl:text-[32px] font-semibold text-left">

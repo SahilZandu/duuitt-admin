@@ -129,7 +129,7 @@ const VendorList = () => {
     return (
         <>
             <div className="page">
-                <div className="page-header mb-11 flex flex-wrap">
+                <div className="page-header mb-7 flex flex-wrap">
                     <div className="flex-auto">
                         <h1 className="text-[24px] 2xl:text-[32px] font-semibold text-left mb-0">
                             Duuitt Vendor List
@@ -138,7 +138,7 @@ const VendorList = () => {
                     <div className="flex-initial">
                         <Button
                             onClick={handleAddVendor}
-                            className="button button-md button-dark"
+                            className="px-4 py-2 bg-sky-500 text-white rounded-lg"
                         >
                             Add Vendor
                         </Button>

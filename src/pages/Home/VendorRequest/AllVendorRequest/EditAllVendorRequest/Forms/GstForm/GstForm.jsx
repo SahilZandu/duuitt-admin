@@ -43,7 +43,7 @@ const GstForm = () => {
           <div className="col">
             <div className="header-title">
               <div className="header-title mb-2">
-                <button className="btn btn-grey btn-xs rounded-sm" onClick={redirectBack}>
+                <button className="btn bg-green-700 text-white rounded-full" onClick={redirectBack}>
                   <i className="mdi mdi-arrow-left"></i>
                   <span>Back</span>
                 </button>
@@ -54,7 +54,7 @@ const GstForm = () => {
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-1 gap-20 px-4 py-4 bg-white">
+      <div className="grid grid-cols-1 gap-20 px-4 py-4 ">
         <div className="grid grid-cols-1 gap-12">
           <h4 className="text-[24px] 2xl:text-[32px] font-semibold text-left">
             Edit Vendor
@@ -68,7 +68,7 @@ const GstForm = () => {
                   type="text"
                   placeholder="Enter name"
                   value={formData.name}
-                  disabled
+
                 />
               </FormControl>
               <FormControl label="Expiration Date">
@@ -77,7 +77,7 @@ const GstForm = () => {
                   type="text"
                   placeholder="Enter expiration date"
                   value={formData.last_name}
-                  disabled
+
                 />
               </FormControl>
 
@@ -105,17 +105,17 @@ const GstForm = () => {
                   onChange={handleSwitcherChange}
                 />
                 <span>
-                  Approve/Reject
+                  Reject/Approve
                 </span>
               </div>
             </div>
-            
-           
+
+
             <Button
               type="submit"
               isloading={isSubmitting}
-              disabled={isSubmitting}
-              className="btn btn-primary float-end mt-12 min-w-[200px]"
+
+              className="btn bg-blue-700 text-white float-end mt-12 min-w-[200px]"
             >
               {isSubmitting ? "Submitting..." : "Submit"}
             </Button>

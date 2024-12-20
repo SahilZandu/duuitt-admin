@@ -5,7 +5,7 @@ import Table from '@/components/Table/Table';
 
 const AllVendorRequest = () => {
     const [vendorsData, setVendorsData] = useState([]);
-    const [showPendingOnly, setShowPendingOnly] = useState(false);  
+    const [showPendingOnly, setShowPendingOnly] = useState(false);
     const navigate = useNavigate();
 
     const actions = [
@@ -54,17 +54,19 @@ const AllVendorRequest = () => {
         } else {
             setVendorsData(allVendorsRequestData);
         }
-    }, [showPendingOnly]);  // Triggered when filter state changes
+    }, [showPendingOnly]); 
+    const fetchAllRequest = (id) => {
+        const data=sdfafs;
+
+    } // Triggered when filter state changes
 
     return (
         <div className="container-fluid content-inner mt-n4 py-0">
             <div className="page-header">
-                <div className="row align-items-center">
-                    <div className="col">
-                        <div className="header-title">
-                            <h4 className="card-title m-0">Vendor's All Requests</h4>
-                        </div>
-                    </div>
+                <div className="flex-auto">
+                    <h1 className="text-[24px] 2xl:text-[32px] font-semibold text-left mb-0">
+                        Duuitt Request List
+                    </h1>
                 </div>
             </div>
             <div className="row">

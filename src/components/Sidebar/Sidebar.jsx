@@ -6,37 +6,24 @@ import { logOut } from '../../lib/utils/auth';
 
 const Sidebar = () => {
     const navigate = useNavigate();
-    const location = useLocation();  // Used to get the current path for active menu
+    const location = useLocation();
 
-    // Define handleLogout before using it
     const handleLogout = () => {
         logOut(navigate);
         navigate('/');
     };
 
-    // Check if the access token exists in localStorage when the component mounts
     useEffect(() => {
         const accessToken = localStorage.getItem('accessToken');
         if (!accessToken) {
-            handleLogout(); // Log out if no access token is found
+            handleLogout();
         }
     }, [navigate]);
 
     const [menus] = useState([
         { name: "Dashboard", slug: "/dashboard", icon: "home" },
         { name: "Vendor List", slug: "/vendors", icon: "vendor-list" },
-        { name: "Vendors Profile", slug: "/vendor-requests/all", icon: "verdor-profile" },
-        // {
-        //     name: "Vendor Requests",
-        //     icon: "home",
-        //     color: "text-red-600", // Apply the color here
-        //     submenu: [
-        //         { name: "All", slug: "/vendor-requests/all", icon: "home" },
-        //         { name: "Pending", slug: "/vendor-requests/pending", icon: "vendor-request-peding" },
-        //     ],
-        // },
-        // { name: "Profile", slug: "/profile", icon: "vendor-profile" },
-        
+        { name: "Vendors Requests", slug: "/vendor-requests/all", icon: "verdor-profile" },
     ]);
 
     const [activeMenu, setActiveMenu] = useState(null);
@@ -46,31 +33,37 @@ const Sidebar = () => {
     };
 
     return (
-        <div className="sidebar bg-[#F2F2F2] h-full">
-            <div className="h-[60px] 2xl:h-[90px] flex items-center justify-start px-5 2xl:px-5 py-1.5 2xl:py-2 mt-[20px]">
-                <img src={logo} alt="Logo" className="w-10 h-10" />
-            </div>
-            <ul className="p-[20px] space-y-4">
+        <aside
+            className="fixed top-[88px] left-0 z-40 w-64 h-[calc(100vh-90px)] bg-gray-50 dark:bg-gray-800 transition-transform -translate-x-full sm:translate-x-0"
+            aria-label="Sidebar"
+        >
+            <ul className="px-3 py-4 space-y-2">
                 {menus.map((menu, index) => (
                     <li key={index}>
                         {menu.submenu ? (
                             <>
-                                <div onClick={() => toggleSubmenu(index)} className={`flex items-center gap-4 ${menu.color || ""}`}>
-                                    <MenuIcon name={menu?.icon} size="1.5em" />
-                                    <h6 className="hidden sm:block">{menu?.name}</h6>
+                                <button
+                                    onClick={() => toggleSubmenu(index)}
+                                    className="flex items-center w-full text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 p-2"
+                                >
+                                    <MenuIcon name={menu.icon} size="1.5em" />
+                                    <span className="ml-3">{menu.name}</span>
                                     <MenuIcon
                                         name={activeMenu === index ? "dropdown" : "dropdown-close"}
                                         size="1.5em"
                                         className="ml-auto"
                                     />
-                                </div>
+                                </button>
                                 {activeMenu === index && (
                                     <ul className="pl-6">
                                         {menu.submenu.map((sub, subIndex) => (
-                                            <li key={subIndex} className="my-2">
-                                                <Link to={sub.slug} className="flex gap-4 items-center">
-                                                    <MenuIcon name={sub?.icon} size="1.5em" />
-                                                    <span className="hidden sm:block">{sub.name}</span>
+                                            <li key={subIndex}>
+                                                <Link
+                                                    to={sub.slug}
+                                                    className="flex items-center p-2 rounded-lg text-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700"
+                                                >
+                                                    <MenuIcon name={sub.icon} size="1.5em" />
+                                                    <span className="ml-3">{sub.name}</span>
                                                 </Link>
                                             </li>
                                         ))}
@@ -78,29 +71,22 @@ const Sidebar = () => {
                                 )}
                             </>
                         ) : (
-                            menu.onClick ? (
-                                <Link
-                                    to={menu.slug}
-                                    onClick={menu.onClick}
-                                    className={`flex items-center gap-4 ${menu.color || ""}`}
-                                >
-                                    <MenuIcon name={menu?.icon} size="1.5em" />
-                                    <h4 className="hidden sm:block">{menu.name}</h4>
-                                </Link>
-                            ) : (
-                                <Link
-                                    to={menu.slug}
-                                    className={`flex items-center gap-4 ${location.pathname === menu.slug ? 'text-blue-600 font-bold' : 'text-black'}`}
-                                >
-                                    <MenuIcon name={menu?.icon} size="1.5em" />
-                                    <h4 className="hidden sm:block">{menu.name}</h4>
-                                </Link>
-                            )
+                            <Link
+                                to={menu.slug}
+                                className={`flex items-center p-2 rounded-lg ${
+                                    location.pathname === menu.slug
+                                        ? 'bg-blue-100 text-blue-600 font-bold'
+                                        : 'text-gray-900 hover:bg-gray-100 dark:hover:bg-gray-700'
+                                }`}
+                            >
+                                <MenuIcon name={menu.icon} size="1.5em" />
+                                <span className="ml-3">{menu.name}</span>
+                            </Link>
                         )}
                     </li>
                 ))}
             </ul>
-        </div>
+        </aside>
     );
 };
 
