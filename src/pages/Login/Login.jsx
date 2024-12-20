@@ -1,11 +1,9 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import Input from "../../components/Input/Input";
-import FormControl from "@/components/FormControl/FormControl";
-import Button from "@/components/Button/Button";
 import axios from "axios";
 import Cookies from "js-cookie";
+import Loader from "@/components/Loader/Loader";
 
 const validatePassword = (password) => {
   const trimmedPassword = password?.trim();
@@ -13,7 +11,6 @@ const validatePassword = (password) => {
   if (trimmedPassword.length < 8) return "Password must be at least 8 characters";
   return true;
 };
-
 
 const validateEmail = (email) => {
   const emailRegExp = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/;
@@ -25,7 +22,6 @@ const validateEmail = (email) => {
 const Login = () => {
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
-  console.log("🚀 ~ Login ~ errors:", errors)
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
 
@@ -55,19 +51,16 @@ const Login = () => {
     setIsSubmitting(true);
     try {
       const response = await axios.post("https://duuitt.hashsoft.io/admin/", formData);
-      console.log("🚀 ~ handleSubmit ~ response:", response)
       if (response?.data?.statusCode === 200) {
         toast.success(response?.data?.message || "Admin registered successfully");
+        localStorage.setItem("accessToken", response?.data?.data?.access_token);
         navigate(`/dashboard`);
         Cookies.set("authToken", response?.data?.data?.access_token);
-      }
-   
-      if (response?.data?.statusCode === 400) {
+      } else if (response?.data?.statusCode === 400) {
         toast.error(response?.data?.message);
         setFormData("");
       }
     } catch (error) {
-      console.error(error);
       toast.error("Login failed. Please try again.");
     } finally {
       setIsSubmitting(false);
@@ -75,51 +68,89 @@ const Login = () => {
   };
 
   return (
-    <main className="auth-container">
-      <div className="bg-white p-7 2xl:p-10 rounded-xl">
-        <h1 className="text-lg 2xl:text-xl font-semibold text-left">Sign In</h1>
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-8">
-          <FormControl label="Email" error={errors?.email}>
-            <Input
-              name="email"
-              type="text"
-              placeholder="johndoe@email.com"
-              value={formData.email}
-              onChange={handleChange}
-            />
-            {errors && errors?.email && (
-              <span className="error">
-                {errors?.email}
-              </span>
-            )}
-          </FormControl>
+    <section className="login-content">
+      <style>
+        {`
+          .error {
+            color: red;
+            font-size: 14px;
+            margin-top: 5px;
+          }
+        `}
+      </style>
 
-          <FormControl label="Password" error={errors?.password}>
-            <Input
-              name="password"
-              type="password"
-              placeholder="Password"
-              value={formData.password}
-              onChange={handleChange}
-            />
-            {errors && errors?.password && (
-              <span className="error">
-                {errors?.password}
-              </span>
-            )}
-          </FormControl>
+      <div className="flex flex-wrap  h-screen">
+        {/* Left Side (Form Area) */}
+        <div className="w-full md:w-1/2 flex items-center justify-center bg-slate-300">
+          <div className="w-full max-w-md px-6 py-8">
+            <div className="text-center mb-6">
+              <a href="#" className="font-semibold text-xl text-gray-900">
+                <img
+                  className="mx-auto mb-4"
+                  src="src/assets/Images/logo.svg"
+                  alt="Logo"
+                  width="100"
+                />
+              </a>
+              <h2 className="text-2xl font-bold  mb-2">Sign In</h2>
+              <p className="text-center">Login to stay connected.</p>
+            </div>
 
-          <Button
-            type="submit"
-            isloading={isSubmitting}
-            disabled={isSubmitting}
-            className="button"
-          >
-            Sign in
-          </Button>
-        </form>
+            {isSubmitting ? (
+              <Loader />
+            ) : (
+              <form onSubmit={handleSubmit}>
+                <div className="space-y-4">
+                  <div>
+                    <label htmlFor="email" className="block text-sm font-medium ">Email</label>
+                    <input
+                      id="email"
+                      type="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      className="w-full p-2.5 mt-2 border rounded-lg"
+                      placeholder="Enter email"
+                      required
+                    />
+                    {errors?.email && <p className="error">{errors.email}</p>}
+                  </div>
+
+                  {/* Password Field */}
+                  <div>
+                    <label htmlFor="password" className="block text-sm font-medium ">Password</label>
+                    <input
+                      id="password"
+                      type="password"
+                      name="password"
+                      value={formData.password}
+                      onChange={handleChange}
+                      className="w-full p-2.5 mt-2 border rounded-lg"
+                      placeholder="Enter password"
+                      required
+                    />
+                    {errors?.password && <p className="error">{errors.password}</p>}
+                  </div>
+
+                  {/* Submit Button */}
+                  <div className="flex justify-center">
+                    <button
+                      type="submit"
+                      className="py-2 px-4 bg-green-600 text-white rounded-full"
+                    >
+                      {isSubmitting ? "Signing in..." : "Sign In"}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+
+        {/* Right Side (Background Image Area) */}
+        <div className="w-full md:w-1/2 bg-cover bg-center p-0" style={{ backgroundImage: 'url("src/assets/Images/logo2.png")' }}></div>
       </div>
-    </main>
+    </section>
   );
 };
 

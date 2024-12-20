@@ -14,7 +14,7 @@ const Layout = () => {
             <header className="fixed left-0 h-[60px] 2xl:h-[90px] w-full pl-[0px] xl:pl-[200px] 2xl:pl-[260px] z-[998] bg-[#F2F2F2] top-0">
                 <Header></Header>
             </header>
-            <main className="content-wrapper pl-0 xl:pl-[200px] 2xl:pl-[260px] relative z-0 pt-[60px] 2xl:pt-[90px]" >
+            <main className="content-wrapper pl-0 xl:pl-[200px] 2xl:pl-[260px] relative z-0 pt-[60px] 2xl:pt-[90px] bg-gray-200" >
                 <div className="content relative p-6 2xl:p-10 min-h-[calc(100vh-120px-90px-40px)]">
                     <Outlet />
                 </div>

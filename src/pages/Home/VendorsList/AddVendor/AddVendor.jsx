@@ -174,8 +174,20 @@ const AddVendor = () => {
         { value: "female", label: "Female" },
         { value: "others", label: "Other" },
     ];
+    const redirectBack=()=>{
+        navigate('/vendors')
+    }
     return (
         <div className="max-w-full">
+            <div className="page-header">
+                <div className="row align-items-center">
+                    <div className="col">
+                        <div className="header-title">
+                            <button className="text-gray bg-gray-500 rounded" onClick={redirectBack}>Back</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div className="grid grid-cols-1 gap-20">
                 <div className="grid grid-cols-1 gap-12">
                     <div className="grid grid-cols-1 gap-3">

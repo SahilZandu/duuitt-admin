@@ -2,32 +2,41 @@ import React, { useState, useEffect } from "react";
 import SvgIcon from "../../lib/SvgIcon/SvgIcon";
 import Input from "../Input/Input";
 
-const Table = ({ columns, headers, data, actions, rowKey, className }) => {
+const Table = ({ columns, headers, data, actions, rowKey, className, showPendingOnly }) => {
     const [searchQuery, setSearchQuery] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
     const [filteredData, setFilteredData] = useState([]);
     const [rowsPerPage, setRowsPerPage] = useState(10);
-
+    const [isFilterActive, setIsFilterActive] = useState(false); // Filter state
 
     useEffect(() => {
-        const filtered = data && data?.filter((row) =>
+        let filtered = data;
+
+        // Apply "Request To Update" filter if active
+        if (isFilterActive || showPendingOnly) {
+            filtered = filtered.filter((row) => row.status === "Pending");
+        }
+
+        // Apply search query filter
+        filtered = filtered.filter((row) =>
             headers.some((header) =>
                 String(row[header.toLowerCase().replace(/\s/g, "_")])
                     .toLowerCase()
-                    .includes(searchQuery?.toLowerCase())
+                    .includes(searchQuery.toLowerCase())
             )
         );
-        setFilteredData(filtered);
-        setCurrentPage(1); 
-    }, [searchQuery, data, headers]);
 
-    // Pagination 
+        setFilteredData(filtered);
+        setCurrentPage(1); // Reset to first page when data changes
+    }, [searchQuery, data, headers, isFilterActive, showPendingOnly]);
+
+    // Pagination
     const startIndex = (currentPage - 1) * rowsPerPage;
-    const currentPageData = filteredData?.slice(startIndex, startIndex + rowsPerPage);
-    const totalPages = Math.ceil(filteredData?.length / rowsPerPage);
+    const currentPageData = filteredData.slice(startIndex, startIndex + rowsPerPage);
+    const totalPages = Math.ceil(filteredData.length / rowsPerPage);
 
     return (
-        <div className={`overflow-x-auto shadow-lg rounded-lg ${className}`}>
+        <div className={`overflow-x-auto shadow-lg bg-white rounded-lg ${className}`}>
             <div className="p-4 flex justify-between items-center">
                 <div>
                     <label htmlFor="rows" className="font-semibold">
@@ -37,7 +46,7 @@ const Table = ({ columns, headers, data, actions, rowKey, className }) => {
                         id="rows"
                         value={rowsPerPage}
                         onChange={(e) => setRowsPerPage(Number(e.target.value))}
-                        className="border rounded px-2 py-1"
+                        className="border rounded bg-white px-2 py-3"
                     >
                         {[10, 25, 50, 100].map((num) => (
                             <option key={num} value={num}>
@@ -45,14 +54,10 @@ const Table = ({ columns, headers, data, actions, rowKey, className }) => {
                             </option>
                         ))}
                     </select>
-                    <span> entries</span>
+                    <span className="pl-2">entries</span>
                 </div>
 
-                {/* Search Bar */}
                 <div className="flex items-center gap-[10px]">
-                    <label htmlFor="search" className="font-semibold">
-                        Search:{" "}
-                    </label>
                     <Input
                         id="search"
                         type="text"
@@ -60,13 +65,25 @@ const Table = ({ columns, headers, data, actions, rowKey, className }) => {
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search..."
                     />
+                    <button
+                        onClick={() => setIsFilterActive((prev) => !prev)}
+                        className="px-4 py-2 bg-sky-500 text-white rounded"
+                    >
+                        {isFilterActive ? "Show All Request" : "Show Pending Requests"}
+                    </button>
+
+                    {showPendingOnly && (
+                        <span className="ml-4 text-sm text-gray-500">
+                            Showing only "Pending" requests
+                        </span>
+                    )}
                 </div>
             </div>
 
             {/* Table */}
-            <table className="table-auto border-collapse w-full text-left">
+            <table className="table-auto  w-full text-left">
                 <thead>
-                    <tr className="bg-gray-200">
+                    <tr className="bg-sky-500 text-white font-sm py-4 px-6">
                         {headers.map((header, index) => (
                             <th key={index} className="px-4 py-2 border-b border-gray-200">
                                 {header}
@@ -80,8 +97,8 @@ const Table = ({ columns, headers, data, actions, rowKey, className }) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {currentPageData && currentPageData?.length > 0 ? (
-                        currentPageData?.map((row, index) => (
+                    {currentPageData.length > 0 ? (
+                        currentPageData.map((row, index) => (
                             <tr key={row[rowKey] || index}>
                                 {headers.map((header, headerIndex) => (
                                     <td key={headerIndex} className="px-4 py-2 border-b border-gray-200">
@@ -107,7 +124,7 @@ const Table = ({ columns, headers, data, actions, rowKey, className }) => {
                         ))
                     ) : (
                         <tr>
-                            <td colSpan={headers?.length + (actions ? 1 : 0)} className="text-center py-4">
+                            <td colSpan={headers.length + (actions ? 1 : 0)} className="text-center py-4">
                                 No data available
                             </td>
                         </tr>
@@ -116,11 +133,11 @@ const Table = ({ columns, headers, data, actions, rowKey, className }) => {
             </table>
 
             {/* Pagination */}
-            {filteredData && filteredData?.length > rowsPerPage && (
+            {filteredData.length > rowsPerPage && (
                 <div className="flex justify-between items-center p-4">
                     <span>
-                        Showing {startIndex + 1} to {Math.min(startIndex + rowsPerPage, filteredData?.length)} of{" "}
-                        {filteredData?.length} entries
+                        Showing {startIndex + 1} to {Math.min(startIndex + rowsPerPage, filteredData.length)} of{" "}
+                        {filteredData.length} entries
                     </span>
                     <div>
                         <button
@@ -134,8 +151,7 @@ const Table = ({ columns, headers, data, actions, rowKey, className }) => {
                             <button
                                 key={index}
                                 onClick={() => setCurrentPage(index + 1)}
-                                className={`px-3 py-1 mx-1 border-slate-200 rounded ${currentPage === index + 1 ? "bg-green-600 text-white" : ""
-                                    }`}
+                                className={`px-3 py-1 mx-1 border-slate-200 rounded ${currentPage === index + 1 ? "bg-green-600 text-white" : ""}`}
                             >
                                 {index + 1}
                             </button>

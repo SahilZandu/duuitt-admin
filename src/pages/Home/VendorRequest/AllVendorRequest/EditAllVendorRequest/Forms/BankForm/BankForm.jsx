@@ -28,7 +28,6 @@ const BankForm = () => {
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
   const isEditVendor = queryParams.get('edit');
-  console.log("🚀 ~ AddVendor ~ isEditVendor:", isEditVendor);
   const navigate = useNavigate();
 
   const validateForm = () => {
@@ -131,16 +130,32 @@ const BankForm = () => {
     { value: "female", label: "Female" },
     { value: "others", label: "Other" },
   ];
+  const redirectBack = () => {
+    navigate('/vendor-requests/all');
+  }
+
   return (
     <div className="max-w-full">
-      <div className="grid grid-cols-1 gap-20">
+      <div className="page-header">
+        <div className="row align-items-center">
+          <div className="col">
+          <div className="header-title mb-2">
+                <button className="btn btn-grey btn-xs rounded-sm" onClick={redirectBack}>
+                  <i className="mdi mdi-arrow-left"></i>
+                  <span>Back</span>
+                </button>
+              </div>
+          </div>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 gap-20 bg-white px-4 py-4 mt-4">
         <div className="grid grid-cols-1 gap-12">
           <div className="grid grid-cols-1 gap-3">
             <h4 className="text-[24px] 2xl:text-[32px] font-semibold text-left">
               Edit Vendor
             </h4>
           </div>
-          <form className="block" onSubmit={handleSubmit}>
+          <form className="block px-4" onSubmit={handleSubmit}>
             <div className="flex lg:flex-row flex-col lg:space-x-10 space-x-0 gap-4 lg:gap-0">
               <div className="grid grid-cols-2 gap-5 flex-auto">
                 <FormControl label="Name">
@@ -198,7 +213,7 @@ const BankForm = () => {
               type="submit"
               isloading={isSubmitting}
               disabled={isSubmitting}
-              className="button button-dark mt-12 min-w-[200px]"
+              className="button button-dark float-end mt-12 min-w-[200px]"
             >
               Submit
             </Button>

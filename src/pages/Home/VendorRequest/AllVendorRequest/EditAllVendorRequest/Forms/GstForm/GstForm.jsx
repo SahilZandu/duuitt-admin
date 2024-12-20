@@ -3,11 +3,14 @@ import Button from "@/components/Button/Button";
 import FormControl from "@/components/FormControl/FormControl";
 import Input from "@/components/Input/Input";
 import Switcher from "@/components/Switcher/Switcher";
+import { redirect } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 
 const GstForm = () => {
+  const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [loading, setLoading] = useState(true); 
+  const [loading, setLoading] = useState(true);
 
 
   const [formData, setFormData] = useState({
@@ -17,22 +20,41 @@ const GstForm = () => {
     is_active: false,
   });
 
-  
+
   const handleSwitcherChange = () => {
     setFormData((prev) => ({
       ...prev,
-      is_active: !prev.is_active, 
+      is_active: !prev.is_active,
     }));
   };
 
   const handleSubmit = async (e) => {
-  console.log("hugbdw");
-  
+    console.log("hugbdw");
+
   };
+  const redirectBack = () => {
+    navigate('/vendor-requests/all');
+  }
 
   return (
     <div className="max-w-full">
-      <div className="grid grid-cols-1 gap-20">
+      <div className="page-header">
+        <div className="row align-items-center">
+          <div className="col">
+            <div className="header-title">
+              <div className="header-title mb-2">
+                <button className="btn btn-grey btn-xs rounded-sm" onClick={redirectBack}>
+                  <i className="mdi mdi-arrow-left"></i>
+                  <span>Back</span>
+                </button>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 gap-20 px-4 py-4 bg-white">
         <div className="grid grid-cols-1 gap-12">
           <h4 className="text-[24px] 2xl:text-[32px] font-semibold text-left">
             Edit Vendor
@@ -87,13 +109,13 @@ const GstForm = () => {
                 </span>
               </div>
             </div>
-
-            {/* Submit Button */}
+            
+           
             <Button
               type="submit"
               isloading={isSubmitting}
               disabled={isSubmitting}
-              className="button button-dark mt-12 min-w-[200px]"
+              className="btn btn-primary float-end mt-12 min-w-[200px]"
             >
               {isSubmitting ? "Submitting..." : "Submit"}
             </Button>
