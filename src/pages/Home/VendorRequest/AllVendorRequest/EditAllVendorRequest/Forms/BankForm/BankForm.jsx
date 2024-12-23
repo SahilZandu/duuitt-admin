@@ -9,7 +9,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import Dropdown from '@/components/DropDown/DropDown';
 import { toast } from 'react-toastify';
 
-const BankForm = () => {
+const BankForm = (vendorData,requestID) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     first_name: '',

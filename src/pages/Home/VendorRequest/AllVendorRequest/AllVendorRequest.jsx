@@ -2,17 +2,23 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import Table from '@/components/Table/Table';
+import apiRequest from '../../../../lib/utils/apiInstance';
+import Loader from '@/components/Loader/Loader';
 
 const AllVendorRequest = () => {
     const [vendorsData, setVendorsData] = useState([]);
     const [showPendingOnly, setShowPendingOnly] = useState(false);
     const navigate = useNavigate();
+    const [loading, setLoading] = useState(true);
 
     const actions = [
         {
             label: "edit",
+            // onClick: (row) => {
+            //     navigate(`/edit-vendor-request?editId=${row.id}&requestToUpdate=${encodeURIComponent(row.request_to_update)}`);
+            // },
             onClick: (row) => {
-                navigate(`/edit-vendor-request?&&editId=${row.id}&&requestToUpdate=${row.request_to_update}`);
+                navigate(`/vendor-requests/edit?editId=${row.id}&requestToUpdate=${encodeURIComponent(row.request_to_update)}`);
             },
             className: "bg-blue-500 text-white px-4",
         },
@@ -41,25 +47,44 @@ const AllVendorRequest = () => {
         });
     };
 
-    // Example of static data, you can replace this with data fetching logic
     useEffect(() => {
-        const allVendorsRequestData = [
-            { sr_no: 1, id: "101", vendor: "Vendor A", organisation: "Org X", request_to_update: "Gst", status: "Pending", date: "2024-12-01" },
-            { sr_no: 2, id: "102", vendor: "Vendor B", organisation: "Org Y", request_to_update: "Pan", status: "Approved", date: "2024-12-02" },
-            { sr_no: 3, id: "103", vendor: "Vendor C", organisation: "Org Z", request_to_update: "Fssai", status: "Pending", date: "2024-12-03" },
-        ];
-
+        fetchRequests();
         if (showPendingOnly) {
-            setVendorsData(allVendorsRequestData.filter((data) => data.status === 'Pending'));
+            setVendorsData(vendorsData.filter((data) => data.status === 'Pending'));
         } else {
-            setVendorsData(allVendorsRequestData);
+            setVendorsData(vendorsData);
         }
-    }, [showPendingOnly]); 
-    const fetchAllRequest = (id) => {
-        const data=sdfafs;
+    }, [showPendingOnly]);
+    const fetchRequests = async () => {
+        setLoading(true);
+        try {
+            const response = await apiRequest("GET", "/admin/requests");
+            const rawData = response?.data?.data || [];
+            console.log(rawData);
 
-    } // Triggered when filter state changes
+            const formattedData = rawData.map((vendor, index) => ({
+                id: vendor._id,
+                srNo: index + 1,
+                vendor_name: vendor.vendor.name || "N/A", // Use vendor's name
+                restaurant_name: vendor.restaurant.name|| "N/A", // Use restaurant_id (or restaurant's name if available)
+                request_to_update: vendor.type === 'profile_update' ? 'Profile Update' : vendor.type, // Map 'profile_update' to 'Profile Update'
+                status: vendor.status === 'pending' ? 'Pending' : vendor.status, // Map 'pending' to 'Pending'
+                date: vendor.createdAt ? new Date(vendor.createdAt).toLocaleDateString() : "N/A", // Format createdAt date or show 'N/A'
+            }));
 
+            setVendorsData(formattedData);
+        } catch (error) {
+            console.error("Error fetching data:", error);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    if (loading) {
+        return (
+            <Loader />
+        )
+    };
     return (
         <div className="container-fluid content-inner mt-n4 py-0">
             <div className="page-header">
@@ -78,10 +103,11 @@ const AllVendorRequest = () => {
                                     data={vendorsData}
                                     actions={actions}
                                     showPendingOnly={showPendingOnly}
-                                    headers={["Sr.No", "ID", "Vendor", "Organisation", "Request To Update", "Status", "Date"]}
+                                    headers={["Sr.No", "Vendor Name", "Restaurant Name", "Request To Update", "Status", "Date"]}
                                     rowKey="id"
                                     className="shadow-md rounded-lg bg-white"
                                 />
+
                             </div>
                         </div>
                     </div>

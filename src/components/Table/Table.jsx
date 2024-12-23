@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import SvgIcon from "../../lib/SvgIcon/SvgIcon";
 import Input from "../Input/Input";
+import { useLocation } from "react-router-dom";
 
 const Table = ({ columns, headers, data, actions, rowKey, className, showPendingOnly }) => {
     const [searchQuery, setSearchQuery] = useState("");
@@ -8,6 +9,10 @@ const Table = ({ columns, headers, data, actions, rowKey, className, showPending
     const [filteredData, setFilteredData] = useState([]);
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [isFilterActive, setIsFilterActive] = useState(false); // Filter state
+    const location = useLocation();
+
+    // Check if the current path is 'vendor-requests/all'
+    const isVendorRequestsRoute = location.pathname === '/vendor-requests/all';
 
     useEffect(() => {
         let filtered = data;
@@ -65,14 +70,16 @@ const Table = ({ columns, headers, data, actions, rowKey, className, showPending
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search..."
                     />
-                    <button
-                        onClick={() => setIsFilterActive((prev) => !prev)}
-                        className="px-4 py-2 bg-sky-500 text-white rounded"
-                    >
-                        {isFilterActive ? "Show All Request" : "Show Pending Requests"}
-                    </button>
+                    {isVendorRequestsRoute && (
+                        <button
+                            onClick={() => setIsFilterActive((prev) => !prev)}
+                            className="px-4 py-2 bg-sky-500 text-white rounded"
+                        >
+                            {isFilterActive ? "Show All Request" : "Show Pending Requests"}
+                        </button>
+                    )}
 
-                    {showPendingOnly && (
+                    {showPendingOnly && isVendorRequestsRoute && (
                         <span className="ml-4 text-sm text-gray-500">
                             Showing only "Pending" requests
                         </span>

@@ -22,7 +22,7 @@ function App() {
           <Route path="vendors" element={<VendorList />} />
           <Route path="vendors/add-vendor" element={<AddVendor />} />
           <Route path="vendor-requests/all" element={<AllVendorRequest />} />
-          <Route path="/edit-vendor-request" element={<EditAllVendorRequest />} />
+          <Route path="vendor-requests/edit" element={<EditAllVendorRequest />} />
 
           
         </Route>

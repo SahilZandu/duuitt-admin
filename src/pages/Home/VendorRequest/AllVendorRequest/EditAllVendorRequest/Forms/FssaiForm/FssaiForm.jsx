@@ -6,7 +6,7 @@ import Switcher from "@/components/Switcher/Switcher";
 import { useNavigate } from "react-router-dom";
 
 
-const FssaiForm = () => {
+const FssaiForm = (vendorData,requestID) => {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);

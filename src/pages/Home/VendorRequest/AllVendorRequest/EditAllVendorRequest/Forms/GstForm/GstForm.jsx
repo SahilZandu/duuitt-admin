@@ -7,7 +7,7 @@ import { redirect } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 
 
-const GstForm = () => {
+const GstForm = (vendorData,requestID) => {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);

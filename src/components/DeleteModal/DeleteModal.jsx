@@ -1,36 +1,10 @@
 import React from 'react';
-import Swal from 'sweetalert2';
 import Button from '@/components/Button/Button';
 
-const DeleteModal = ({
-    isOpen,
-    onRequestClose,
-    title = "Delete Confirmation",
-    message = "Are you sure you want to delete this item?",
-    onDelete,
-    actionLoading = false,
-    buttonText = "Delete",
-    id,
-}) => {
-    const handleSwalDelete = () => {
-        Swal.fire({
-            title: "Are you sure?",
-            text: message,
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonColor: '#e53e3e',
-            cancelButtonColor: '#a0aec0',
-            confirmButtonText: buttonText,
-        }).then((result) => {
-            if (result.isConfirmed) {
-                onDelete(id);
-            } else if (result.isDismissed) {
-                onRequestClose?.();
-            }
-        });
-    };
+const DeleteModal = ({ isOpen, onAfterOpen, onRequestClose, title, message, onDelete, actionLoading, buttonText }) => {
+    const buttonLabel = buttonText || "Delete";
 
-    if (!isOpen) return null; // Do not render the modal if not open
+    if (!isOpen) return null; // Do not render anything if the modal is not open
 
     return (
         <div className="fixed inset-0 bg-gray-800 bg-opacity-50 flex justify-center items-center !z-99999">
@@ -42,16 +16,16 @@ const DeleteModal = ({
                 <div className="flex gap-5 justify-center mt-6">
                     <Button
                         onClick={onRequestClose}
-                        className="button button-default min-w-[120px] button-md bg-gray-300 text-gray-700 hover:bg-gray-400"
+                        className="bg-gray-500 text-white min-w-[120px] button-md"
                     >
                         Cancel
                     </Button>
                     <Button
-                        onClick={handleSwalDelete}
+                        onClick={onDelete}
                         disabled={actionLoading}
-                        className="button button-dark min-w-[120px] button-md bg-red-500 text-white hover:bg-red-600"
+                        className="bg-red-500 text-white min-w-[120px] button-md"
                     >
-                        {actionLoading ? `${buttonText}ing...` : buttonText}
+                        {actionLoading ? `${buttonLabel}ing...` : buttonLabel}
                     </Button>
                 </div>
             </div>

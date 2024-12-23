@@ -6,7 +6,7 @@ import Switcher from "@/components/Switcher/Switcher";
 import { useNavigate } from "react-router-dom";
 
 
-const PanForm = () => {
+const PanForm = (vendorData,requestID) => {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);

@@ -6,6 +6,7 @@ import PanForm from './Forms/PanForm/PanForm';
 import FssaiForm from './Forms/FssaiForm/FssaiForm';
 import ProfileForm from './Forms/ProfileForm/ProfileForm';
 import BankForm from './Forms/BankForm/BankForm';
+import apiRequest from '../../../../../lib/utils/apiInstance';
 
 const EditAllVendorRequest = () => {
     const [vendorData, setVendorData] = useState(null);
@@ -15,33 +16,75 @@ const EditAllVendorRequest = () => {
     const queryParams = new URLSearchParams(location.search);
 
     const editId = queryParams.get('editId');
-    const requestToUpdate = queryParams.get('requestToUpdate'); 
-    console.log("🚀 ~ EditAllVendorRequest ~ requestToUpdate:", requestToUpdate)
-
+    const requestToUpdate = queryParams.get('requestToUpdate');
     useEffect(() => {
+        handleRequestData();
         if (requestToUpdate) {
-            setFormType(requestToUpdate); 
+            setFormType(requestToUpdate);
         }
     }, [requestToUpdate]);
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
+        alert('handleSubmit')
         e.preventDefault();
-        // Handle form submission here based on formType
-        // You can make an API call to update the vendor information
+        setIsSubmitting(true);
+
+        if (!validateForm()) {
+            setIsSubmitting(false);
+            return;
+        }
+
+        try {
+            // Ensure the date is in the YYYY-MM-DD format
+            const formattedDate = new Date(formData.date_of_birth).toISOString().split('T')[0];
+
+            const newFormData = {
+                ...formData,
+                name: `${formData.first_name.trim()} ${formData.last_name.trim()}`,
+                date_of_birth: formattedDate,
+                gender: formData.gender,
+                is_active: formData?.is_active ? "true" : "false"
+            };
+
+
+             newFormData?.first_name;
+             newFormData?.last_name;
+
+            const response = await apiRequest("POST", "vendor/add-profile", newFormData);
+           
+            if (response?.data?.statusCode === 200) {
+                toast.success(response?.data?.message);
+                navigate('/vendors');
+            }
+        } catch (error) {
+            console.error(error);
+        } finally {
+            setIsSubmitting(false);
+        }
     };
+    const handleRequestData = async () => {
+        try {
+            const response = await apiRequest("POST", "/admin/requests/edit", { request_id: editId });
+            const rawData = response?.data?.data || [];
+            setVendorData(response.data);
+        } catch (error) {
+            console.error(error);
+        }
+    }
 
     const renderForm = () => {
+
         switch (formType) {
-            case 'Gst':
-                return <GstForm vendorData={vendorData} />;
-            case 'Pan':
-                return <PanForm  vendorData={vendorData} />;
-            case 'Fssai':
-                return <FssaiForm vendorData={vendorData} />;
-            case 'Profile':
-                return <ProfileForm vendorData={vendorData} />;
-            case 'Bank':
-                return <BankForm vendorData={vendorData} />;
+            case 'gstn_detail_update':
+                return <GstForm vendorData={vendorData} requestID={editId}/>;
+            case 'pan_detail_update':
+                return <PanForm vendorData={vendorData}requestID={editId} />;
+            case 'fssai_detail_update':
+                return <FssaiForm vendorData={vendorData} requestID={editId}/>;
+            case 'Profile Update':
+                return <ProfileForm vendorData={vendorData}requestID={editId} />;
+            case 'bank_detail_update':
+                return <BankForm vendorData={vendorData} requestID={editId}/>;
             default:
                 return <div>Invalid request type</div>;
         }
@@ -49,7 +92,7 @@ const EditAllVendorRequest = () => {
 
     return (
         <div className="edit-vendor-page">
-            <form onSubmit={handleSubmit}>
+            <form>
                 {renderForm()}
             </form>
         </div>

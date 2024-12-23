@@ -97,10 +97,8 @@ const AddVendor = () => {
             if (isEditVendor) {
                 try {
                     const editId = queryParams.get('editId');
-                    const response = await apiRequest("POST", `/get`, { vendor_id: editId });
+                    const response = await apiRequest("POST", `/vendor/get`, { vendor_id: editId });
                     const vendorData = response?.data?.data[0];
-                    console.log("🚀 ~ fetchVendorDetails ~ vendorData:", vendorData)
-
                     const fullName = vendorData?.name || '';
                     const nameParts = fullName.split(' ');
                     const firstName = nameParts[0] || '';
@@ -152,11 +150,11 @@ const AddVendor = () => {
                 is_active: formData?.is_active ? "true" : "false"
             };
 
-            console.log("🚀 ~ handleSubmit ~ newFormData:", newFormData);
+            
             delete newFormData?.first_name;
             delete newFormData?.last_name;
 
-            const response = await apiRequest("POST", "/add-profile", newFormData);
+            const response = await apiRequest("POST", "vendor/add-profile", newFormData);
             console.log("🚀 ~ handleSubmit ~ response:", response);
             if (response?.data?.statusCode === 200) {
                 toast.success(response?.data?.message);
@@ -327,7 +325,7 @@ const AddVendor = () => {
                             type="submit"
                             isloading={isSubmitting}
                             disabled={isSubmitting}
-                            className="button button-dark mt-12 min-w-[200px]"
+                            className="bg-blue-500 text-white float-end mt-12 min-w-[200px]"
                         >
                             {isEditVendor ? " Update Vendor" : " Add Vendor"}
                         </Button>

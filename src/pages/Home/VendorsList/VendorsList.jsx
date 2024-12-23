@@ -13,7 +13,7 @@ const VendorList = () => {
     const [loading, setLoading] = useState(true);
     const [actionLoading, setActionLoading] = useState(false);
     const [currentVendorId, setCurrentVendorId] = useState(null);
-    console.log("🚀 ~ VendorList ~ currentVendorId:", currentVendorId);
+  
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
 
     const closeDeleteModal = () => setDeleteModalOpen(false); // Fix here
@@ -27,7 +27,7 @@ const VendorList = () => {
     const fetchVendorListing = async () => {
         setLoading(true);
         try {
-            const response = await apiRequest("GET", "/all");
+            const response = await apiRequest("GET", "/vendor/all");
             const rawData = response?.data?.data || [];
             const formattedData = rawData.map((vendor) => ({
                 ...vendor,
@@ -47,11 +47,9 @@ const VendorList = () => {
     }, []);
 
     const handleDeletevendor = async () => {
-        console.log("🚀 ~ handleDeletevendor ~ currentVendorId:", currentVendorId);
         setActionLoading(true);
         try {
-            const response = await apiRequest("POST", `/delete`, { vendor_id: currentVendorId });
-            console.log("🚀 ~ handleDeletevendor ~ response:", response);
+            const response = await apiRequest("POST", `/vendor/delete`, { vendor_id: currentVendorId });
             if (response?.data?.statusCode === 200) {
                 toast.success(response?.data?.message);
                 const updatedVendors = vendorsData?.filter((vendor) => vendor?._id !== currentVendorId);
