@@ -66,11 +66,16 @@ const AllVendorRequest = () => {
                 id: vendor._id,
                 srNo: index + 1,
                 vendor_name: vendor.vendor.name || "N/A", // Use vendor's name
-                restaurant_name: vendor.restaurant.name|| "N/A", // Use restaurant_id (or restaurant's name if available)
+                restaurant_name: vendor.restaurant.name || "N/A", // Use restaurant's name
                 request_to_update: vendor.type === 'profile_update' ? 'Profile Update' : vendor.type, // Map 'profile_update' to 'Profile Update'
-                status: vendor.status === 'pending' ? 'Pending' : vendor.status, // Map 'pending' to 'Pending'
+                status: vendor.status === 'pending' ? 'Pending' : vendor.status === 'approved' ? 'Approved' : vendor.status === 'declined' ? 'Rejected' : vendor.status,
+                statusClass: vendor.status === 'pending' ? 'bg-yellow-400' : // Yellow for pending
+                    vendor.status === 'approved' ? 'bg-green-600' : // Green for approved
+                        vendor.status === 'declined' ? 'bg-red-600' : // Red for declined
+                            'bg-gray-300', // Default gray if status is something else
                 date: vendor.createdAt ? new Date(vendor.createdAt).toLocaleDateString() : "N/A", // Format createdAt date or show 'N/A'
             }));
+
 
             setVendorsData(formattedData);
         } catch (error) {

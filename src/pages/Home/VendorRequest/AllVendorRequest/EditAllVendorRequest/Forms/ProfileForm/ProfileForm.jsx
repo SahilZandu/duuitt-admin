@@ -6,11 +6,11 @@ import Switcher from "@/components/Switcher/Switcher";
 import PhoneNumberInput from "@/components/PhoneNumberInput/PhoneNumberInput";
 import { useNavigate } from "react-router-dom";
 import apiRequest from "../../../../../../../lib/utils/apiInstance";
+import { toast } from "react-toastify";
 
 const ProfileForm = ({ vendorData, requestID }) => {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
-
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -20,23 +20,24 @@ const ProfileForm = ({ vendorData, requestID }) => {
     vendor_id: "",
     status: "",
   });
+  const [errors, setErrors] = useState({});
+
   useEffect(() => {
-    if (vendorData && Array.isArray(vendorData.data) && vendorData.data.length > 0) {
-      const vendor = vendorData.data[0].vendor || {}; // Ensure vendor exists
+    if (vendorData && Array.isArray(vendorData) && vendorData.length > 0) {
+      const vendor = vendorData[0]?.vendor || {}; // Access the first item's vendor object
+      const requestIDFromData = vendorData[0]?._id || ""; // Extract the request ID
       setFormData((prevFormData) => ({
         ...prevFormData,
         name: vendor.name || "",
         email: vendor.email || "",
         phone: String(vendor.phone || ""),
         is_active: !!vendor.is_active,
-        request_id: requestID || "",  // Ensure request_id is passed
-        vendor_id: vendorData.vendor_id || "",  // Ensure vendor_id is passed
-        status: vendor.status || "",  // Make sure this is populated correctly
+        request_id: requestID || requestIDFromData, // Use requestID or fallback to extracted ID
+        vendor_id: vendor._id || "",
+        status: vendorData[0]?.status || "",
       }));
     }
   }, [vendorData, requestID]);
-
-
 
 
   const handleSwitcherChange = () => {
@@ -52,25 +53,51 @@ const ProfileForm = ({ vendorData, requestID }) => {
       ...prev,
       [name]: value,
     }));
+    setErrors((prev) => ({
+      ...prev,
+      [name]: "",
+    }));
   };
 
-  const handleProfileUpdate = async (e) => {
+  const validateForm = () => {
+    const newErrors = {};
+    if (!formData.name.trim()) newErrors.name = "Name is required.";
+    if (!formData.email.trim()) {
+      newErrors.email = "Email is required.";
+    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+      newErrors.email = "Invalid email format.";
+    }
+    if (!formData.phone.trim()) newErrors.phone = "Phone number is required.";
+    return newErrors;
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
 
-    // Simple validation check
-    if (!formData.name || !formData.email || !formData.phone) {
-
+    const validationErrors = validateForm();
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
       setIsSubmitting(false);
       return;
     }
-    console.log(formData);
+    const status = formData.completed ? "approved" : "declined";
+
+    // Create a subset of formData with only the required keys
+    const payload = {
+      vendor_id: formData.vendor_id,
+      request_id: formData.request_id,
+      status, // Use the mapped status
+      type: 'profile_update',
+    };
+
     try {
-      await apiRequest("POST", "/admin/requests/update", formData);
+      const response = await apiRequest("POST", "/admin/requests/update", payload);
       toast.success(response?.data?.message);
       navigate("/vendor-requests/all");
     } catch (error) {
       console.error("Error updating vendor data:", error);
+      toast.error("Failed to update vendor data. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -100,44 +127,75 @@ const ProfileForm = ({ vendorData, requestID }) => {
       <div className="grid grid-cols-1 gap-20 px-4 py-4 bg-white">
         <div className="grid grid-cols-1 gap-12">
           <h4 className="text-[24px] 2xl:text-[32px] font-semibold text-left">
-            Edit Vendor Request
+            Edit Vendor Profile Request
           </h4>
-          <form className="block" onSubmit={handleProfileUpdate}>
+          <form className="block" onSubmit={handleSubmit}>
             <div className="grid grid-cols-2 gap-5">
-              <FormControl label="Name">
+              <FormControl label="Name" error={errors.name}>
                 <Input
                   name="name"
                   placeholder="John"
                   value={formData.name}
                   onChange={handleChange}
+                  disabled
                 />
+                {errors && errors?.name && (
+                  <span className="error">
+                    {errors?.name}
+                  </span>
+                )}
               </FormControl>
 
-              <FormControl label="Phone">
+
+              <FormControl label="Phone" error={errors.phone}>
                 <PhoneNumberInput
                   value={formData.phone}
                   onChange={(phone) =>
                     setFormData((prev) => ({ ...prev, phone }))
                   }
+                  disabled
                 />
+                {errors && errors?.phone && (
+                  <span className="error">
+                    {errors?.phone}
+                  </span>
+                )}
               </FormControl>
 
-              <FormControl label="Email">
+              <FormControl label="Email" error={errors.email}>
                 <Input
                   name="email"
                   placeholder="johndoe@email.com"
                   value={formData.email}
                   onChange={handleChange}
+                  disabled
                 />
+                {errors && errors?.email && (
+                  <span className="error">
+                    {errors?.email}
+                  </span>
+                )}
               </FormControl>
 
               <div className="flex items-center mt-4 gap-[10px]">
-                <Switcher
-                  initial={formData.is_active}
-                  onChange={handleSwitcherChange}
-                  className="form-control"
-                />
-                <span>Approve/Reject</span>
+                <div
+                  onClick={() =>
+                    setFormData((prev) => ({ ...prev, completed: !prev.completed }))
+                  }
+                  className={`w-12 h-6 flex items-center bg-gray-300 rounded-full p-1 cursor-pointer ${formData.completed ? "bg-green-500" : "bg-red-500"
+                    }`}
+                >
+                  <div
+                    className={`w-4 h-4 bg-white rounded-full shadow-md transform duration-300 ${formData.completed ? "translate-x-6" : ""
+                      }`}
+                  ></div>
+                </div>
+                <span>{formData.completed ? "Approved" : "Rejected"}</span>
+                {errors && errors?.is_active && (
+                  <span className="error">
+                    {errors?.is_active}
+                  </span>
+                )}
               </div>
             </div>
 

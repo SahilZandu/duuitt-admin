@@ -35,6 +35,14 @@ const Table = ({ columns, headers, data, actions, rowKey, className, showPending
         setCurrentPage(1); // Reset to first page when data changes
     }, [searchQuery, data, headers, isFilterActive, showPendingOnly]);
 
+    // Function to determine the status class
+    const getStatusClass = (status) => {
+        if (status === 'Pending') return 'bg-yellow-400'; // Yellow for Pending
+        if (status === 'Approved') return 'bg-green-400'; // Green for Approved
+        if (status === 'Rejected') return 'bg-red-400'; // Red for Rejected
+        return 'bg-gray-300'; // Default gray
+    };
+
     // Pagination
     const startIndex = (currentPage - 1) * rowsPerPage;
     const currentPageData = filteredData.slice(startIndex, startIndex + rowsPerPage);
@@ -88,7 +96,7 @@ const Table = ({ columns, headers, data, actions, rowKey, className, showPending
             </div>
 
             {/* Table */}
-            <table className="table-auto  w-full text-left">
+            <table className="table-auto w-full text-left">
                 <thead>
                     <tr className="bg-sky-500 text-white font-sm py-4 px-6">
                         {headers.map((header, index) => (
@@ -111,6 +119,12 @@ const Table = ({ columns, headers, data, actions, rowKey, className, showPending
                                     <td key={headerIndex} className="px-4 py-2 border-b border-gray-200">
                                         {header === "Sr.No"
                                             ? startIndex + index + 1
+                                            : header === "Status"
+                                            ? (
+                                                <span className={`px-4 py-2 text-white rounded ${getStatusClass(row.status)}`}>
+                                                    {row.status}
+                                                </span>
+                                            )
                                             : row[header.toLowerCase().replace(/\s/g, "_")] || "-"}
                                     </td>
                                 ))}
