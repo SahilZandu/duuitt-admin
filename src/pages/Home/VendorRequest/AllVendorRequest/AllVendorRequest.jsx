@@ -22,11 +22,6 @@ const AllVendorRequest = () => {
             },
             className: "bg-blue-500 text-white px-4",
         },
-        {
-            label: "delete",
-            onClick: (row) => deleteRequest(row?._id),
-            className: "bg-red-500 text-white px-4 ml-2",
-        },
     ];
 
     const deleteRequest = (id) => {
@@ -105,8 +100,8 @@ const AllVendorRequest = () => {
                         <div className="card-body px-0 py-2">
                             <div className="table-responsive table-inner">
                                 <Table
-                                    data={vendorsData}
                                     actions={actions}
+                                    data={vendorsData}
                                     showPendingOnly={showPendingOnly}
                                     headers={["Sr.No", "Vendor Name", "Restaurant Name", "Request To Update", "Status", "Date"]}
                                     rowKey="id"

@@ -10,6 +10,7 @@ import AllVendorRequest from './pages/Home/VendorRequest/AllVendorRequest/AllVen
 import EditAllVendorRequest from './pages/Home/VendorRequest/AllVendorRequest/EditAllVendorRequest/EditAllVendorRequest'
 import '@mdi/font/css/materialdesignicons.min.css'
 import UserProfile from './pages/User/UserProfile'
+import OrganizationListing from './pages/Admin/Organization/OrganizationListing'
 function App() {
   return (
     <div>
@@ -23,6 +24,7 @@ function App() {
           <Route path="vendors/add-vendor" element={<AddVendor />} />
           <Route path="vendor-requests/all" element={<AllVendorRequest />} />
           <Route path="vendor-requests/edit" element={<EditAllVendorRequest />} />
+          <Route path="organization/list" element={<OrganizationListing />} />
 
           
         </Route>
