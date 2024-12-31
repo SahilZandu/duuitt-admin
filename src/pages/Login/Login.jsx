@@ -127,7 +127,7 @@ const Login = () => {
                   type="submit"
                   className="py-2 w-full px-4 bg-green-600 text-white rounded-full"
                 >
-                  {isSubmitting ? "Signing in..." : "Sign In"}
+                  {isSubmitting ? "Signing in..." : "Login In"}
                 </button>
               </div>
             </div>
