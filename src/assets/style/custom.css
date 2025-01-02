@@ -1,0 +1,42 @@
+/* Hide the default checkbox */
+input[type="checkbox"].hidden {
+    display: none;
+}
+
+/* Style the switch container */
+.toggle-switch {
+    width: 50px;  /* Width of the switch */
+    height: 25px; /* Height of the switch */
+    background-color: #ccc; /* Default background color */
+    border-radius: 25px; /* Round edges to create the switch look */
+    position: relative;
+    transition: background-color 0.3s ease;
+}
+
+/* Style the switch slider */
+.toggle-switch::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    background-color: white;
+    border-radius: 50%;
+    transition: left 0.3s ease;
+}
+
+/* When the checkbox is checked, change the background and slider position */
+input[type="checkbox"]:checked + .toggle-switch {
+    @apply bg-[#4CAF50];
+    /* background-color: #4CAF50; Green color when active */
+}
+
+input[type="checkbox"]:checked + .toggle-switch::before {
+    left: 25px; /* Move the slider to the right when active */
+}
+
+
+input.form-control.w-full.px-3.py-2.border.border-gray-300.rounded-md.shadow-sm.focus\:outline-none.focus\:ring-blue-500 {
+    padding-left: 53px;
+  }

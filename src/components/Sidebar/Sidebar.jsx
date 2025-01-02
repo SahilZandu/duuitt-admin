@@ -24,7 +24,7 @@ const Sidebar = () => {
         { name: "Dashboard", slug: "/dashboard", icon: "home" },
         { name: "Vendor List", slug: "/vendors", icon: "vendor-list" },
         { name: "Vendors Requests", slug: "/vendor-requests/all", icon: "verdor-profile" },
-        { name: "Organization Listing", slug: "/organization/list" , icon: "organization/list"},
+        { name: "Organization Listing", slug: "/organization/list" , icon: "mdiFood"},
     ]);
 
     const [activeMenu, setActiveMenu] = useState(null);

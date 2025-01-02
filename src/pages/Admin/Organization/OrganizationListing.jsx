@@ -16,26 +16,9 @@ const OrganizationListing = () => {
     // Static columns for the DataTable
     const columns = [
         {
-            name: 'ID',
-            selector: (row) => row.id,
+            name: 'Sno',
+            selector: (row, index) => index + 1, // Sequential numbering
             sortable: true,
-        },
-        {
-            name: 'Name',
-            selector: (row) => row.name,
-            sortable: true,
-        },
-        {
-            name: 'Email',
-            selector: (row) => row.email,
-        },
-        {
-            name: 'Phone',
-            selector: (row) => row.phone,
-        },
-        {
-            name: 'Address',
-            selector: (row) => row.address,
         },
         {
             name: 'Actions',
@@ -56,30 +39,74 @@ const OrganizationListing = () => {
                 </div>
             ),
         },
+        {
+            name: 'Onboard Status',
+            cell: (row) => (
+                <div className="flex justify-center">
+                    <label className="relative inline-block cursor-pointer">
+                        <input
+                            type="checkbox"
+                            checked={row.onboardStatus}
+                            onChange={() => handleOnboardToggle(row.id)}
+                            className="sr-only peer"
+                        />
+                        <div className="w-11 h-6 bg-gray-200 rounded-full peer-focus:ring-4 peer-focus:ring-green-300 dark:peer-focus:ring-green-800 peer-checked:bg-green-600 transition-colors"></div>
+                        <span className="absolute left-1 top-0.5 w-5 h-5 bg-white border border-gray-300 rounded-full transition-transform peer-checked:translate-x-full dark:border-gray-600"></span>
+                    </label>
+                </div>
+            ),
+        },
+        {
+            name: 'Name',
+            selector: (row) => row.name,
+            sortable: true,
+        },
+        {
+            name: 'Vendor Phone',
+            selector: (row) => row.vendorPhone,
+        },
+        {
+            name: 'Vendor Name',
+            selector: (row) => row.vendorName,
+        },
+        {
+            name: 'Enter Remark',
+            cell: (row) => (
+                <textarea
+                    value={row.remark ?? ''}
+                    onChange={(e) => handleRemarkChange(row.id, e.target.value)}
+                    className="w-full p-2 border rounded"
+                    placeholder="Enter remark"
+                />
+            ),
+        },
     ];
 
     // Example static data
     const data = [
         {
             id: 1,
+            onboardStatus: false, // Initially false
             name: 'Organization A',
-            email: 'contact@orga.com',
-            phone: '123-456-7890',
-            address: '123 Main St, City A',
+            vendorPhone: '123-456-7890',
+            vendorName: 'Vendor A',
+            remark: 'Remark for Org A',
         },
         {
             id: 2,
+            onboardStatus: true, // Initially true
             name: 'Organization B',
-            email: 'info@orgb.com',
-            phone: '987-654-3210',
-            address: '456 Elm St, City B',
+            vendorPhone: '987-654-3210',
+            vendorName: 'Vendor B',
+            remark: 'Remark for Org B',
         },
         {
             id: 3,
+            onboardStatus: false,
             name: 'Organization C',
-            email: 'hello@orgc.com',
-            phone: '555-555-5555',
-            address: '789 Maple St, City C',
+            vendorPhone: '555-555-5555',
+            vendorName: 'Vendor C',
+            remark: 'Remark for Org C',
         },
     ];
 
@@ -98,16 +125,32 @@ const OrganizationListing = () => {
         setOrganizations(updatedOrganizations);
     };
 
+    // Toggle onboard status
+    const handleOnboardToggle = (id) => {
+        setOrganizations((prev) =>
+            prev.map((org) =>
+                org.id === id ? { ...org, onboardStatus: !org.onboardStatus } : org
+            )
+        );
+    };
+
+    // Handle remark change
+    const handleRemarkChange = (id, newRemark) => {
+        setOrganizations((prev) =>
+            prev.map((org) =>
+                org.id === id ? { ...org, remark: newRemark } : org
+            )
+        );
+    };
+
+    // Error and loading handling
+    if (loading) return <p>Loading...</p>;
+    if (error) return <p className="text-red-500">{error}</p>;
+
     return (
         <div className="page">
             <div className="page-header mb-7 flex flex-wrap justify-between items-center">
                 <h1 className="text-2xl font-semibold">Organization Listing</h1>
-                <Button
-                    onClick={handleAddOrganization}
-                    className="px-4 py-2 bg-sky-500 text-white rounded-lg hover:bg-sky-600"
-                >
-                    Add Organization
-                </Button>
             </div>
 
             <div className="bg-white shadow-md rounded-lg overflow-hidden">
@@ -143,5 +186,7 @@ const OrganizationListing = () => {
         </div>
     );
 };
+<style>
 
+</style>
 export default OrganizationListing;
