@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import MenuIcon from "@/lib/MenuIcon/MenuIcon";
 import { Link, useNavigate } from "react-router-dom";
 import { logOut } from "../../lib/utils/auth";
@@ -7,6 +7,7 @@ import logo from '@/assets/Images/logo.svg';
 const Header = () => {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef(null); // Create a reference for the dropdown menu
 
   const toggleDropdown = () => {
     setIsOpen(!isOpen);
@@ -16,6 +17,27 @@ const Header = () => {
     logOut(navigate);
     setIsOpen(false); // Close dropdown on logout
   };
+
+  // Close the dropdown if click happens outside of it
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsOpen(false); // Close the dropdown if the click is outside
+      }
+    };
+
+    // Add event listener when dropdown is open
+    if (isOpen) {
+      document.addEventListener("click", handleClickOutside);
+    } else {
+      document.removeEventListener("click", handleClickOutside);
+    }
+
+    // Clean up event listener on component unmount or when dropdown closes
+    return () => {
+      document.removeEventListener("click", handleClickOutside);
+    };
+  }, [isOpen]);
 
   return (
     <nav className="border-2 w-full">
@@ -66,8 +88,7 @@ const Header = () => {
               </span>
             </div>
 
-            {/* User Profile Dropdown */}
-            <div className="relative ml-3">
+            <div className="relative ml-3" ref={dropdownRef}> {/* Apply ref to the dropdown menu */}
               <div>
                 <button
                   type="button"
@@ -112,7 +133,6 @@ const Header = () => {
                     </li>
                   </ul>
                 </div>
-
               )}
             </div>
           </div>

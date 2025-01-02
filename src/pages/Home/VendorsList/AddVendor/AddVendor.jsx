@@ -8,6 +8,10 @@ import PhoneNumberInput from '@/components/PhoneNumberInput/PhoneNumberInput';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Dropdown from '../../../../components/DropDown/DropDown';
 import { toast } from 'react-toastify';
+import PhoneInput from 'react-phone-input-2';
+import 'react-phone-input-2/lib/style.css';
+import parsePhoneNumberFromString from 'libphonenumber-js';
+import '../../../../assets/style/custom.css';
 
 const AddVendor = () => {
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -70,14 +74,19 @@ const AddVendor = () => {
 
 
     const handlePhoneChange = (value) => {
-        setFormData((prev) => ({
-            ...prev,
-            phone: value,
-        }));
-        setErrors((prevErrors) => ({
-            ...prevErrors,
-            phone: undefined,
-        }));
+        const phoneNumber = parsePhoneNumberFromString(value);
+        if (phoneNumber) {
+            setFormData((prev) => ({
+                ...prev,
+                countryCode: phoneNumber.countryCallingCode,
+                mobileNumber: phoneNumber.nationalNumber,
+            }));
+        } else {
+            setFormData((prev) => ({
+                ...prev,
+                phone: value,
+            }));
+        }
     };
 
 
@@ -150,7 +159,7 @@ const AddVendor = () => {
                 is_active: formData?.is_active ? "true" : "false"
             };
 
-            
+
             delete newFormData?.first_name;
             delete newFormData?.last_name;
 
@@ -227,17 +236,24 @@ const AddVendor = () => {
                                         </span>
                                     )}
                                 </FormControl>
-                                <FormControl label="Phone">
-                                    <PhoneNumberInput
-                                        value={formData?.phone}
+                                <FormControl
+                                    label="Phone"
+                                    className="w-full" // Wrapper custom classes
+                                    error={errors?.phone}
+                                >
+                                    <PhoneInput
+                                        country="us"
+                                        value={formData.phone}
                                         onChange={handlePhoneChange}
+                                        inputClass="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500"
+                                        buttonClass="bg-blue-500 text-white rounded-md px-4 py-2"
+                                        dropdownClass="bg-white border border-gray-300 rounded-md shadow-md"
+                                        searchClass="border border-gray-300 rounded-md px-3 py-2"
+                                        placeholder="Enter phone number"
                                     />
-                                    {errors && errors?.phone && (
-                                        <span className="error">
-                                            {errors?.phone}
-                                        </span>
-                                    )}
+
                                 </FormControl>
+
                                 <FormControl label="Email">
                                     <Input
                                         name="email"
