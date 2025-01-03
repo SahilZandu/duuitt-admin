@@ -50,15 +50,14 @@ const Login = () => {
 
     setIsSubmitting(true);
     try {
-      const response = await axios.post("https://duuitt.hashsoft.io/admin/", formData);
+      const response = await axios.post("https://duuitt.hashsoft.io/admin/login", formData);
       if (response?.data?.statusCode === 200) {
-        toast.success(response?.data?.message || "Admin registered successfully");
+        toast.success(response?.data?.message || "Login successful");
         localStorage.setItem("accessToken", response?.data?.data?.access_token);
-        navigate(`/dashboard`);
         Cookies.set("authToken", response?.data?.data?.access_token);
-      } else if (response?.data?.statusCode === 400) {
-        toast.error(response?.data?.message);
-        setFormData("");
+        navigate(`/dashboard`);
+      } else {
+        toast.error(response?.data?.message || "Something went wrong");
       }
     } catch (error) {
       toast.error("Login failed. Please try again.");
@@ -68,7 +67,7 @@ const Login = () => {
   };
 
   return (
-    <section className="min-h-screen flex items-center justify-center ">
+    <section className="min-h-screen flex items-center justify-center">
       <div className="w-full max-w-md px-6 py-8 bg-white shadow-lg hover:shadow-2xl transition-transform transform hover:-translate-y-2 rounded-lg">
         <div className="text-center mb-6">
           <a href="#" className="font-semibold text-xl text-gray-900">
@@ -98,11 +97,13 @@ const Login = () => {
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  className="w-full p-2.5 mt-2 border rounded-lg"
+                  className={`w-full p-2.5 mt-2 border rounded-lg ${
+                    errors.email ? "border-red-500" : "border-gray-300"
+                  }`}
                   placeholder="Enter email"
                   required
                 />
-                {errors?.email && <p className="text-red-500 text-sm mt-2">{errors.email}</p>}
+                {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
               </div>
 
               <div>
@@ -115,19 +116,21 @@ const Login = () => {
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
-                  className="w-full p-2.5 mt-2 border rounded-lg"
+                  className={`w-full p-2.5 mt-2 border rounded-lg ${
+                    errors.password ? "border-red-500" : "border-gray-300"
+                  }`}
                   placeholder="Enter password"
                   required
                 />
-                {errors?.password && <p className="text-red-500 text-sm mt-2">{errors.password}</p>}
+                {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password}</p>}
               </div>
 
               <div className="flex justify-center">
                 <button
                   type="submit"
-                  className="py-2 w-full px-4 bg-green-600 text-white rounded-full"
+                  className="py-2 px-4 bg-green-600 text-white rounded-lg"
                 >
-                  {isSubmitting ? "Signing in..." : "Sign In"}
+                  {isSubmitting ? "Logging in..." : "Login in"}
                 </button>
               </div>
             </div>
@@ -135,10 +138,7 @@ const Login = () => {
         )}
       </div>
     </section>
-
-
   );
-
 };
 
 export default Login;
