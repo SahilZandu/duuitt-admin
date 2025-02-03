@@ -24,7 +24,15 @@ const Sidebar = () => {
         { name: "Dashboard", slug: "/dashboard", icon: "home" },
         { name: "Vendor List", slug: "/vendors", icon: "vendor-list" },
         { name: "Vendors Requests", slug: "/vendor-requests/all", icon: "verdor-profile" },
-        { name: "Organization Listing", slug: "/organization/list" , icon: "mdiFood"},
+        { name: "Organization Listing", slug: "/organization/list", icon: "mdiFood" },
+        {
+            name: "Dishes",
+            icon: "home",
+            submenu: [
+                { name: "Category", slug: "dish/category/listing", icon: "dish-category" },
+                { name: "Pending", slug: "/vendor-requests/pending", icon: "vendor-request-peding" },
+            ],
+        }
     ]);
 
     const [activeMenu, setActiveMenu] = useState(null);
@@ -74,11 +82,10 @@ const Sidebar = () => {
                         ) : (
                             <Link
                                 to={menu.slug}
-                                className={`flex items-center p-2 rounded-lg ${
-                                    location.pathname === menu.slug
+                                className={`flex items-center p-2 rounded-lg ${location.pathname.startsWith(menu.slug)  // Match if URL starts with the slug
                                         ? 'bg-blue-100 text-blue-600 font-bold'
                                         : 'text-gray-900 hover:bg-gray-100 dark:hover:bg-gray-700'
-                                }`}
+                                    }`}
                             >
                                 <MenuIcon name={menu.icon} size="1.5em" />
                                 <span className="ml-3">{menu.name}</span>

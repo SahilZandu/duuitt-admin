@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import MenuIcon from "@/lib/MenuIcon/MenuIcon";
 import { Link, useNavigate } from "react-router-dom";
 import { logOut } from "../../lib/utils/auth";
-import logo from '@/assets/Images/logo.svg';
+import logo from '@/assets/Images/logo.png';
 
 const Header = () => {
   const navigate = useNavigate();
@@ -72,7 +72,7 @@ const Header = () => {
 
           <div className="flex flex-1 items-center justify-center sm:items-stretch sm:justify-start">
             <div className="flex shrink-0 items-center">
-              <img src={logo} alt="Logo" className="h-8 w-auto" />
+              <img src={logo} alt="Logo" className="h-12 w-auto" />
             </div>
           </div>
 

@@ -1,7 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import Button from '@/components/Button/Button';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import apiRequest from '../../../lib/utils/apiInstance'; // Ensure you have this imported
 import DataTable from 'react-data-table-component';
+import Icon from '@mdi/react';
+import { mdiPencil, mdiTrashCan } from '@mdi/js';
+import { toast } from 'react-toastify';
+import Switcher from '@/components/Switcher/Switcher';
 
 const OrganizationListing = () => {
     const [organizations, setOrganizations] = useState([]);
@@ -9,11 +13,69 @@ const OrganizationListing = () => {
     const [error, setError] = useState(null);
     const navigate = useNavigate();
 
-    const handleAddOrganization = () => {
-        navigate('organization/add');
+    // Function to fetch organizations data
+    const fetchOrganizations = async () => {
+        setLoading(true);
+        setError(null);
+
+        try {
+            const response = await apiRequest('POST', '/restaurant/all');
+            setOrganizations(response.data.data || []);
+        } catch (err) {
+            console.error(err); // Log the error for better debugging
+            setError('Failed to fetch organizations. Please try again.');
+        } finally {
+            setLoading(false);
+        }
     };
 
-    // Static columns for the DataTable
+    // Fetch organizations when the component mounts
+    useEffect(() => {
+        fetchOrganizations();
+    }, []);
+
+    const handleStatusToggle = async (restaurant_id, newStatus, vendor_id) => {
+        try {
+            const payload = {
+                restaurant_id,
+                is_online: newStatus,
+                vendor_id,
+                reason_to_offline: 'Admin wants to update the status',
+            };
+
+            const response = await apiRequest('POST', '/restaurant/update-online-status', payload);
+
+            if (response.data?.statusCode === 200) {
+                toast.success(response.data?.message || 'Status updated successfully');
+
+                // Update state with the new status
+                setOrganizations((prev) =>
+                    prev.map((org) =>
+                        org._id === restaurant_id ? { ...org, is_online: newStatus } : org
+                    )
+                );
+            } else {
+                // Handle error scenarios
+                toast.error(response.data?.message || 'Failed to update status');
+            }
+        } catch (error) {
+            console.error('Error during API call:', error);
+            toast.error('An error occurred while updating status. Please try again.');
+        }
+    };
+
+
+    const handleDelete = (id) => {
+        const updatedOrganizations = organizations.filter((org) => org._id !== id);
+        setOrganizations(updatedOrganizations);
+    };
+
+    const handleRemarkChange = (id, newRemark) => {
+        setOrganizations((prev) =>
+            prev.map((org) => (org._id === id ? { ...org, remark: newRemark } : org))
+        );
+    };
+
     const columns = [
         {
             name: 'Sno',
@@ -21,129 +83,60 @@ const OrganizationListing = () => {
             sortable: true,
         },
         {
-            name: 'Actions',
-            cell: (row) => (
-                <div className="flex gap-2">
-                    <button
-                        className="bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600"
-                        onClick={() => navigate(`organization/edit/${row.id}`)}
-                    >
-                        Edit
-                    </button>
-                    <button
-                        className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600"
-                        onClick={() => handleDelete(row.id)}
-                    >
-                        Delete
-                    </button>
-                </div>
-            ),
-        },
-        {
-            name: 'Onboard Status',
-            cell: (row) => (
-                <div className="flex justify-center">
-                    <label className="relative inline-block cursor-pointer">
-                        <input
-                            type="checkbox"
-                            checked={row.onboardStatus}
-                            onChange={() => handleOnboardToggle(row.id)}
-                            className="sr-only peer"
-                        />
-                        <div className="w-11 h-6 bg-gray-200 rounded-full peer-focus:ring-4 peer-focus:ring-green-300 dark:peer-focus:ring-green-800 peer-checked:bg-green-600 transition-colors"></div>
-                        <span className="absolute left-1 top-0.5 w-5 h-5 bg-white border border-gray-300 rounded-full transition-transform peer-checked:translate-x-full dark:border-gray-600"></span>
-                    </label>
-                </div>
-            ),
-        },
-        {
             name: 'Name',
             selector: (row) => row.name,
             sortable: true,
         },
         {
-            name: 'Vendor Phone',
-            selector: (row) => row.vendorPhone,
+            name: 'Contact',
+            selector: (row) => row?.phone,
         },
         {
             name: 'Vendor Name',
-            selector: (row) => row.vendorName,
+            selector: (row) => row?.vendor?.name,
         },
         {
             name: 'Enter Remark',
             cell: (row) => (
-                <textarea
-                    value={row.remark ?? ''}
-                    onChange={(e) => handleRemarkChange(row.id, e.target.value)}
+                <input
+                    value={row.remark ?? ''} // Ensure that the remark field is shown
+                    onChange={(e) => handleRemarkChange(row._id, e.target.value)}
                     className="w-full p-2 border rounded"
                     placeholder="Enter remark"
                 />
             ),
         },
+        {
+            name: 'Restaurant Status',
+            cell: (row) => (
+                <div className="flex justify-center">
+                    <Switcher
+                        initial={row.is_online}
+                        onClick={(newStatus) =>
+                            handleStatusToggle(row._id, newStatus, row?.vendor_id)
+                        }
+                    />
+                </div>
+            ),
+        },
+        {
+            name: 'Actions',
+            cell: (row) => (
+                <div className="flex gap-4">
+                    <div
+                        onClick={() => navigate(`/organization/add-edit-org/${row._id}`)}
+                        className="cursor-pointer"
+                    >
+                        <Icon path={mdiPencil} size={1} color="green" />
+                    </div>
+                    <div onClick={() => handleDelete(row._id)} className="cursor-pointer">
+                        <Icon path={mdiTrashCan} size={1} color="red" />
+                    </div>
+                </div>
+            ),
+        },
     ];
 
-    // Example static data
-    const data = [
-        {
-            id: 1,
-            onboardStatus: false, // Initially false
-            name: 'Organization A',
-            vendorPhone: '123-456-7890',
-            vendorName: 'Vendor A',
-            remark: 'Remark for Org A',
-        },
-        {
-            id: 2,
-            onboardStatus: true, // Initially true
-            name: 'Organization B',
-            vendorPhone: '987-654-3210',
-            vendorName: 'Vendor B',
-            remark: 'Remark for Org B',
-        },
-        {
-            id: 3,
-            onboardStatus: false,
-            name: 'Organization C',
-            vendorPhone: '555-555-5555',
-            vendorName: 'Vendor C',
-            remark: 'Remark for Org C',
-        },
-    ];
-
-    // Simulate loading state
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            setOrganizations(data);
-            setLoading(false);
-        }, 1000);
-        return () => clearTimeout(timer);
-    }, []);
-
-    // Handle delete action
-    const handleDelete = (id) => {
-        const updatedOrganizations = organizations.filter((org) => org.id !== id);
-        setOrganizations(updatedOrganizations);
-    };
-
-    // Toggle onboard status
-    const handleOnboardToggle = (id) => {
-        setOrganizations((prev) =>
-            prev.map((org) =>
-                org.id === id ? { ...org, onboardStatus: !org.onboardStatus } : org
-            )
-        );
-    };
-
-    // Handle remark change
-    const handleRemarkChange = (id, newRemark) => {
-        setOrganizations((prev) =>
-            prev.map((org) =>
-                org.id === id ? { ...org, remark: newRemark } : org
-            )
-        );
-    };
-
-    // Error and loading handling
     if (loading) return <p>Loading...</p>;
     if (error) return <p className="text-red-500">{error}</p>;
 
@@ -172,12 +165,16 @@ const OrganizationListing = () => {
                     customStyles={{
                         rows: {
                             style: {
-                                borderBottom: '1px solid #e5e7eb', // Tailwind border-gray-200
+                                borderBottom: '1px solid #e5e7eb',
+                                fontSize: 14,
                             },
                         },
                         headRow: {
                             style: {
-                                backgroundColor: '#f9fafb', // Tailwind bg-gray-100
+                                fontWeight: 500,
+                                fontSize: 18,
+                                color: '#fff',
+                                backgroundColor: 'green',
                             },
                         },
                     }}
@@ -186,7 +183,5 @@ const OrganizationListing = () => {
         </div>
     );
 };
-<style>
 
-</style>
 export default OrganizationListing;

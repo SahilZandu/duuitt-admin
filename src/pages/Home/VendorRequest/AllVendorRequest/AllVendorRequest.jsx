@@ -53,7 +53,7 @@ const AllVendorRequest = () => {
     const fetchRequests = async () => {
         setLoading(true);
         try {
-            const response = await apiRequest("GET", "/admin/requests");
+            const response = await apiRequest("POST", "/admin/requests");
             const rawData = response?.data?.data || [];
             console.log(rawData);
 

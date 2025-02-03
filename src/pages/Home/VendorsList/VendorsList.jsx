@@ -1,38 +1,43 @@
 import React, { useEffect, useState } from 'react';
 import Button from '@/components/Button/Button';
 import { useNavigate } from 'react-router-dom';
-import Table from '@/components/Table/Table';
-import apiRequest from '@/lib/utils/apiInstance';
+import DataTable from 'react-data-table-component';
 import Loader from '@/components/Loader/Loader';
 import Switcher from '@/components/Switcher/Switcher';
 import { toast } from 'react-toastify';
 import DeleteModal from '../../../components/DeleteModal/DeleteModal';
+import apiRequest from '@/lib/utils/apiInstance';
+import { mdiPencil, mdiTrashCan } from '@mdi/js';
+import Icon from '@mdi/react';
 
 const VendorList = () => {
-    const [vendorsData, setVendorsData] = useState('');
+    const [vendorsData, setVendorsData] = useState([]);
     const [loading, setLoading] = useState(true);
     const [actionLoading, setActionLoading] = useState(false);
     const [currentVendorId, setCurrentVendorId] = useState(null);
-  
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-
-    const closeDeleteModal = () => setDeleteModalOpen(false); // Fix here
 
     const navigate = useNavigate();
 
+    const closeDeleteModal = () => setDeleteModalOpen(false);
+
     const handleAddVendor = () => {
         navigate('/vendors/add-vendor');
-    }
+    };
 
     const fetchVendorListing = async () => {
         setLoading(true);
         try {
             const response = await apiRequest("GET", "/vendor/all");
             const rawData = response?.data?.data || [];
-            const formattedData = rawData.map((vendor) => ({
-                ...vendor,
-                status: vendor?.is_active,  // Make it a boolean value for easier toggling
-                restaurant_name: vendor?.restaurant?.[0]?.name || "-",
+            const formattedData = rawData.map((vendor, index) => ({
+                id: vendor._id,
+                sr_no: index + 1,
+                name: vendor.name || "-",
+                email: vendor.email || "-",
+                phone: vendor.phone || "-",
+                restaurant_name: vendor.restaurant?.[0]?.name || "-",
+                is_active: vendor.is_active,
             }));
             setVendorsData(formattedData);
         } catch (error) {
@@ -46,18 +51,18 @@ const VendorList = () => {
         fetchVendorListing();
     }, []);
 
-    const handleDeletevendor = async () => {
+    const handleDeleteVendor = async () => {
         setActionLoading(true);
         try {
             const response = await apiRequest("POST", `/vendor/delete`, { vendor_id: currentVendorId });
             if (response?.data?.statusCode === 200) {
                 toast.success(response?.data?.message);
-                const updatedVendors = vendorsData?.filter((vendor) => vendor?._id !== currentVendorId);
+                const updatedVendors = vendorsData.filter((vendor) => vendor.id !== currentVendorId);
                 setVendorsData(updatedVendors);
                 closeDeleteModal();
             }
         } catch (error) {
-            console.log("🚀 ~ handleDeletevendor ~ error:", error)
+            console.error("Error deleting vendor:", error);
         } finally {
             setActionLoading(false);
         }
@@ -66,63 +71,87 @@ const VendorList = () => {
     const handleDeleteVendorModal = (id) => {
         setDeleteModalOpen(true);
         setCurrentVendorId(id);
-    }
-
-    const actions = [
-        {
-            label: "edit",
-            onClick: (row) => {
-                navigate(`/vendors/add-vendor?edit=true&&editId=${row?._id}`);
-            },
-            className: "bg-blue-500 text-white px-4",
-        },
-        {
-            label: "delete",
-            onClick: (row) => handleDeleteVendorModal(row?._id),
-            className: "bg-red-500 text-white px-4 ml-2",
-        },
-    ];
+    };
 
     const handleStatusToggle = async (vendorID, newStatus) => {
         const data = {
             vendor_id: vendorID,
-            status: newStatus ? true : false,
+            status: newStatus,
         };
 
         try {
             const response = await apiRequest("POST", "/update-status", data);
-            console.log("🚀 ~ handleStatusToggle ~ response:", response);
             if (response?.data?.statusCode === 200) {
-                toast.success(response?.data?.message)
+                toast.success(response?.data?.message);
+                setVendorsData((prevData) =>
+                    prevData.map((vendor) =>
+                        vendor.id === vendorID ? { ...vendor, is_active: newStatus } : vendor
+                    )
+                );
             }
         } catch (error) {
-            console.log("🚀 ~ handleStatusToggle ~ error:", error);
+            console.error("Error toggling status:", error);
         }
     };
 
-    const statusColumn = (vendor) => {
-        return (
-            <Switcher
-                initial={vendor?.is_active}
-                onClick={(newStatus) => handleStatusToggle(vendor?._id, newStatus)}
-            />
-        );
-    };
+    const columns = [
+        {
+            name: "Sr. No",
+            selector: (row) => row.sr_no,
+            sortable: true,
+            width: "80px",
+        },
+        {
+            name: "Name",
+            selector: (row) => row.name,
+            sortable: true,
+        },
+        {
+            name: "Email",
+            selector: (row) => row.email,
+        },
+        {
+            name: "Phone",
+            selector: (row) => row.phone,
+        },
+        {
+            name: "Restaurant Name",
+            selector: (row) => row.restaurant_name,
+        },
+        {
+            name: "Status",
+            cell: (row) => (
+                <Switcher
+                    initial={row.is_active}
+                    onClick={(newStatus) => handleStatusToggle(row.id, newStatus)}
+                />
+            ),
+        },
+        {
+            name: "Actions",
+            cell: (row) => (
+                <div className="flex">
+                    <div
+                        onClick={() => navigate(`/vendors/add-vendor?edit=true&&editId=${row.id}`)}
+                        className="cursor-pointer"
+                    >
+                        <Icon path={mdiPencil} size={1} color="green" />
+                    </div>
+                    <div
+                        onClick={() => handleDeleteVendorModal(row._id)}
+                        className="cursor-pointer"
+                    >
+                        <Icon path={mdiTrashCan} size={1} color="red" />
+                    </div>
 
-    // Modify the table headers to match the data
-    const tableHeaders = ["Sr.No", "Name", "Email", "Phone", "Restaurant Name", "Status"];
-
-    const tableData = vendorsData && vendorsData?.map((vendor, index) => ({
-        ...vendor,
-        status: statusColumn(vendor),
-        sr_no: index + 1,
-    }));
+                </div>
+            ),
+        },
+    ];
 
     if (loading) {
-        return (
-            <Loader />
-        )
-    };
+        return <Loader />;
+    }
 
     return (
         <>
@@ -130,7 +159,7 @@ const VendorList = () => {
                 <div className="page-header mb-7 flex flex-wrap">
                     <div className="flex-auto">
                         <h1 className="text-[24px] 2xl:text-[32px] font-semibold text-left mb-0">
-                            Duuitt Vendor List
+                            Vendor List
                         </h1>
                     </div>
                     <div className="flex-initial">
@@ -142,13 +171,13 @@ const VendorList = () => {
                         </Button>
                     </div>
                 </div>
-                <Table
-                    data={tableData}
-                    actions={actions}
-                    headers={tableHeaders}
-                    rowKey="id"
+                <DataTable
+                    columns={columns}
+                    data={vendorsData}
+                    pagination
+                    highlightOnHover
+                    noDataComponent={<div className="py-4 text-gray-600">No vendors found</div>}
                 />
-
             </div>
             <DeleteModal
                 isOpen={deleteModalOpen}
@@ -157,10 +186,9 @@ const VendorList = () => {
                 onRequestClose={closeDeleteModal}
                 title="Delete Vendor"
                 message="Are you sure you want to delete this vendor?"
-                onDelete={handleDeletevendor}
+                onDelete={handleDeleteVendor}
             />
         </>
-
     );
 };
 

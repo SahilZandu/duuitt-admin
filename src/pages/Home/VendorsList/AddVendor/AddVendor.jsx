@@ -27,13 +27,10 @@ const AddVendor = () => {
         restaurant_name: '',
         // status: false,
     });
-    console.log("🚀 ~ AddVendor ~ formData:", formData)
     const [errors, setErrors] = useState({});
-    console.log("🚀 ~ AddVendor ~ errors:", errors)
     const location = useLocation();
     const queryParams = new URLSearchParams(location.search);
     const isEditVendor = queryParams.get('edit');
-    console.log("🚀 ~ AddVendor ~ isEditVendor:", isEditVendor);
     const navigate = useNavigate();
 
     const validateForm = () => {
@@ -102,38 +99,48 @@ const AddVendor = () => {
     };
 
     useEffect(() => {
-        const fetchVendorDetails = async () => {
-            if (isEditVendor) {
-                try {
-                    const editId = queryParams.get('editId');
-                    const response = await apiRequest("POST", `/vendor/get`, { vendor_id: editId });
-                    const vendorData = response?.data?.data[0];
-                    const fullName = vendorData?.name || '';
-                    const nameParts = fullName.split(' ');
-                    const firstName = nameParts[0] || '';
-                    const lastName = nameParts.slice(1).join(' ') || '';
-                    const dob = vendorData?.date_of_birth ? new Date(vendorData?.date_of_birth) : null;
-                    const formattedDateOfBirth = dob ? dob.toISOString().split('T')[0] : '';
-
-                    setFormData({
-                        first_name: firstName,
-                        last_name: lastName,
-                        phone: vendorData?.phone ? String(vendorData?.phone) : '',
-                        email: vendorData?.email || '',
-                        password: '',
-                        date_of_birth: formattedDateOfBirth || '',
-                        gender: vendorData?.gender || '',
-                        is_active: vendorData?.is_active || false,
-                        restaurant_name: vendorData?.restaurants[0]?.name || '',
-                    });
-                } catch (error) {
-                    console.error('Error fetching vendor details:', error);
-                }
-            }
-        };
-
-        fetchVendorDetails();
+        if (isEditVendor) {
+            fetchVendorDetails();
+        }
     }, [isEditVendor]);
+    const fetchVendorDetails = async () => {
+        if (isEditVendor) {
+            try {
+                const editId = queryParams.get('editId');
+                const response = await apiRequest("POST", `/vendor/get`, { vendor_id: editId });
+
+                console.log(response, 'Fetched vendor response');
+
+                const vendorData = response?.data?.data?.[0]; // Safely access the first element
+                if (!vendorData) {
+                    console.error("No vendor data found");
+                    return;
+                }
+
+                const fullName = vendorData?.name || '';
+                const nameParts = fullName.split(' ');
+                const firstName = nameParts[0] || '';
+                const lastName = nameParts.slice(1).join(' ') || '';
+                const dob = vendorData?.date_of_birth ? new Date(vendorData.date_of_birth) : null;
+                const formattedDateOfBirth = dob ? dob.toISOString().split('T')[0] : '';
+
+                setFormData({
+                    first_name: firstName,
+                    last_name: lastName,
+                    phone: vendorData?.phone ? String(vendorData.phone) : '',
+                    email: vendorData?.email || '',
+                    password: '',
+                    date_of_birth: formattedDateOfBirth,
+                    gender: vendorData?.gender || '',
+                    is_active: vendorData?.is_active || false,
+                    restaurant_name: vendorData?.restaurant?.name || '', // Corrected access to restaurant name
+                });
+            } catch (error) {
+                console.error('Error fetching vendor details:', error);
+            }
+        }
+    };
+
 
 
 
@@ -164,7 +171,6 @@ const AddVendor = () => {
             delete newFormData?.last_name;
 
             const response = await apiRequest("POST", "vendor/add-profile", newFormData);
-            console.log("🚀 ~ handleSubmit ~ response:", response);
             if (response?.data?.statusCode === 200) {
                 toast.success(response?.data?.message);
                 navigate('/vendors');
@@ -212,7 +218,7 @@ const AddVendor = () => {
                                     <Input
                                         name="first_name"
                                         type="text"
-                                        placeholder="John"
+                                        placeholder="Enter First Name"
                                         value={formData.first_name}
                                         onChange={handleChange}
                                     />
@@ -226,7 +232,7 @@ const AddVendor = () => {
                                     <Input
                                         name="last_name"
                                         type="text"
-                                        placeholder="Doe"
+                                        placeholder="Enter Last Name"
                                         value={formData.last_name}
                                         onChange={handleChange}
                                     />
@@ -242,10 +248,10 @@ const AddVendor = () => {
                                     error={errors?.phone}
                                 >
                                     <PhoneInput
-                                        country="us"
+                                        country="in"
                                         value={formData.phone}
                                         onChange={handlePhoneChange}
-                                        inputClass="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500"
+                                        inputClass="w-full"
                                         buttonClass="bg-blue-500 text-white rounded-md px-4 py-2"
                                         dropdownClass="bg-white border border-gray-300 rounded-md shadow-md"
                                         searchClass="border border-gray-300 rounded-md px-3 py-2"
@@ -257,7 +263,7 @@ const AddVendor = () => {
                                 <FormControl label="Email">
                                     <Input
                                         name="email"
-                                        placeholder="johndoe@email.com"
+                                        placeholder="Enter Email"
                                         value={formData?.email}
                                         onChange={handleChange}
                                     />
@@ -270,6 +276,7 @@ const AddVendor = () => {
                                 {!isEditVendor && (
                                     <FormControl label="Password">
                                         <Input
+                                            type="password"
                                             name="password"
                                             placeholder="******"
                                             value={formData?.password}

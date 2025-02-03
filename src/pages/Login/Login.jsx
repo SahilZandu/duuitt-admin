@@ -73,7 +73,7 @@ const Login = () => {
           <a href="#" className="font-semibold text-xl text-gray-900">
             <img
               className="mx-auto mb-4"
-              src="src/assets/Images/logo.svg"
+              src="src/assets/Images/logo.png"
               alt="Logo"
               width="100"
             />
@@ -130,7 +130,7 @@ const Login = () => {
                   type="submit"
                   className="py-2 px-4 bg-green-600 text-white rounded-lg"
                 >
-                  {isSubmitting ? "Logging in..." : "Login in"}
+                  {isSubmitting ? "Logging in..." : "Login"}
                 </button>
               </div>
             </div>
