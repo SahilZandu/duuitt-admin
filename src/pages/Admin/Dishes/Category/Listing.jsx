@@ -77,8 +77,22 @@ const Listing = () => {
             sortable: true,
         },
         {
+            name: 'Description',
+            selector: (row) => row?.description,
+            sortable: true,
+        },
+        {
             name: 'Dish Type',
             selector: (row) => row?.phone,
+        },
+        {
+            name: 'Image',
+            selector: (row) => <img
+                src={row?.image ? `https://duuitt.hashsoft.io/${row?.image}` : Images}
+                alt="Dish"
+                crossOrigin='annonymous'
+                className="w-20 h-20 object-cover rounded-md" // Add styles as per your needs
+            />
         },
         {
             name: 'Created At',
@@ -102,7 +116,7 @@ const Listing = () => {
         try {
             const response = await apiRequest('POST', '/dish-category/delete', { dish_category_id });
 
-            if (response.data?.statusCode === 200 ) {
+            if (response.data?.statusCode === 200) {
                 toast.success('Category deleted successfully');
                 fetchDishes();
             } else {
@@ -174,6 +188,7 @@ const Listing = () => {
                 onClose={() => setIsModalOpen(false)}
                 onSave={handleSaveCategory}
                 category={categoryToEdit}
+                className="py-1"
             />
         </div>
     );

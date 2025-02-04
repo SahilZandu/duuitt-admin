@@ -73,7 +73,7 @@ const Login = () => {
           <a href="#" className="font-semibold text-xl text-gray-900">
             <img
               className="mx-auto mb-4"
-              src="src/assets/Images/logo.png"
+              src="src/assets/Images/logo.svg"
               alt="Logo"
               width="100"
             />

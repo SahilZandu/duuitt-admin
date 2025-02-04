@@ -2,6 +2,7 @@ import { mdiPencil, mdiClose } from '@mdi/js';
 import Icon from '@mdi/react';
 import { useState, useEffect } from 'react';
 import apiRequest from '../../../lib/utils/apiInstance';
+import Images from '../../../assets/Images/images.png';
 
 const CategoryModal = ({ isOpen, onClose, onSave, category, cuisines }) => {
     const [name, setName] = useState('');
@@ -12,13 +13,19 @@ const CategoryModal = ({ isOpen, onClose, onSave, category, cuisines }) => {
     const [image, setImage] = useState(null);  // To hold the selected image file
     const [imagePreview, setImagePreview] = useState('');  // To show the image preview
 
+    const [errors, setErrors] = useState({
+        name: '',
+        description: '',
+        categoryType: '',
+    });
+
     useEffect(() => {
         if (category) {
             setdish_category_id(category._id);
             setName(category.name);
             setDescription(category.description || '');
             if (category.image) {
-                setImagePreview(`https://duuitt.hashsoft.io/${category.image}`);  // Use live URL for image preview
+                setImagePreview(`https://duuitt.hashsoft.io/${category.image}`);
             } else {
                 setImagePreview('');
             }
@@ -37,16 +44,43 @@ const CategoryModal = ({ isOpen, onClose, onSave, category, cuisines }) => {
         setImagePreview(previewUrl);
     };
 
-    const handleSave = async () => {
-        const formData = new FormData();
+    const validateForm = () => {
+        const newErrors = {};
 
-        // Append the regular data
+        // Check if name is empty or contains only spaces
+        if (!name.trim()) {
+            newErrors.name = 'Category name is required.';
+        }
+
+        // Check if description is empty or contains only spaces
+        if (!description.trim()) {
+            newErrors.description = 'Description is required.';
+        }
+
+        // Check if categoryType is empty or contains only spaces
+        if (!categoryType.trim()) {
+            newErrors.categoryType = 'Category type is required.';
+        }
+
+        setErrors(newErrors);
+
+        // Return true if there are no errors
+        return Object.keys(newErrors).length === 0;
+    };
+
+
+    const handleSave = async () => {
+        // Validate form before saving
+        if (!validateForm()) return; // Prevent submission if validation fails
+
+        const formData = new FormData();
         formData.append('name', name);
         formData.append('description', description);
-        formData.append('position', '1');  // Add position or other required fields
-        formData.append('dish_category_id', dish_category_id); // If editing an existing category
+        formData.append('position', '1');
+        if (dish_category_id) {
+            formData.append('dish_category_id', dish_category_id);
+        }
 
-        // Append the image file if present
         if (image) {
             formData.append('image', image);
         }
@@ -70,7 +104,6 @@ const CategoryModal = ({ isOpen, onClose, onSave, category, cuisines }) => {
         }
     };
 
-
     if (!isOpen) return null;
 
     return (
@@ -81,17 +114,18 @@ const CategoryModal = ({ isOpen, onClose, onSave, category, cuisines }) => {
                     onClick={onClose}
                     className="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
                 >
-                    <Icon path={mdiClose} size={1.5} />
+                    <Icon path={mdiClose} size={1} />
                 </button>
 
                 <h2 className="text-xl font-semibold mb-4">{category ? 'Edit Category' : 'Add Category'}</h2>
 
-                {/* Image Upload with Preview */}
+                {/* Image Upload */}
                 <div className="flex justify-left mb-6">
                     <div className="relative w-32 h-32">
                         <img
-                            src={imagePreview || 'https://devserver.foodlemon.com/icons.png'}  // Default or selected image
+                            src={imagePreview || Images}
                             alt="Category"
+                            crossorigin="anonymous"
                             className="w-full h-full rounded-full object-cover"
                         />
                         <input
@@ -120,9 +154,10 @@ const CategoryModal = ({ isOpen, onClose, onSave, category, cuisines }) => {
                             type="text"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            className="w-full p-2 border border-gray-300 rounded-md"
+                            className={`w-full p-2 border border-gray-300 rounded-md ${errors.name ? 'border-red-500' : ''}`}
                             placeholder="Enter category name"
                         />
+                        {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
                     </div>
                     <div className="mb-4">
                         <label htmlFor="description" className="block py-1 text-sm font-semibold">Description</label>
@@ -131,9 +166,10 @@ const CategoryModal = ({ isOpen, onClose, onSave, category, cuisines }) => {
                             rows={5}
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
-                            className="w-full p-2 border border-gray-300 rounded-md"
+                            className={`w-full p-2 border border-gray-300 rounded-md ${errors.description ? 'border-red-500' : ''}`}
                             placeholder="Enter description"
                         />
+                        {errors.description && <p className="text-red-500 text-sm mt-1">{errors.description}</p>}
                     </div>
 
                     {/* Cuisine Dropdown */}
@@ -161,12 +197,13 @@ const CategoryModal = ({ isOpen, onClose, onSave, category, cuisines }) => {
                             id="categoryType"
                             value={categoryType}
                             onChange={(e) => setCategoryType(e.target.value)}
-                            className="w-full p-2 border border-gray-300 rounded-md"
+                            className={`w-full p-2 border border-gray-300 rounded-md ${errors.categoryType ? 'border-red-500' : ''}`}
                         >
                             <option value="">Select Category Type</option>
                             <option value="veg">Vegetarian</option>
                             <option value="non-veg">Non-Vegetarian</option>
                         </select>
+                        {errors.categoryType && <p className="text-red-500 text-sm mt-1">{errors.categoryType}</p>}
                     </div>
                 </div>
 
