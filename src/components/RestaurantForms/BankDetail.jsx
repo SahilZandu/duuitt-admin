@@ -14,7 +14,7 @@ const BankDetail = ({ formData }) => {
 
 
                     <form>
-                        <div className=" mt-4 py-4">
+                        <div className="mt-4 py-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label
                                     htmlFor="directiontext"
@@ -31,6 +31,7 @@ const BankDetail = ({ formData }) => {
                                     className="mt-1 block w-full px-3 bg-gray-100 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                 />
                             </div>
+
                             <div>
                                 <label
                                     htmlFor="account_number"
@@ -47,6 +48,7 @@ const BankDetail = ({ formData }) => {
                                     className="mt-1 block w-full px-3 bg-gray-100 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                 />
                             </div>
+
                             <div>
                                 <label
                                     htmlFor="bankIfsc"
@@ -64,8 +66,6 @@ const BankDetail = ({ formData }) => {
                                 />
                             </div>
 
-
-
                             <div>
                                 <label
                                     htmlFor="bankName"
@@ -81,12 +81,9 @@ const BankDetail = ({ formData }) => {
                                     className="mt-1 block w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                 />
                             </div>
-
-
-
-
                         </div>
                     </form>
+
                 </div >
             </div >
         </>
