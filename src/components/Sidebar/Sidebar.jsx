@@ -29,8 +29,8 @@ const Sidebar = () => {
             name: "Dishes",
             icon: "home",
             submenu: [
-                { name: "Category", slug: "dish/category/listing", icon: "dish-category" },
-                { name: "Pending", slug: "/vendor-requests/pending", icon: "vendor-request-peding" },
+                { name: "Dish Category", slug: "dish/category/listing", icon: "dish_category" },
+                { name: "Dish Listing", slug: "/dish/listing", icon: "dish_listing" },
             ],
         }
     ]);

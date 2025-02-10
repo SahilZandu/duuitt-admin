@@ -6,9 +6,10 @@ import 'react-tabs/style/react-tabs.css';
 import BasicDetail from '../../../components/RestaurantForms/BasicDetail';
 import BankDetail from '../../../components/RestaurantForms/BankDetail';
 import TimingForm from '../../../components/RestaurantForms/TimingForm';
-import Menu from '../../../components/RestaurantForms/Menu';
+
 import apiRequest from '../../../lib/utils/apiInstance';
 import { toast } from 'react-toastify';
+import Products from '../../../components/RestaurantForms/Products';
 const EditRestaurantDetail = () => {
     const navigate = useNavigate();
     const id = useParams()?._id;
@@ -50,6 +51,8 @@ const EditRestaurantDetail = () => {
             if (response?.data?.data?.length > 0) {
                 const restaurant = response.data.data[0];
                 const vendor = restaurant?.vendor || {};
+                const bankDetails = restaurant.vendor?.bank_detail || {};
+
 
                 setFormData((prevState) => ({
                     ...prevState, // Retain previous state
@@ -64,6 +67,9 @@ const EditRestaurantDetail = () => {
                     location: restaurant.location || JSON.stringify({ type: "Point", coordinates: [0, 0] }),
                     banner: restaurant.assets?.[0] || null,
                     address: restaurant.address || '',
+                    bankName: bankDetails.bank_name || '',
+                    bankAccountNumber: bankDetails.account_number || '',
+                    bankIfsc: bankDetails.ifsc_code || '',
                 }));
 
             } else {
@@ -120,13 +126,25 @@ const EditRestaurantDetail = () => {
 
 
 
+    const toCamelCase = (str) => {
+        return str
+            ?.toLowerCase()
+            .split(" ")
+            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(" ");
+    };
+
+
 
 
     return (
         <div className="page">
-            <div className="page__header">
-                <h2 className="font-semibold text-center py-4">Edit Restaurant Detail</h2>
+            <div className="page__header text-center py-4">
+                <h2 className="text-xl font-semibold">
+                    Edit <span className="text-green-500 underline">{toCamelCase(formData?.name)}</span> Restaurant Details
+                </h2>
             </div>
+
             <div className="page__content">
                 <div className="page__content__form">
                     <Tabs class="py-4">
@@ -134,7 +152,7 @@ const EditRestaurantDetail = () => {
                             <Tab>Genral Information</Tab>
                             <Tab>Bank Detail</Tab>
                             <Tab>Timing</Tab>
-                            <Tab>Menu</Tab>
+                            <Tab>Products</Tab>
                             <Tab>Team Member</Tab>
                             <Tab>Order</Tab>
                             <Tab>Request History</Tab>
@@ -146,7 +164,7 @@ const EditRestaurantDetail = () => {
                         </TabPanel>
 
                         <TabPanel>
-                            <BankDetail formData={formData} handleInputChange={handleInputChange} handleSubmit={handleSubmit} />
+                            <BankDetail formData={formData} />
                         </TabPanel>
 
                         <TabPanel>
@@ -155,7 +173,7 @@ const EditRestaurantDetail = () => {
 
                         <TabPanel>
                             <div class="pt-4">
-                                <Menu />
+                                <Products formData={formData} restaurant_id={id} />
                             </div>
                         </TabPanel>
 

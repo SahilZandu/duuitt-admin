@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
-const BankDetail = () => {
+const BankDetail = ({ formData }) => {
+    console.log(formData, ' this is the bank detail data');
     const [data, setData] = useState([]);
     const [search, setSearch] = useState("");
 
@@ -19,41 +20,47 @@ const BankDetail = () => {
                                     htmlFor="directiontext"
                                     className="block text-sm font-medium text-gray-700"
                                 >
-                                    Direction Instructions
+                                    Bank Account Holder Name
                                 </label>
                                 <input
                                     type="text"
-                                    id="directiontext"
-                                    name="directiontext"
-                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                                    id="Account_holder"
+                                    name="account_holder"
+                                    value={formData?.name || ''}
+                                    disabled
+                                    className="mt-1 block w-full px-3 bg-gray-100 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                 />
                             </div>
                             <div>
                                 <label
-                                    htmlFor="minimum_order_amount"
+                                    htmlFor="account_number"
                                     className="block text-sm font-medium text-gray-700"
                                 >
-                                    Minimum Order Price
+                                    Bank Account No
                                 </label>
                                 <input
                                     type="text"
-                                    id="minimum_order_amount"
-                                    name="minimum_order_amount"
-                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                                    id="account_number"
+                                    name="account_number"
+                                    value={formData?.bankAccountNumber || ''}
+                                    disabled
+                                    className="mt-1 block w-full px-3 bg-gray-100 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                 />
                             </div>
                             <div>
                                 <label
-                                    htmlFor="gst_percentage"
+                                    htmlFor="bankIfsc"
                                     className="block text-sm font-medium text-gray-700"
                                 >
-                                    Gst Percentage
+                                    Bank IFSC Code
                                 </label>
                                 <input
                                     type="text"
-                                    id="gst_percentage"
-                                    name="gst_percentage"
-                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                                    id="bankIfsc"
+                                    name="bankIfsc"
+                                    value={formData?.bankIfsc || ''}
+                                    disabled
+                                    className="mt-1 block w-full px-3 py-2 border bg-gray-100 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                 />
                             </div>
 
@@ -61,16 +68,17 @@ const BankDetail = () => {
 
                             <div>
                                 <label
-                                    htmlFor="igst_percentage"
+                                    htmlFor="bankName"
                                     className="block text-sm font-medium text-gray-700"
                                 >
-                                    Restaurant Charges
+                                    Bank Branch Name
                                 </label>
                                 <input
                                     type="text"
-                                    id="igst_percentage"
-                                    name="igst_percentage"
-                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                                    id="bankName"
+                                    value={formData?.bankName || ''}
+                                    name="bankName" disabled
+                                    className="mt-1 block w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                 />
                             </div>
 

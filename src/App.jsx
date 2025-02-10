@@ -13,6 +13,9 @@ import UserProfile from './pages/User/UserProfile'
 import OrganizationListing from './pages/Admin/Organization/OrganizationListing'
 import EditRestaurantDetail from './pages/Admin/Organization/EditRestaurantDetail'
 import Listing from './pages/Admin/Dishes/Category/Listing'
+import DishListing from './pages/Admin/Dishes/DishListing'
+import AddProduct from './components/RestaurantForms/Products/AddProduct.jsx';
+
 
 function App() {
   return (
@@ -29,12 +32,19 @@ function App() {
           <Route path="vendor-requests/edit" element={<EditAllVendorRequest />} />
           <Route path="organization/list" element={<OrganizationListing />} />
           <Route path="organization/add-edit-org/:_id" element={<EditRestaurantDetail />} />
+          <Route element={<Layout />}>
+            <Route path="/products/add-product/:id" element={<AddProduct />} />
+          </Route>
+
           <Route path="dish/category/listing" element={<Listing />} />
+          <Route path="/dish/listing" element={<DishListing />} />
 
 
-          
+
+
+
         </Route>
-        
+
         <Route path="*" element={<NotFound />} />
       </Routes>
     </div>

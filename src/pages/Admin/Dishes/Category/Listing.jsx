@@ -88,7 +88,7 @@ const Listing = () => {
         {
             name: 'Image',
             selector: (row) => <img
-                src={row?.image ? `https://duuitt.hashsoft.io/${row?.image}` : Images}
+                src={row?.image ? `https://duuitt.hashsoft.io/${row?.image}` : ''}
                 alt="Dish"
                 crossOrigin='annonymous'
                 className="w-20 h-20 object-cover rounded-md" // Add styles as per your needs
@@ -173,7 +173,7 @@ const Listing = () => {
                         headRow: {
                             style: {
                                 fontWeight: 500,
-                                fontSize: 18,
+                                fontSize: 14,
                                 color: '#fff',
                                 backgroundColor: 'green',
                             },
