@@ -80,7 +80,7 @@ const VendorList = () => {
         };
 
         try {
-            const response = await apiRequest("POST", "/update-status", data);
+            const response = await apiRequest("POST", "/vendor/update-status", data);
             if (response?.data?.statusCode === 200) {
                 toast.success(response?.data?.message);
                 setVendorsData((prevData) =>
@@ -165,7 +165,7 @@ const VendorList = () => {
                     <div className="flex-initial">
                         <Button
                             onClick={handleAddVendor}
-                            className="px-4 py-2 bg-sky-500 text-white rounded-lg"
+                            className="px-6 py-2 bg-green-600 text-white font-semibold rounded-full shadow-sm hover:bg-green-300 focus:outline-none focus:ring-2 focus:ring-green-500"
                         >
                             Add Vendor
                         </Button>
@@ -174,9 +174,34 @@ const VendorList = () => {
                 <DataTable
                     columns={columns}
                     data={vendorsData}
+                    progressPending={loading}
                     pagination
+                    paginationPerPage={25}
                     highlightOnHover
-                    noDataComponent={<div className="py-4 text-gray-600">No vendors found</div>}
+                    noDataComponent={
+                        <div className="py-4 text-gray-600">No organizations found</div>
+                    }
+                    paginationRowsPerPageOptions={[10, 25, 50]}
+                    paginationComponentOptions={{
+                        rowsPerPageText: 'Rows per page:',
+                        rangeSeparatorText: 'of',
+                    }}
+                    customStyles={{
+                        rows: {
+                            style: {
+                                borderBottom: '1px solid #e5e7eb',
+                                fontSize: 14,
+                            },
+                        },
+                        headRow: {
+                            style: {
+                                fontWeight: 500,
+                                fontSize: 18,
+                                color: '#fff',
+                                backgroundColor: 'green',
+                            },
+                        },
+                    }}
                 />
             </div>
             <DeleteModal

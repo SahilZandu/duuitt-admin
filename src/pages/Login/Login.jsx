@@ -4,6 +4,8 @@ import { toast } from "react-toastify";
 import axios from "axios";
 import Cookies from "js-cookie";
 import Loader from "@/components/Loader/Loader";
+import Images from '../../assets/Images/logo.png';
+
 
 const validatePassword = (password) => {
   const trimmedPassword = password?.trim();
@@ -55,7 +57,7 @@ const Login = () => {
         toast.success(response?.data?.message || "Login successful");
         localStorage.setItem("accessToken", response?.data?.data?.access_token);
         Cookies.set("authToken", response?.data?.data?.access_token);
-        navigate(`/dashboard`);
+        navigate(`/dashboard`); Images
       } else {
         toast.error(response?.data?.message || "Something went wrong");
       }
@@ -73,10 +75,11 @@ const Login = () => {
           <a href="#" className="font-semibold text-xl text-gray-900">
             <img
               className="mx-auto mb-4"
-              src="src/assets/Images/logo.svg"
+              src={Images ?? "/assets/Images/logo.svg"}
               alt="Logo"
               width="100"
             />
+
           </a>
           <h2 className="text-2xl font-bold mb-2">Sign In</h2>
           <p className="text-center text-gray-600">Login to stay connected.</p>
@@ -97,9 +100,8 @@ const Login = () => {
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  className={`w-full p-2.5 mt-2 border rounded-lg ${
-                    errors.email ? "border-red-500" : "border-gray-300"
-                  }`}
+                  className={`w-full p-2.5 mt-2 border rounded-lg ${errors.email ? "border-red-500" : "border-gray-300"
+                    }`}
                   placeholder="Enter email"
                   required
                 />
@@ -116,9 +118,8 @@ const Login = () => {
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
-                  className={`w-full p-2.5 mt-2 border rounded-lg ${
-                    errors.password ? "border-red-500" : "border-gray-300"
-                  }`}
+                  className={`w-full p-2.5 mt-2 border rounded-lg ${errors.password ? "border-red-500" : "border-gray-300"
+                    }`}
                   placeholder="Enter password"
                   required
                 />

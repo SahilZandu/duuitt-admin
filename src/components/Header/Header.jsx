@@ -40,7 +40,7 @@ const Header = () => {
   }, [isOpen]);
 
   return (
-    <nav className="border-2 w-full">
+    <nav className="border-b w-full border-b-gray-200">
       <div className="mx-auto py-2 px-4 sm:px-6 lg:px-8">
         <div className="relative flex h-16 items-center justify-between">
           {/* Mobile menu button */}
@@ -71,14 +71,10 @@ const Header = () => {
           </div>
 
           <div className="flex flex-1 items-center justify-center sm:items-stretch sm:justify-start">
-            <div className="flex shrink-0 items-center">
-              <img src={logo} alt="Logo" className="h-12 w-auto" />
-            </div>
+           
           </div>
-
-          {/* Profile and Notification */}
           <div className="absolute inset-y-0 right-0 flex items-center pr-2 sm:static sm:inset-auto sm:ml-6 sm:pr-0">
-            {/* Notification Icon */}
+         
             <div className="relative bg-white w-8 2xl:w-11 h-8 2xl:h-11 flex items-center justify-center rounded-full">
               <div className="text-lg 2xl:text-2xl">
                 <MenuIcon name="notification" size="1em" />

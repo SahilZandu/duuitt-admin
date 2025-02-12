@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import MenuIcon from '../../lib/MenuIcon/MenuIcon';
-import logo from '@/assets/Images/logo.svg';
+import logo from '@/assets/Images/logo.png';
 import { logOut } from '../../lib/utils/auth';
 
 const Sidebar = () => {
@@ -22,15 +22,15 @@ const Sidebar = () => {
 
     const [menus] = useState([
         { name: "Dashboard", slug: "/dashboard", icon: "home" },
-        { name: "Vendor List", slug: "/vendors", icon: "vendor-list" },
-        { name: "Vendors Requests", slug: "/vendor-requests/all", icon: "verdor-profile" },
-        { name: "Organization Listing", slug: "/organization/list", icon: "mdiFood" },
+        { name: "Vendor", slug: "/vendors", icon: "vendor-list" },
+        { name: "Requests", slug: "/vendor-requests/all", icon: "verdor-profile" },
+        { name: "Restaurent", slug: "/organization/list", icon: "mdiFood" },
         {
-            name: "Dishes",
+            name: "Dish",
             icon: "home",
             submenu: [
-                { name: "Dish Category", slug: "dish/category/listing", icon: "dish_category" },
-                { name: "Dish Listing", slug: "/dish/listing", icon: "dish_listing" },
+                { name: "Category", slug: "dish/category/listing", icon: "dish_category" },
+                { name: "Dish", slug: "/dish/listing", icon: "dish_listing" },
             ],
         }
     ]);
@@ -42,18 +42,18 @@ const Sidebar = () => {
     };
 
     return (
-        <aside
-            className="fixed top-[88px] left-0 z-40 w-64 h-[calc(100vh-90px)] bg-gray-50 dark:bg-gray-800 transition-transform -translate-x-full sm:translate-x-0"
-            aria-label="Sidebar"
-        >
-            <ul className="px-3 py-4 space-y-2">
+        <div className="flex flex-col gap-5 h-full">
+            <div className="brand flex-inital p-3">
+                <img src={logo} alt="Logo" className="w-full max-w-[150px] rounded-[5px]" />
+            </div>
+            <ul className="px-3 py-4 space-y-2 flex-auto max-h-full overflow-auto">
                 {menus.map((menu, index) => (
                     <li key={index}>
                         {menu.submenu ? (
                             <>
                                 <button
                                     onClick={() => toggleSubmenu(index)}
-                                    className="flex items-center w-full text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 p-2"
+                                    className="flex items-center bg-white w-full text-gray-900 rounded-lg dark:text-white hover:text-green-600 hover:bg-green-100 dark:hover:bg-gray-700 p-2 border-0 focus:outline-none"
                                 >
                                     <MenuIcon name={menu.icon} size="1.5em" />
                                     <span className="ml-3">{menu.name}</span>
@@ -64,12 +64,12 @@ const Sidebar = () => {
                                     />
                                 </button>
                                 {activeMenu === index && (
-                                    <ul className="pl-6">
+                                    <ul className="pl-0 mt-2 flex flex-col gap-2">
                                         {menu.submenu.map((sub, subIndex) => (
                                             <li key={subIndex}>
                                                 <Link
                                                     to={sub.slug}
-                                                    className="flex items-center p-2 rounded-lg text-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700"
+                                                    className="flex items-center p-2 rounded-lg text-gray-900 dark:text-white text-gray-900 hover:text-green-600 hover:bg-green-100 dark:hover:bg-gray-700 bg-white"
                                                 >
                                                     <MenuIcon name={sub.icon} size="1.5em" />
                                                     <span className="ml-3">{sub.name}</span>
@@ -83,8 +83,8 @@ const Sidebar = () => {
                             <Link
                                 to={menu.slug}
                                 className={`flex items-center p-2 rounded-lg ${location.pathname.startsWith(menu.slug)  // Match if URL starts with the slug
-                                        ? 'bg-blue-100 text-blue-600 font-bold'
-                                        : 'text-gray-900 hover:bg-gray-100 dark:hover:bg-gray-700'
+                                        ? 'bg-green-100 text-green-600 font-bold hover:text-green-600'
+                                        : 'text-gray-900 hover:text-green-600 hover:bg-green-100 dark:hover:bg-gray-700 bg-white'
                                     }`}
                             >
                                 <MenuIcon name={menu.icon} size="1.5em" />
@@ -94,7 +94,7 @@ const Sidebar = () => {
                     </li>
                 ))}
             </ul>
-        </aside>
+            </div>
     );
 };
 

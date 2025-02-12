@@ -15,7 +15,7 @@ const EditRestaurantDetail = () => {
     const id = useParams()?._id;
     const [initialFormData, setInitialFormData] = useState(null);
     const [formData, setFormData] = useState({
-        banner: null,
+        banner: [],
         name: '',
         address: '',
         phone: '',
@@ -104,13 +104,24 @@ const EditRestaurantDetail = () => {
                 updatedFields.location = JSON.stringify(updatedFields.location);
             }
 
-            const payload = {
-                ...updatedFields,
-                restaurant_id: id,
-            };
+            // Create FormData object to handle file upload
+            const formData = new FormData();
+            formData.append("restaurant_id", id);
 
-            const response = await apiRequest("POST", "/restaurant/update", payload);
-            console.log(response, 'this is the response');
+            Object.keys(updatedFields).forEach((key) => {
+                if (key === "banner" && updatedFields.banner instanceof File) {
+                    formData.append("banner", updatedFields.banner);
+                } else {
+                    formData.append(key, updatedFields[key]);
+                }
+            });
+
+            // Send FormData instead of JSON
+            const response = await apiRequest("POST", "/restaurant/update", formData, {
+                headers: { "Content-Type": "multipart/form-data" },
+            });
+
+            console.log(response, "this is the response");
 
             if (response?.statusCode === 200) {
                 toast.success(response?.data?.message);
@@ -121,6 +132,7 @@ const EditRestaurantDetail = () => {
             toast.error(error.message);
         }
     };
+
 
 
 
@@ -141,7 +153,15 @@ const EditRestaurantDetail = () => {
         <div className="page">
             <div className="page__header text-center py-4">
                 <h2 className="text-xl font-semibold">
-                    Edit <span className="text-green-500 underline">{toCamelCase(formData?.name)}</span> Restaurant Details
+                    <span className="text-green-500">{toCamelCase(formData?.name)}</span>
+                    <button
+                        type="button"
+                        onClick={() => navigate('/organization/list')}
+                        className="px-4 py-1 bg-gray-500 text-white float-end font-semibold rounded-full shadow-sm hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
+                    >
+                        <i className="mdi mdi-arrow-left"></i>
+                        Back
+                    </button>
                 </h2>
             </div>
 

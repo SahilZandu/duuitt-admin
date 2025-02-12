@@ -15,7 +15,7 @@ const PanForm = ({ vendorData, requestID }) => {
   const [formData, setFormData] = useState({
     pan_number: "", // GST Number
     image: null, // Uploaded File
-    completed: false, // Approve/Reject status
+    status: false, // Approve/Reject status
     request_id: "",
     vendor_id: "",
   });
@@ -30,7 +30,7 @@ const PanForm = ({ vendorData, requestID }) => {
       setFormData((prevFormData) => ({
         ...prevFormData,
         pan_number: panDetail.pan_number || "",
-        completed: panDetail.completed ?? false,
+        status: panDetail.status ?? false,
         image: panDetail.image || null,
         request_id: requestID || requestIDFromData,
         vendor_id: vendorData[0]?.vendor._id || "",
@@ -45,7 +45,7 @@ const PanForm = ({ vendorData, requestID }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    const status = formData.completed ? "approved" : "declined";
+    const status = formData.status ? "approved" : "declined";
     const payload = {
       vendor_id: formData.vendor_id,
       request_id: formData.request_id,
@@ -92,7 +92,7 @@ const PanForm = ({ vendorData, requestID }) => {
         <div className="row align-items-center">
           <div className="col">
             <div className="header-title mb-2">
-              <button className="btn btn-blue-500 btn-xs rounded-full" onClick={redirectBack}>
+              <button className="px-6 py-2 bg-gray-500 text-white font-semibold rounded-full shadow-sm hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500" onClick={redirectBack}>
                 <i className="mdi mdi-arrow-left"></i>
                 <span>Back</span>
               </button>
@@ -103,7 +103,7 @@ const PanForm = ({ vendorData, requestID }) => {
       <div className="grid grid-cols-1 gap-20 px-4 py-4 bg-white">
         <div className="grid grid-cols-1 gap-12">
           <h4 className="text-[24px] 2xl:text-[32px] font-semibold text-left">
-            Edit Vendor PAN Form Request
+            Edit request
           </h4>
           <form className="block" onSubmit={handleSubmit}>
             <div className="grid grid-cols-1 gap-5">
@@ -112,6 +112,7 @@ const PanForm = ({ vendorData, requestID }) => {
                 <Input
                   name="name"
                   type="text"
+                  className="bg-gray-300"
                   placeholder="Enter your pan card number"
                   value={formData.pan_number}
                   disabled
@@ -151,17 +152,17 @@ const PanForm = ({ vendorData, requestID }) => {
               <div className="flex items-center mt-4 gap-[10px]">
                 <div
                   onClick={() =>
-                    setFormData((prev) => ({ ...prev, completed: !prev.completed }))
+                    setFormData((prev) => ({ ...prev, status: !prev.status }))
                   }
-                  className={`w-12 h-6 flex items-center bg-gray-300 rounded-full p-1 cursor-pointer ${formData.completed ? "bg-green-500" : "bg-red-500"
+                  className={`w-16 h-8 flex items-center bg-gray-300 rounded-full p-1 cursor-pointer ${formData.status ? "bg-green-500" : "bg-red-500"
                     }`}
                 >
                   <div
-                    className={`w-4 h-4 bg-white rounded-full shadow-md transform duration-300 ${formData.completed ? "translate-x-6" : ""
+                    className={`w-8 h-8 bg-white rounded-full shadow-md transform duration-300 ${formData.status ? "translate-x-6" : ""
                       }`}
                   ></div>
                 </div>
-                <span>{formData.completed ? "Approved" : "Rejected"}</span>
+                <span>{formData.status ? "Approved" : "Rejected"}</span>
               </div>
             </div>
 
@@ -170,7 +171,7 @@ const PanForm = ({ vendorData, requestID }) => {
               type="submit"
               isloading={isSubmitting}
               disabled={isSubmitting}
-              className="btn bg-blue-700 text-white float-end mt-12 min-w-[200px]"
+              className="px-6 py-2 bg-gray-500 float-end text-white font-semibold rounded-full shadow-sm hover:bg-green-500 focus:outline-none focus:ring-2 focus:ring-green-500"
             >
               {isSubmitting ? "Submitting..." : "Submit"}
             </Button>

@@ -83,6 +83,7 @@ const BasicDetail = ({ formData, handleInputChange, handleSubmit }) => {
 
     const handleFormSubmit = (e) => {
         e.preventDefault();
+        console.log(formData,'this is the data')
         handleSubmit("basic-detail", formData);
     };
 
@@ -93,13 +94,6 @@ const BasicDetail = ({ formData, handleInputChange, handleSubmit }) => {
                 <div className="w-full p-6 bg-white rounded-lg shadow-md">
                     <div className="flex items-center justify-between mb-6">
                         <h1 className="text-lg font-semibold">Basic Information</h1>
-                        <button
-                            type="button"
-                            onClick={() => navigate('/organization/list')}
-                            className="px-6 py-2 bg-gray-600 text-white font-semibold rounded-full shadow-sm hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500"
-                        >
-                            Back To Listing
-                        </button>
                     </div>
                     <form onSubmit={handleFormSubmit}>
                         <div className="flex justify-center items-center mb-6">

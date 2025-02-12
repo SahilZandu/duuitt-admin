@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import Table from '@/components/Table/Table';
+import DataTable from 'react-data-table-component';
 import apiRequest from '../../../../lib/utils/apiInstance';
 import Loader from '@/components/Loader/Loader';
+import Icon from '@mdi/react';
+import { mdiPencil, mdiTrashCan } from '@mdi/js';
 
 const AllVendorRequest = () => {
     const [vendorsData, setVendorsData] = useState([]);
@@ -11,104 +13,125 @@ const AllVendorRequest = () => {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(true);
 
-    const actions = [
-        {
-            label: "edit",
-            // onClick: (row) => {
-            //     navigate(`/edit-vendor-request?editId=${row.id}&requestToUpdate=${encodeURIComponent(row.request_to_update)}`);
-            // },
-            onClick: (row) => {
-                navigate(`/vendor-requests/edit?editId=${row.id}&requestToUpdate=${encodeURIComponent(row.request_to_update)}`);
-            },
-            className: "bg-blue-500 text-white px-4",
-        },
-    ];
-
-    const deleteRequest = (id) => {
-        Swal.fire({
-            title: "Are you sure?",
-            text: "We are going to delete this request",
-            icon: "warning",
-            showCancelButton: true,
-            cancelButtonClass: 'red',
-            confirmButtonColor: 'red',
-            confirmButtonText: 'Delete',
-        }).then((result) => {
-            if (result.isConfirmed) {
-                console.log(`Deleting request with ID: ${id}`);
-            } else if (result.isDenied) {
-                Swal.fire('Changes are not saved', '', 'info');
-            }
-        });
-    };
-
     useEffect(() => {
         fetchRequests();
-        if (showPendingOnly) {
-            setVendorsData(vendorsData.filter((data) => data.status === 'Pending'));
-        } else {
-            setVendorsData(vendorsData);
-        }
     }, [showPendingOnly]);
+
     const fetchRequests = async () => {
         setLoading(true);
         try {
-            const response = await apiRequest("POST", "/admin/requests");
-            const rawData = response?.data?.data || [];
-            console.log(rawData);
+            const response = await apiRequest("GET", "/admin/requests/all");
+            let fetchedData = response?.data?.data || [];
 
-            const formattedData = rawData.map((vendor, index) => ({
-                id: vendor._id,
+            // Add srNo and filter pending requests if needed
+            fetchedData = fetchedData.map((item, index) => ({
+                ...item,
                 srNo: index + 1,
-                vendor_name: vendor.vendor.name || "N/A", // Use vendor's name
-                restaurant_name: vendor.restaurant.name || "N/A", // Use restaurant's name
-                request_to_update: vendor.type === 'profile_update' ? 'Profile Update' : vendor.type, // Map 'profile_update' to 'Profile Update'
-                status: vendor.status === 'pending' ? 'Pending' : vendor.status === 'approved' ? 'Approved' : vendor.status === 'declined' ? 'Rejected' : vendor.status,
-                statusClass: vendor.status === 'pending' ? 'bg-yellow-400' : // Yellow for pending
-                    vendor.status === 'approved' ? 'bg-green-600' : // Green for approved
-                        vendor.status === 'declined' ? 'bg-red-600' : // Red for declined
-                            'bg-gray-300', // Default gray if status is something else
-                date: vendor.createdAt ? new Date(vendor.createdAt).toLocaleDateString() : "N/A", // Format createdAt date or show 'N/A'
+                statusClass: item.status === "pending" ? "bg-yellow-500 text-white" : "bg-green-500 text-white",
             }));
 
+            if (showPendingOnly) {
+                fetchedData = fetchedData.filter(item => item.status === "pending");
+            }
 
-            setVendorsData(formattedData);
+            setVendorsData(fetchedData);
         } catch (error) {
             console.error("Error fetching data:", error);
         } finally {
             setLoading(false);
         }
-    }
+    };
+
+    const columns = [
+        {
+            name: "Sr. No",
+            selector: row => row.srNo,
+            sortable: true,
+            width: "120px",
+        },
+        {
+            name: "Vendor Name",
+            selector: row => row.vendor?.name ?? 'N/A',
+            sortable: true,
+        },
+        {
+            name: "Restaurant Name",
+            selector: row => row.restaurant?.name ?? 'N/A',
+            sortable: true,
+            width: "200px"
+        },
+        {
+            name: "Request Type",
+            selector: row => row.type ?? 'N/A',
+            sortable: true,
+            width: "200px"
+        },
+        {
+            name: "Status",
+            selector: row => row.status ?? 'N/A',
+            cell: row => <span className={`px-2 py-1 rounded ${row.statusClass}`}>{row.status}</span>,
+            sortable: true,
+        },
+        {
+            name: "Date",
+            selector: row => new Date(row.createdAt).toLocaleDateString(),
+            sortable: true,
+        },
+        {
+            name: "Actions",
+            cell: row => (
+                <div className="flex">
+                    <div
+                        onClick={() => navigate(`/vendor-requests/edit?editId=${row._id}&requestToUpdate=${encodeURIComponent(row.type)}`)}
+                        className="cursor-pointer"
+                    >
+                        <Icon path={mdiPencil} size={1} color="gray" />
+                    </div>
+                </div>
+            ),
+            width: "150px"
+        },
+    ];
 
     if (loading) {
-        return (
-            <Loader />
-        )
-    };
+        return <Loader />;
+    }
+
     return (
         <div className="container-fluid content-inner mt-n4 py-0">
-            <div className="page-header">
-                <div className="flex-auto">
-                    <h1 className="text-[24px] 2xl:text-[32px] font-semibold text-left mb-0">
-                        Duuitt Request List
-                    </h1>
-                </div>
+            <div className="page-header flex justify-between items-center">
+                <h1 className="text-[24px] 2xl:text-[32px] font-semibold text-left mb-0">
+                    Duuitt Request List
+                </h1>
+                <button
+                    onClick={() => setShowPendingOnly(!showPendingOnly)}
+                    className="px-6 py-2 bg-green-600 text-white font-semibold rounded-full shadow-sm hover:bg-green-300 focus:outline-none focus:ring-2 focus:ring-green-500"
+                >
+                    {showPendingOnly ? "Show All Requests" : "Show Pending Only"}
+                </button>
             </div>
-            <div className="row">
+            <div className="row mt-4">
                 <div className="col-sm-12">
                     <div className="card">
                         <div className="card-body px-0 py-2">
-                            <div className="table-responsive table-inner">
-                                <Table
-                                    actions={actions}
-                                    data={vendorsData}
-                                    showPendingOnly={showPendingOnly}
-                                    headers={["Sr.No", "Vendor Name", "Restaurant Name", "Request To Update", "Status", "Date"]}
-                                    rowKey="id"
-                                    className="shadow-md rounded-lg bg-white"
-                                />
-
-                            </div>
+                            <DataTable
+                                columns={columns}
+                                data={vendorsData}
+                                progressPending={loading}
+                                pagination
+                                paginationPerPage={25}
+                                highlightOnHover
+                                noDataComponent="No records available"
+                                paginationRowsPerPageOptions={[10, 25, 50]}
+                                paginationComponentOptions={{
+                                    rowsPerPageText: 'Rows per page:',
+                                    rangeSeparatorText: 'of',
+                                }}
+                                customStyles={{
+                                    rows: { style: { borderBottom: '1px solid #e5e7eb', fontSize: 14 } },
+                                    headRow: { style: { fontWeight: 500, fontSize: 18, color: '#fff', backgroundColor: 'green' } },
+                                }}
+                            />
                         </div>
                     </div>
                 </div>
@@ -116,5 +139,6 @@ const AllVendorRequest = () => {
         </div>
     );
 };
+
 
 export default AllVendorRequest;

@@ -169,6 +169,7 @@ const AddVendor = () => {
 
             delete newFormData?.first_name;
             delete newFormData?.last_name;
+            console.log(newFormData, 'this is the new form data')
 
             const response = await apiRequest("POST", "vendor/add-profile", newFormData);
             if (response?.data?.statusCode === 200) {
@@ -196,7 +197,7 @@ const AddVendor = () => {
                 <div className="row align-items-center">
                     <div className="col">
                         <div className="header-title">
-                            <button className="btn btn-blue-500 btn-xs rounded-full" onClick={redirectBack}>
+                            <button className="px-6 py-2 bg-gray-600 text-white font-semibold rounded-full shadow-sm hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500" onClick={redirectBack}>
                                 <i className="mdi mdi-arrow-left"></i>
                                 <span>Back</span>
                             </button>
@@ -348,7 +349,8 @@ const AddVendor = () => {
                             type="submit"
                             isloading={isSubmitting}
                             disabled={isSubmitting}
-                            className="bg-blue-500 text-white float-end mt-12 min-w-[200px]"
+                            className="px-6 mb-2 py-2 float-end bg-green-600 text-white font-semibold rounded-full shadow-sm hover:bg-green-300 focus:outline-none focus:ring-2 focus:ring-green-500"
+                            
                         >
                             {isEditVendor ? " Update Vendor" : " Add Vendor"}
                         </Button>

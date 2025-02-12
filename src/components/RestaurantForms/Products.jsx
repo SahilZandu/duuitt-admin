@@ -170,7 +170,7 @@ const Products = ({ formData, restaurant_id }) => {
                     paginationPerPage={25}
                     highlightOnHover
                     noDataComponent={
-                        <div className="py-4 text-gray-600">No organizations found</div>
+                        <div className="py-4 text-gray-600 font-semibold">No products found</div>
                     }
                     paginationRowsPerPageOptions={[10, 25, 50]}
                     paginationComponentOptions={{
