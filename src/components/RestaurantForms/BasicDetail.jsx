@@ -7,28 +7,56 @@ import { useNavigate } from 'react-router-dom';
 import apiRequest from '../../lib/utils/apiInstance';
 
 const BasicDetail = ({ formData, handleInputChange, handleSubmit }) => {
-    const [selectedImage, setSelectedImage] = useState(formData?.banner || null);
-    const [address, setAddress] = useState(formData.address || "");
     const navigate = useNavigate();
+    const baseURL = import.meta.env.VITE_BACKEND_BASE_URL;
+    console.log(formData, 'formDataformDataformDataformDataformData')
+    const [selectedImage, setSelectedImage] = useState(null);
+    const [address, setAddress] = useState(formData?.address || "");
+
+    useEffect(() => {
+        if (formData?.banner && typeof formData.banner === "string") {
+            setSelectedImage(
+                formData.banner.startsWith("http")
+                    ? formData.banner
+                    : `${baseURL}${formData.banner}`
+            );
+        } else if (!selectedImage) {
+            setSelectedImage("https://devserver.foodlemon.com/icons.png");
+        }
+    }, [formData.banner]);
+
     const handleImageChange = (event) => {
-        const files = Array.from(event.target.files); // Convert FileList to an array
+        const file = event.target.files[0];
 
-        if (files.length > 0) {
-            const file = files[0];  // Take the first selected file
-
-            // Set the selected image as base64 for preview (if needed)
+        if (file) {
+            // Preview the image as base64
             const reader = new FileReader();
-            reader.onload = () => {
-                setSelectedImage(reader.result); // Update the preview image
-            };
-            reader.readAsDataURL(file); // Read file as base64 for preview
+            reader.onload = () => setSelectedImage(reader.result);
+            reader.readAsDataURL(file);
 
-            // Pass the raw file object to parent formData
-            handleInputChange({ target: { name: "banner", value: file } });  // Pass file, not base64
+            // Update formData with the file object
+            handleInputChange({ target: { name: "banner", value: file } });
         }
     };
 
 
+    useEffect(() => {
+        setAddress(formData?.address || "");
+    }, [formData.address]);
+
+    // const handleImageChange = (event) => {
+    //     const file = event.target.files[0]; // Get the first file
+
+    //     if (file) {
+    //         // Preview the image as base64
+    //         const reader = new FileReader();
+    //         reader.onload = () => setSelectedImage(reader.result);
+    //         reader.readAsDataURL(file);
+
+    //         // Pass the raw file object to formData
+    //         handleInputChange({ target: { name: "banner", value: file } });
+    //     }
+    // };
 
     const handleChange = (newAddress) => {
         setAddress(newAddress);
@@ -36,7 +64,7 @@ const BasicDetail = ({ formData, handleInputChange, handleSubmit }) => {
 
     const handleSelect = async (selectedAddress) => {
         setAddress(selectedAddress);
-        handleInputChange({ target: { name: 'address', value: selectedAddress } });
+        handleInputChange({ target: { name: "address", value: selectedAddress } });
 
         try {
             const response = await fetch(
@@ -46,46 +74,27 @@ const BasicDetail = ({ formData, handleInputChange, handleSubmit }) => {
             );
             const data = await response.json();
 
-            if (data.results && data.results[0]) {
+            if (data.results?.[0]) {
                 const { lat, lng } = data.results[0].geometry.location;
 
-                // Update formData.location with new coordinates
                 handleInputChange({
                     target: {
-                        name: 'location',
+                        name: "location",
                         value: JSON.stringify({ type: "Point", coordinates: [lng, lat] }),
                     },
                 });
             }
         } catch (error) {
-            console.error('Error fetching address details:', error);
+            console.error("Error fetching address details:", error);
         }
-    };
-
-    useEffect(() => {
-        setSelectedImage(formData.banner || null);
-    }, [formData.banner]);
-
-    useEffect(() => {
-        setAddress(formData.address || "");
-    }, [formData]);
-    const dataURLtoBlob = (dataurl) => {
-        const arr = dataurl.split(",");
-        const mime = arr[0].match(/:(.*?);/)[1];
-        const bstr = atob(arr[1]);
-        let n = bstr.length;
-        const u8arr = new Uint8Array(n);
-        while (n--) {
-            u8arr[n] = bstr.charCodeAt(n);
-        }
-        return new Blob([u8arr], { type: mime });
     };
 
     const handleFormSubmit = (e) => {
         e.preventDefault();
-        console.log(formData,'this is the data')
+        console.log(formData, "this is the data");
         handleSubmit("basic-detail", formData);
     };
+    console.log(selectedImage, 'selectedImage')
 
 
     return (
@@ -99,8 +108,9 @@ const BasicDetail = ({ formData, handleInputChange, handleSubmit }) => {
                         <div className="flex justify-center items-center mb-6">
                             <div className="relative w-32 h-32">
                                 <img
-                                    src={selectedImage || 'https://devserver.foodlemon.com/icons.png'}
+                                    src={selectedImage}
                                     alt="User Profile"
+                                    crossOrigin='annonymous'
                                     className="w-full h-full rounded-full object-cover"
                                 />
                                 <input

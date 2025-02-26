@@ -15,7 +15,7 @@ const EditRestaurantDetail = () => {
     const id = useParams()?._id;
     const [initialFormData, setInitialFormData] = useState(null);
     const [formData, setFormData] = useState({
-        banner: [],
+        banner: null,
         name: '',
         address: '',
         phone: '',
@@ -50,12 +50,9 @@ const EditRestaurantDetail = () => {
             const response = await apiRequest("POST", "/restaurant/get", { restaurant_id: id });
             if (response?.data?.data?.length > 0) {
                 const restaurant = response.data.data[0];
-                const vendor = restaurant?.vendor || {};
                 const bankDetails = restaurant.vendor?.bank_detail || {};
 
-
-                setFormData((prevState) => ({
-                    ...prevState, // Retain previous state
+                const fetchedData = {
                     name: restaurant.name || '',
                     email: restaurant.email || '',
                     phone: restaurant.phone || '',
@@ -65,21 +62,24 @@ const EditRestaurantDetail = () => {
                     veg_non_veg: restaurant.veg_non_veg || '',
                     is_online: restaurant.is_online || false,
                     location: restaurant.location || JSON.stringify({ type: "Point", coordinates: [0, 0] }),
-                    banner: restaurant.assets?.[0] || null,
+                    banner: restaurant.banner || null,  // ✅ Use correct banner field
                     address: restaurant.address || '',
                     bankName: bankDetails.bank_name || '',
                     bankAccountNumber: bankDetails.account_number || '',
                     bankIfsc: bankDetails.ifsc_code || '',
-                }));
+                };
 
+                setFormData(fetchedData);
+                setInitialFormData(fetchedData); // ✅ Save the initial state
             } else {
                 console.warn("No restaurant data found for the given ID.");
             }
-
         } catch (error) {
             console.error("Error fetching restaurant data:", error);
         }
     };
+
+
 
     const handleInputChange = (event) => {
         const { name, value } = event.target;
@@ -90,48 +90,76 @@ const EditRestaurantDetail = () => {
     };
     const handleSubmit = async (tab, data) => {
         try {
+            console.log("Submitted Data:", data);
+
             const updatedFields = {};
 
-            // Compare formData with initialFormData to find changes
+            // Ensure vendor_id and restaurant_id are always present
+            updatedFields.vendor_id = data.vendor_id || "";
+            updatedFields.restaurant_id = id;
+
+            // Compare with initialFormData and only include changed fields
             Object.keys(data).forEach((key) => {
-                if (JSON.stringify(data[key]) !== JSON.stringify(initialFormData[key])) {
+                if (JSON.stringify(data[key]) !== JSON.stringify(initialFormData?.[key] || "")) {
                     updatedFields[key] = data[key];
                 }
             });
 
-            // If location is in the updated fields, stringify it
-            if (updatedFields.location && typeof updatedFields.location === "object") {
-                updatedFields.location = JSON.stringify(updatedFields.location);
+            // Remove bank fields if updating "basic-detail"
+            if (tab === "basic-detail") {
+                const bankFields = [
+                    "bankName",
+                    "bankAccountNumber",
+                    "bankAccountName",
+                    "bankBranch",
+                    "bankIfsc",
+                    "bankSwift",
+                    "bankSwiftCode",
+                    "bankRoutingNumber"
+                ];
+                bankFields.forEach(field => delete updatedFields[field]);
             }
 
-            // Create FormData object to handle file upload
+            // Create FormData
             const formData = new FormData();
-            formData.append("restaurant_id", id);
 
+            // Append all updated fields except files
             Object.keys(updatedFields).forEach((key) => {
                 if (key === "banner" && updatedFields.banner instanceof File) {
+                    console.log("Appending banner:", updatedFields.banner);
                     formData.append("banner", updatedFields.banner);
-                } else {
+                } else if (updatedFields[key] !== null && updatedFields[key] !== undefined) {
                     formData.append(key, updatedFields[key]);
                 }
             });
 
-            // Send FormData instead of JSON
-            const response = await apiRequest("POST", "/restaurant/update", formData, {
-                headers: { "Content-Type": "multipart/form-data" },
-            });
+            // Debug FormData content
+            for (let [key, value] of formData.entries()) {
+                console.log(`${key}:`, value);
+            }
 
-            console.log(response, "this is the response");
+            // Send API request
+            const response = await apiRequest("POST", "/restaurant/update", formData);
 
-            if (response?.statusCode === 200) {
-                toast.success(response?.data?.message);
+            console.log("Response:", response);
+
+            if (response?.statusCode == 200||response?.status==201) {
+                console.log("Success Toast Triggered"); // Debugging
+                toast.success(response?.message || "Restaurant updated successfully");
             } else {
-                toast.error(response.message);
+                console.log("Error Toast Triggered"); // Debugging
+                toast.error(response?.message || "Something went wrong");
             }
         } catch (error) {
+            console.error("Error:", error);
             toast.error(error.message);
         }
     };
+
+
+
+
+
 
 
 
@@ -152,23 +180,16 @@ const EditRestaurantDetail = () => {
     return (
         <div className="page">
             <div className="page__header text-center py-4">
-                <h2 className="text-xl font-semibold">
+                <h2 className="text-xl font-semibold mx-auto">
                     <span className="text-green-500">{toCamelCase(formData?.name)}</span>
-                    <button
-                        type="button"
-                        onClick={() => navigate('/organization/list')}
-                        className="px-4 py-1 bg-gray-500 text-white float-end font-semibold rounded-full shadow-sm hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
-                    >
-                        <i className="mdi mdi-arrow-left"></i>
-                        Back
-                    </button>
+                    <button type="button" onClick={() => navigate('/organization/list')} class="text-gray-900 float-start hover:text-white border border-gray-800 hover:bg-gray-900 focus:ring-4 focus:outline-none focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2 dark:border-gray-600 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-600 dark:focus:ring-gray-800"><i className="mdi mdi-arrow-left"></i>Back</button>
                 </h2>
             </div>
 
-            <div className="page__content">
+            <div className="page__content py-2">
                 <div className="page__content__form">
-                    <Tabs class="py-4">
-                        <TabList className="text-green gap-3 bg-gray-200">
+                    <Tabs class="py-8">
+                        <TabList className="text-green gap-3 bg-green-100">
                             <Tab>Genral Information</Tab>
                             <Tab>Bank Detail</Tab>
                             <Tab>Timing</Tab>

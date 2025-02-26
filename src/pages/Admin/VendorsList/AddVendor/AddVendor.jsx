@@ -193,22 +193,23 @@ const AddVendor = () => {
     }
     return (
         <div className="max-w-full">
-            <div className="page-header mb-2">
+            <div className="page-header mb-6">
                 <div className="row align-items-center">
                     <div className="col">
                         <div className="header-title">
-                            <button className="px-6 py-2 bg-gray-600 text-white font-semibold rounded-full shadow-sm hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500" onClick={redirectBack}>
-                                <i className="mdi mdi-arrow-left"></i>
-                                <span>Back</span>
-                            </button>
+                            <button type="button" onClick={redirectBack} class="text-gray-900 hover:text-white border border-gray-800 hover:bg-gray-900 focus:ring-4 focus:outline-none focus:ring-gray-300 font-medium rounded-lg text-base px-3 py-1 text-center  dark:border-gray-600 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-600 dark:focus:ring-gray-800">
+                                <span className="inline-block me-2">
+                                    <i className="mdi mdi-arrow-left"></i>
+                                </span>
+                                Back</button>
                         </div>
                     </div>
                 </div>
             </div>
             <div className="grid grid-cols-1 gap-20 bg-white">
-                <div className="grid grid-cols-1 gap-12">
+                <div className="grid grid-cols-1 gap-6">
                     <div className="grid grid-cols-1 gap-3">
-                        <h4 className="text-[24px] 2xl:text-[32px] font-semibold text-left">
+                        <h4 className="text-[20px] 2xl:text-[24px] 4xl:text-[32px] font-semibold text-left text-black">
                             {isEditVendor ? " Edit Vendor" : " Add Vendor"}
                         </h4>
                     </div>
@@ -350,7 +351,7 @@ const AddVendor = () => {
                             isloading={isSubmitting}
                             disabled={isSubmitting}
                             className="px-6 mb-2 py-2 float-end bg-green-600 text-white font-semibold rounded-full shadow-sm hover:bg-green-300 focus:outline-none focus:ring-2 focus:ring-green-500"
-                            
+
                         >
                             {isEditVendor ? " Update Vendor" : " Add Vendor"}
                         </Button>

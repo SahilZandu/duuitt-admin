@@ -29,7 +29,7 @@ const Sidebar = () => {
             name: "Dish",
             icon: "home",
             submenu: [
-                { name: "Category", slug: "dish/category/listing", icon: "dish_category" },
+                { name: "Category", slug: "/dish/category/listing", icon: "dish_category" },
                 { name: "Dish", slug: "/dish/listing", icon: "dish_listing" },
             ],
         }
@@ -43,58 +43,69 @@ const Sidebar = () => {
 
     return (
         <div className="flex flex-col gap-5 h-full">
-            <div className="brand flex-inital p-3">
+            <div className="brand justify-items-center items-center p-3">
                 <img src={logo} alt="Logo" className="w-full max-w-[150px] rounded-[5px]" />
             </div>
-            <ul className="px-3 py-4 space-y-2 flex-auto max-h-full overflow-auto">
-                {menus.map((menu, index) => (
-                    <li key={index}>
-                        {menu.submenu ? (
-                            <>
-                                <button
-                                    onClick={() => toggleSubmenu(index)}
-                                    className="flex items-center bg-white w-full text-gray-900 rounded-lg dark:text-white hover:text-green-600 hover:bg-green-100 dark:hover:bg-gray-700 p-2 border-0 focus:outline-none"
+            <ul className="px-3 py-0  space-y-2 flex-auto max-h-full overflow-auto">
+                {menus.map((menu, index) => {
+                    const isMenuActive = location.pathname.startsWith(menu.slug);
+
+                    return (
+                        <li key={index}>
+                            {menu.submenu ? (
+                                <>
+                                    <button
+                                        onClick={() => toggleSubmenu(index)}
+                                        className={`flex items-center bg-white w-full text-gray-600 rounded-lg dark:text-white hover:text-green-600 hover:bg-green-100 dark:hover:bg-gray-700 p-2 border-0 focus:outline-none ${isMenuActive ? 'bg-green-100 text-green-600 font-bold' : ''
+                                            }`}
+                                    >
+                                        <MenuIcon name={menu.icon} size="1.5em" />
+                                        <span className="ml-3">{menu.name}</span>
+                                        <MenuIcon
+                                            name={activeMenu === index ? "dropdown" : "dropdown-close"}
+                                            size="1.5em"
+                                            className="ml-auto"
+                                        />
+                                    </button>
+                                    {activeMenu === index && (
+                                        <ul className="pl-0 mt-2 flex flex-col gap-2">
+                                            {menu.submenu.map((sub, subIndex) => {
+                                                const isSubmenuActive = location.pathname.startsWith(sub.slug);
+                                                return (
+                                                    <li key={subIndex}>
+                                                        <Link
+                                                            to={sub.slug}
+                                                            className={`flex items-center p-2 rounded-lg ${isSubmenuActive
+                                                                ? 'bg-green-100 text-green-600 font-bold'
+                                                                : 'text-gray-600 hover:text-green-600 hover:bg-green-100 dark:hover:bg-gray-700 bg-white'
+                                                                }`}
+                                                        >
+                                                            <MenuIcon name={sub.icon} size="1.5em" />
+                                                            <span className="ml-3">{sub.name}</span>
+                                                        </Link>
+                                                    </li>
+                                                );
+                                            })}
+                                        </ul>
+                                    )}
+                                </>
+                            ) : (
+                                <Link
+                                    to={menu.slug}
+                                    className={`flex items-center p-2 rounded-lg ${isMenuActive
+                                        ? 'bg-green-100 text-green-600 font-bold hover:text-green-600'
+                                        : 'text-gray-600 hover:text-green-600 hover:bg-green-100 dark:hover:bg-gray-700 bg-white'
+                                        }`}
                                 >
                                     <MenuIcon name={menu.icon} size="1.5em" />
                                     <span className="ml-3">{menu.name}</span>
-                                    <MenuIcon
-                                        name={activeMenu === index ? "dropdown" : "dropdown-close"}
-                                        size="1.5em"
-                                        className="ml-auto"
-                                    />
-                                </button>
-                                {activeMenu === index && (
-                                    <ul className="pl-0 mt-2 flex flex-col gap-2">
-                                        {menu.submenu.map((sub, subIndex) => (
-                                            <li key={subIndex}>
-                                                <Link
-                                                    to={sub.slug}
-                                                    className="flex items-center p-2 rounded-lg text-gray-900 dark:text-white text-gray-900 hover:text-green-600 hover:bg-green-100 dark:hover:bg-gray-700 bg-white"
-                                                >
-                                                    <MenuIcon name={sub.icon} size="1.5em" />
-                                                    <span className="ml-3">{sub.name}</span>
-                                                </Link>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
-                            </>
-                        ) : (
-                            <Link
-                                to={menu.slug}
-                                className={`flex items-center p-2 rounded-lg ${location.pathname.startsWith(menu.slug)  // Match if URL starts with the slug
-                                        ? 'bg-green-100 text-green-600 font-bold hover:text-green-600'
-                                        : 'text-gray-900 hover:text-green-600 hover:bg-green-100 dark:hover:bg-gray-700 bg-white'
-                                    }`}
-                            >
-                                <MenuIcon name={menu.icon} size="1.5em" />
-                                <span className="ml-3">{menu.name}</span>
-                            </Link>
-                        )}
-                    </li>
-                ))}
+                                </Link>
+                            )}
+                        </li>
+                    );
+                })}
             </ul>
-            </div>
+        </div>
     );
 };
 

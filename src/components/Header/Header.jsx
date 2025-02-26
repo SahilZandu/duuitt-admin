@@ -40,7 +40,7 @@ const Header = () => {
   }, [isOpen]);
 
   return (
-    <nav className="border-b w-full border-b-gray-200">
+    <nav className="border-b w-full border-b-gray-200 h-full">
       <div className="mx-auto py-2 px-4 sm:px-6 lg:px-8">
         <div className="relative flex h-16 items-center justify-between">
           {/* Mobile menu button */}

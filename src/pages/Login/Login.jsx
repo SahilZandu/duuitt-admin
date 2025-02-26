@@ -5,6 +5,7 @@ import axios from "axios";
 import Cookies from "js-cookie";
 import Loader from "@/components/Loader/Loader";
 import Images from '../../assets/Images/logo.png';
+import '../../assets/style/login.css';
 
 
 const validatePassword = (password) => {

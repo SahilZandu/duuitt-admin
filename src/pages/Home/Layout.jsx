@@ -9,14 +9,14 @@ import Footer from '../../components/Footer/Footer';
 const Layout = () => {
     return (
         <div className="min-h-[100vh] z-0">
-            <aside className="fixed xl:left-0 left-[-200px] w-[200px] 2xl:w-[260px] z-[999] top-0 h-full border border-r-gray-200 bg-[#f3f3f3]">
+            <aside className="fixed xl:left-0 left-[-200px] w-[170px] 2xl:w-[230px] z-[999] top-0 h-full border border-r-gray-200 bg-white">
                 <Sidebar />
             </aside>
-            <header className="fixed left-0 h-[60px] xl:pl-[200px] 2xl:pl-[260px] 2xl:h-[90px] w-full pl-[0px] ]  z-[998] bg-[#fff] top-0">
+            <header className="fixed left-0 h-[50px] pl-[170px] xl:pl-[200px] 2xl:pl-[230px] 2xl:h-[80px] w-full pl-[0px] ]  z-[998] bg-[#fff] top-0">
                 <Header></Header>
             </header>
-            <main className="content-wrapper pl-0 xl:pl-[200px] 2xl:pl-[260px] relative pt-[60px] 2xl:pt-[90px]" >
-                <div className="content relative p-6 2xl:p-10 min-h-[calc(100vh-120px-90px-40px)]">
+            <main className="content-wrapper py-4 pl-[170px] xl:pl-[200px] 2xl:pl-[230px] relative pt-[60px] 2xl:pt-[80px] xl:pb-[41px] 2xl:pb-[41px] min-h-screen bg-white" >
+                <div className="p-5">
                     <Outlet />
                 </div>
             </main>
