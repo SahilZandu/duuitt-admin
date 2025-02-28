@@ -6,6 +6,7 @@ import apiRequest from '../../../../lib/utils/apiInstance';
 import Loader from '@/components/Loader/Loader';
 import Icon from '@mdi/react';
 import { mdiPencil, mdiTrashCan } from '@mdi/js';
+import { BeatLoader } from 'react-spinners';
 
 const AllVendorRequest = () => {
     const [vendorsData, setVendorsData] = useState([]);
@@ -94,7 +95,11 @@ const AllVendorRequest = () => {
     ];
 
     if (loading) {
-        return <Loader />;
+        return (
+            <div className="flex fixed top-0 left-0 z-[999999] items-center justify-center h-screen max-auto w-full">
+                <BeatLoader color="#4CAF50" size={15} />
+            </div>
+        );
     }
 
     return (

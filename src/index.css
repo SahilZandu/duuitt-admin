@@ -86,3 +86,7 @@ button:focus-visible {
 .PhoneInputInput{
   outline: none !important;
 }
+
+input{
+  width:100%;
+}

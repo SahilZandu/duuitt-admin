@@ -6,6 +6,7 @@ import Icon from '@mdi/react';
 import { mdiPencil, mdiTrashCan } from '@mdi/js';
 import { toast } from 'react-toastify';
 import Switcher from '@/components/Switcher/Switcher';
+import { BeatLoader } from 'react-spinners';
 
 const OrganizationListing = () => {
     const [organizations, setOrganizations] = useState([]);
@@ -137,7 +138,13 @@ const OrganizationListing = () => {
         },
     ];
 
-    if (loading) return <p>Loading...</p>;
+    if (loading) {
+        return (
+            <div className="flex fixed top-0 left-0 z-[999999] items-center justify-center h-screen max-auto w-full">
+                <BeatLoader color="#4CAF50" size={15} />
+            </div>
+        );
+    }
     if (error) return <p className="text-red-500">{error}</p>;
 
     return (

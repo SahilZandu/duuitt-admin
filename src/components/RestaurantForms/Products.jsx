@@ -42,7 +42,6 @@ const Products = ({ formData, restaurant_id }) => {
         try {
             const response = await apiRequest('POST', '/food-item/category/all', { restaurant_id });
             setGroups(response.data.data || []);
-            console.log(groups, 'fdsafsdfsadfsdfads')
         } catch (err) {
             console.error(err);
             setError('Failed to fetch product groups. Please try again.');
@@ -194,29 +193,30 @@ const Products = ({ formData, restaurant_id }) => {
             cell: (row) => (
                 <div className="flex justify-center">
                     <Switcher
+                        onClick={async (status) => await handleGroupStatusToggle(row._id, status, row.restaurant_id, row.name)}
                         initial={row.status}
                     />
                 </div>
             ),
             sortable: true,
         },
-        {
-            name: 'Products',
-            cell: (row) => (
-                <div className="flex gap-4">
-                    <div
+        // {
+        //     name: 'Products',
+        //     cell: (row) => (
+        //         <div className="flex gap-4">
+        //             <div
 
-                        className="cursor-pointer"
-                    >
-                        <Icon path={mdiPencil} size={1} color="green" />
-                    </div>
-                    <div className="cursor-pointer">
-                        <Icon path={mdiPlus} size={1} color="red" className='bg-green-500 p-1 font-semibold' />
-                    </div>
-                </div>
-            ),
-            sortable: true,
-        },
+        //                 className="cursor-pointer"
+        //             >
+        //                 <Icon path={mdiPencil} size={1} color="green" />
+        //             </div>
+        //             <div className="cursor-pointer">
+        //                 <Icon path={mdiPlus} size={1} color="red" className='bg-green-500 p-1 font-semibold' />
+        //             </div>
+        //         </div>
+        //     ),
+        //     sortable: true,
+        // },
         {
             name: 'Actions',
             cell: (row) => (
@@ -278,6 +278,34 @@ const Products = ({ formData, restaurant_id }) => {
             toast.error("Something went wrong! Please try again.");
         }
     };
+    const handleGroupStatusToggle = async (id, status, restaurant_id, name) => {
+
+        let response; // Declare response
+
+        try {
+            const payload = {
+                restaurant_id,
+                status: status,
+                category_id: id,
+                name: name
+            };
+
+            response = await apiRequest("POST", `/food-item/category/update`, payload);
+
+            console.log("Response:", response); // Debugging response
+
+            if (response?.statusCode === 200 || response?.status === 201) {
+                toast.success(response?.message || "Product group status updated successfully");
+                fetchGroups();
+            } else {
+                toast.error(response?.message || "Failed to update product in-stock status");
+            }
+        } catch (error) {
+            console.error("Error updating group status:", error);
+            toast.error("Something went wrong! Please try again.");
+        }
+    };
+
     const handleAddProduct = () => {
         setIsAddProductModalOpen(true);
 
@@ -386,7 +414,6 @@ const Products = ({ formData, restaurant_id }) => {
                     <DataTable
                         columns={groupColumns} // Define columns for groups
                         data={groups}
-                        progressPending={loading}
                         pagination
                         paginationPerPage={25}
                         highlightOnHover
@@ -411,7 +438,6 @@ const Products = ({ formData, restaurant_id }) => {
                     <DataTable
                         columns={columns}
                         data={dish}
-                        progressPending={loading}
                         pagination
                         paginationPerPage={25}
                         highlightOnHover

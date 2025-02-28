@@ -9,6 +9,7 @@ import formatDate from '../../../../helpers/formatDate';
 import Button from '@/components/Button/Button';
 import { toast } from 'react-toastify';
 import CategoryModal from '../../../../components/Modal/Dish/CategoryModal';
+import { BeatLoader } from 'react-spinners';
 
 const Listing = () => {
     const [dishes, setDishes] = useState([]);
@@ -130,7 +131,13 @@ const Listing = () => {
         }
     }
 
-    if (loading) return <p>Loading...</p>;
+    if (loading) {
+        return (
+            <div className="flex fixed top-0 left-0 z-[999999] items-center justify-center h-screen max-auto w-full">
+                <BeatLoader color="#4CAF50" size={15} />
+            </div>
+        );
+    }
     if (error) return <p className="text-red-500">{error}</p>;
 
     return (

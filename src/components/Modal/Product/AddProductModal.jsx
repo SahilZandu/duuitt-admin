@@ -8,7 +8,6 @@ import { toast } from "react-toastify";
 
 const AddProductModal = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id,
     vendor_id, editData }) => {
-    console.log(editData, 'editDataeditDataeditData')
     const [selectedImage, setSelectedImage] = useState(null);
     const [dishCategories, setDishCategories] = useState([]);
 

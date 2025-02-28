@@ -9,7 +9,6 @@ import apiRequest from '../../lib/utils/apiInstance';
 const BasicDetail = ({ formData, handleInputChange, handleSubmit }) => {
     const navigate = useNavigate();
     const baseURL = import.meta.env.VITE_BACKEND_BASE_URL;
-    console.log(formData, 'formDataformDataformDataformDataformData')
     const [selectedImage, setSelectedImage] = useState(null);
     const [address, setAddress] = useState(formData?.address || "");
 
@@ -94,7 +93,6 @@ const BasicDetail = ({ formData, handleInputChange, handleSubmit }) => {
         console.log(formData, "this is the data");
         handleSubmit("basic-detail", formData);
     };
-    console.log(selectedImage, 'selectedImage')
 
 
     return (

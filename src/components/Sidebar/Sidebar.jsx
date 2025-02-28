@@ -32,6 +32,14 @@ const Sidebar = () => {
                 { name: "Category", slug: "/dish/category/listing", icon: "dish_category" },
                 { name: "Dish", slug: "/dish/listing", icon: "dish_listing" },
             ],
+        },
+        {
+            name: "Order",
+            icon: "order",
+            submenu: [
+                { name: "Orders", slug: "/orders/list", icon: "order_listing" },
+                
+            ],
         }
     ]);
 

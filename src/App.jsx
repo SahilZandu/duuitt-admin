@@ -14,6 +14,8 @@ import OrganizationListing from './pages/Admin/Organization/OrganizationListing'
 import EditRestaurantDetail from './pages/Admin/Organization/EditRestaurantDetail'
 import Listing from './pages/Admin/Dishes/Category/Listing'
 import DishListing from './pages/Admin/Dishes/DishListing'
+import OrderListing from './components/RestaurantForms/OrderListing.jsx'
+import ViewOrderDetails from './pages/Admin/Orders/ViewOrderDetails.jsx'
 
 
 
@@ -35,6 +37,8 @@ function App() {
           
           <Route path="dish/category/listing" element={<Listing />} />
           <Route path="/dish/listing" element={<DishListing />} />
+          <Route path="/orders/list" element={<OrderListing />} />
+          <Route path="/orders/view-orderDetails" element={<ViewOrderDetails />} />
 
 
 

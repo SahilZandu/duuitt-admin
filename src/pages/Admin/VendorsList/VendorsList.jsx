@@ -9,6 +9,7 @@ import DeleteModal from '../../../components/DeleteModal/DeleteModal';
 import apiRequest from '@/lib/utils/apiInstance';
 import { mdiPencil, mdiTrashCan } from '@mdi/js';
 import Icon from '@mdi/react';
+import { BeatLoader } from 'react-spinners';
 
 const VendorList = () => {
     const [vendorsData, setVendorsData] = useState([]);
@@ -150,9 +151,12 @@ const VendorList = () => {
     ];
 
     if (loading) {
-        return <Loader />;
+        return (
+            <div className="flex fixed top-0 left-0 z-[999999] items-center justify-center h-screen max-auto w-full">
+                <BeatLoader color="#4CAF50" size={15} />
+            </div>
+        );
     }
-
     return (
         <>
             <div className="page">

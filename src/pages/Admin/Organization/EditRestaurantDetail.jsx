@@ -10,6 +10,9 @@ import TimingForm from '../../../components/RestaurantForms/TimingForm';
 import apiRequest from '../../../lib/utils/apiInstance';
 import { toast } from 'react-toastify';
 import Products from '../../../components/RestaurantForms/Products';
+import TeamListing from '../../../components/RestaurantForms/TeamListing';
+import OrderListing from '../../../components/RestaurantForms/OrderListing';
+import RequestHistory from '../../../components/RestaurantForms/RequestHistory';
 const EditRestaurantDetail = () => {
     const navigate = useNavigate();
     const id = useParams()?._id;
@@ -143,7 +146,7 @@ const EditRestaurantDetail = () => {
 
             console.log("Response:", response);
 
-            if (response?.statusCode == 200||response?.status==201) {
+            if (response?.statusCode == 200 || response?.status == 201) {
                 console.log("Success Toast Triggered"); // Debugging
                 toast.success(response?.message || "Restaurant updated successfully");
             } else {
@@ -196,8 +199,8 @@ const EditRestaurantDetail = () => {
                             <Tab>Products</Tab>
                             <Tab>Team Member</Tab>
                             <Tab>Order</Tab>
-                            <Tab>Request History</Tab>
-                            <Tab>Documents</Tab>
+                            {/* <Tab>Request History</Tab> */}
+                            {/* <Tab>Documents</Tab> */}
                         </TabList>
 
                         <TabPanel>
@@ -209,7 +212,7 @@ const EditRestaurantDetail = () => {
                         </TabPanel>
 
                         <TabPanel>
-                            <TimingForm formData={formData} handleInputChange={handleInputChange} handleSubmit={handleSubmit} />
+                            <TimingForm restaurant_id={id} />
                         </TabPanel>
 
                         <TabPanel>
@@ -219,28 +222,15 @@ const EditRestaurantDetail = () => {
                         </TabPanel>
 
                         <TabPanel>
-                            <div>
-                                <h3>Hours of Operation</h3>
-                                <input
-                                    type="text"
-                                    name="hours"
-                                    placeholder="Hours"
-                                    value={formData.hours}
-                                    onChange={handleInputChange}
-                                />
-                            </div>
+                            <TeamListing restaurant_id={id} />
                         </TabPanel>
 
                         <TabPanel>
-                            <div>
-                                <h3>Photos</h3>
-                                <input
-                                    type="file"
-                                    name="photos"
-                                    onChange={handleInputChange}
-                                />
-                            </div>
+                            <OrderListing restaurant_id={id} />
                         </TabPanel>
+                        {/* <TabPanel>
+                            <RequestHistory restaurant_id={id} />
+                        </TabPanel> */}
 
                     </Tabs>
                 </div>
