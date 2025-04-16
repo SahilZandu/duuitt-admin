@@ -147,7 +147,7 @@ const Listing = () => {
                 <div className="flex-initial">
                     <Button
                         onClick={handleAddCategory}
-                        className="px-4 py-2 border-1 border-gray-600 rounded-lg"
+                        className="flex items-center px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
                     >
                         Add Dish Category
                     </Button>

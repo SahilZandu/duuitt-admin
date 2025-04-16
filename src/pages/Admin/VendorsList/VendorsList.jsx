@@ -2,29 +2,33 @@ import React, { useEffect, useState } from 'react';
 import Button from '@/components/Button/Button';
 import { useNavigate } from 'react-router-dom';
 import DataTable from 'react-data-table-component';
-import Loader from '@/components/Loader/Loader';
-import Switcher from '@/components/Switcher/Switcher';
 import { toast } from 'react-toastify';
 import DeleteModal from '../../../components/DeleteModal/DeleteModal';
 import apiRequest from '@/lib/utils/apiInstance';
 import { mdiPencil, mdiTrashCan } from '@mdi/js';
 import Icon from '@mdi/react';
 import { BeatLoader } from 'react-spinners';
+import Switcher from '@/components/Switcher/Switcher';
 
 const VendorList = () => {
     const [vendorsData, setVendorsData] = useState([]);
     const [loading, setLoading] = useState(true);
     const [actionLoading, setActionLoading] = useState(false);
-    const [currentVendorId, setCurrentVendorId] = useState(null);
+    
+    // Delete Vendor Modal State
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+    const [currentVendorId, setCurrentVendorId] = useState(null);
+    
+    // Status Change Modal State
+    const [statusModalOpen, setStatusModalOpen] = useState(false);
+    const [statusVendorId, setStatusVendorId] = useState(null);
+    const [newStatus, setNewStatus] = useState(null);
 
     const navigate = useNavigate();
 
-    const closeDeleteModal = () => setDeleteModalOpen(false);
-
-    const handleAddVendor = () => {
-        navigate('/vendors/add-vendor');
-    };
+    useEffect(() => {
+        fetchVendorListing();
+    }, []);
 
     const fetchVendorListing = async () => {
         setLoading(true);
@@ -48,9 +52,15 @@ const VendorList = () => {
         }
     };
 
-    useEffect(() => {
-        fetchVendorListing();
-    }, []);
+    const handleAddVendor = () => {
+        navigate('/vendors/add-vendor');
+    };
+
+    // Handle delete confirmation modal
+    const handleDeleteVendorModal = (id) => {
+        setCurrentVendorId(id);
+        setDeleteModalOpen(true);
+    };
 
     const handleDeleteVendor = async () => {
         setActionLoading(true);
@@ -58,9 +68,8 @@ const VendorList = () => {
             const response = await apiRequest("POST", `/vendor/delete`, { vendor_id: currentVendorId });
             if (response?.data?.statusCode === 200) {
                 toast.success(response?.data?.message);
-                const updatedVendors = vendorsData.filter((vendor) => vendor.id !== currentVendorId);
-                setVendorsData(updatedVendors);
-                closeDeleteModal();
+                setVendorsData((prevData) => prevData.filter((vendor) => vendor.id !== currentVendorId));
+                setDeleteModalOpen(false);
             }
         } catch (error) {
             console.error("Error deleting vendor:", error);
@@ -69,29 +78,34 @@ const VendorList = () => {
         }
     };
 
-    const handleDeleteVendorModal = (id) => {
-        setDeleteModalOpen(true);
-        setCurrentVendorId(id);
+    // Handle status change confirmation modal
+    const handleStatusToggle = (vendorID, status) => {
+        setStatusVendorId(vendorID);
+        setNewStatus(status);
+        setStatusModalOpen(true);
     };
 
-    const handleStatusToggle = async (vendorID, newStatus) => {
-        const data = {
-            vendor_id: vendorID,
-            status: newStatus,
-        };
-
+    const confirmStatusChange = async () => {
+        setActionLoading(true);
         try {
-            const response = await apiRequest("POST", "/vendor/update-status", data);
+            const response = await apiRequest("POST", "/vendor/update-status", {
+                vendor_id: statusVendorId,
+                status: newStatus,
+            });
+
             if (response?.data?.statusCode === 200) {
                 toast.success(response?.data?.message);
                 setVendorsData((prevData) =>
                     prevData.map((vendor) =>
-                        vendor.id === vendorID ? { ...vendor, is_active: newStatus } : vendor
+                        vendor.id === statusVendorId ? { ...vendor, is_active: newStatus } : vendor
                     )
                 );
+                setStatusModalOpen(false);
             }
         } catch (error) {
             console.error("Error toggling status:", error);
+        } finally {
+            setActionLoading(false);
         }
     };
 
@@ -131,7 +145,7 @@ const VendorList = () => {
         {
             name: "Actions",
             cell: (row) => (
-                <div className="flex">
+                <div className="flex gap-3">
                     <div
                         onClick={() => navigate(`/vendors/add-vendor?edit=true&&editId=${row.id}`)}
                         className="cursor-pointer"
@@ -139,12 +153,11 @@ const VendorList = () => {
                         <Icon path={mdiPencil} size={1} color="green" />
                     </div>
                     <div
-                        onClick={() => handleDeleteVendorModal(row._id)}
+                        onClick={() => handleDeleteVendorModal(row.id)}
                         className="cursor-pointer"
                     >
                         <Icon path={mdiTrashCan} size={1} color="red" />
                     </div>
-
                 </div>
             ),
         },
@@ -157,6 +170,7 @@ const VendorList = () => {
             </div>
         );
     }
+
     return (
         <>
             <div className="page">
@@ -169,7 +183,7 @@ const VendorList = () => {
                     <div className="flex-initial">
                         <Button
                             onClick={handleAddVendor}
-                            className="px-6 py-2 bg-green-600 text-white font-semibold rounded-full shadow-sm hover:bg-green-300 focus:outline-none focus:ring-2 focus:ring-green-500"
+                            className="flex items-center px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
                         >
                             Add Vendor
                         </Button>
@@ -178,13 +192,10 @@ const VendorList = () => {
                 <DataTable
                     columns={columns}
                     data={vendorsData}
-                    progressPending={loading}
                     pagination
                     paginationPerPage={25}
                     highlightOnHover
-                    noDataComponent={
-                        <div className="py-4 text-gray-600">No organizations found</div>
-                    }
+                    noDataComponent={<div className="py-4 text-gray-600">No vendors found</div>}
                     paginationRowsPerPageOptions={[10, 25, 50]}
                     paginationComponentOptions={{
                         rowsPerPageText: 'Rows per page:',
@@ -208,14 +219,28 @@ const VendorList = () => {
                     }}
                 />
             </div>
+
+            {/* Delete Confirmation Modal */}
             <DeleteModal
                 isOpen={deleteModalOpen}
                 actionLoading={actionLoading}
                 setActionLoading={setActionLoading}
-                onRequestClose={closeDeleteModal}
+                onRequestClose={() => setDeleteModalOpen(false)}
                 title="Delete Vendor"
                 message="Are you sure you want to delete this vendor?"
                 onDelete={handleDeleteVendor}
+            />
+
+            {/* Status Change Confirmation Modal */}
+            <DeleteModal
+                isOpen={statusModalOpen}
+                actionLoading={actionLoading}
+                setActionLoading={setActionLoading}
+                onRequestClose={() => setStatusModalOpen(false)}
+                title="Change Vendor Status"
+                buttonText={`Update`}
+                message={`Are you sure you want to ${newStatus ? "activate" : "deactivate"} this vendor?`}
+                onDelete={confirmStatusChange}
             />
         </>
     );

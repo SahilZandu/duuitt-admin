@@ -115,52 +115,83 @@ const AddProductModal = ({ isOpen, onClose, handleAddProductSubmit, restaurant_i
     };
 
     if (!isOpen) return null;
-    const handleFormSubmit = async (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
+
+        if (!timingData.openTime || !timingData.closeTime) {
+            toast.error('Please fill all required fields');
+            return;
+        }
+
         const formData = new FormData();
-
-        formData.append('name', productData.name || '');
         formData.append('restaurant_id', restaurant_id);
-        formData.append('vendor_id', vendor_id);
-        formData.append('tag', productData.tag || '');
-        formData.append('veg_nonveg', productData.veg_nonveg || '');
-        formData.append('dish_category_id', productData.dish_category_id || '');
-        formData.append('status', productData.status ? true : false);
-        formData.append('in_stock', true);
-        formData.append('selling_price', productData.selling_price || 0);
-        formData.append('base_price', productData.base_price || 0);
-        formData.append('description', productData.description || '');
-        formData.append('product_type', productData.product_type ?? 'simple');
-        formData.append('variants', JSON.stringify(productData.variants || []));
-        formData.append('combinations', JSON.stringify([]));
-        formData.append('addon', JSON.stringify(productData.addon || []));
+        formData.append('is_all_day', timingData.day === "All Days" ? true : false);
 
-        if (productData.image instanceof File) {
-            formData.append('image', productData.image, productData.image.name || 'menu.png');
+        if (timingData.day === "All Days") {
+            formData.append(
+                'timings',
+                JSON.stringify({
+                    all_days: {
+                        outlet_status: timingData.status === "Active",
+                        timings: [
+                            {
+                                days_of_week: [0, 1, 2, 3, 4, 5, 6], // Sunday-Saturday
+                                is_edit_delete: true,
+                                open_times: timingData.openTime,
+                                close_time: timingData.closeTime,
+                            },
+                        ],
+                    },
+                })
+            );
+        } else {
+            const dayIndex = getDayIndex(timingData.day);
+            formData.append(
+                'timings',
+                JSON.stringify({
+                    specified: [
+                        {
+                            outlet_status: timingData.status === "Active",
+                            timings: [
+                                {
+                                    days_of_week: dayIndex,
+                                    is_edit_delete: true,
+                                    open_times: timingData.openTime,
+                                    close_time: timingData.closeTime,
+                                },
+                            ],
+                        },
+                    ],
+                })
+            );
         }
-        if (editData && editData._id) {
-            formData.append('dish_item_id', editData._id); 
-        }
+
         try {
-            let response;
-            if (editData) {
+            const response = await fetch('/api/restaurant/add-restaurant-timings', {
+                method: 'POST',
+                body: formData,
+            });
 
-                // If editData exists, perform an update request
-                response = await apiRequest("POST", `/food-item/update`, formData);
+            const result = await response.json();
+
+            if (response.ok) {
+                toast.success('Timing added successfully');
+                onClose();
             } else {
-                // Otherwise, create a new product
-                response = await apiRequest("POST", "/dish-item/", formData);
-            }
-            if (response?.statusCode === 200 || response?.status === 201) {
-                toast.success(response?.message || "Product created successfully");
-                handleAddProductSubmit();
-            } else {
-                toast.error(response?.message || "Failed to create dish item");
+                toast.error(result.message || 'Failed to add timing');
             }
         } catch (error) {
-            toast.error("Something went wrong! Please try again.");
+            console.error('Error submitting timing:', error);
+            toast.error('Something went wrong, please try again later.');
         }
     };
+
+    // Helper function to get the day index (Sunday = 0, Monday = 1, ..., Saturday = 6)
+    const getDayIndex = (day) => {
+        const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        return days.indexOf(day);
+    };
+
 
 
 

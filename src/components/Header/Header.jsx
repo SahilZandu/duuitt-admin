@@ -3,6 +3,7 @@ import MenuIcon from "@/lib/MenuIcon/MenuIcon";
 import { Link, useNavigate } from "react-router-dom";
 import { logOut } from "../../lib/utils/auth";
 import logo from '@/assets/Images/logo.png';
+import Profile from '../../assets/Images/profile.jpg';
 
 const Header = () => {
   const navigate = useNavigate();
@@ -71,37 +72,21 @@ const Header = () => {
           </div>
 
           <div className="flex flex-1 items-center justify-center sm:items-stretch sm:justify-start">
-           
+
           </div>
           <div className="absolute inset-y-0 right-0 flex items-center pr-2 sm:static sm:inset-auto sm:ml-6 sm:pr-0">
-         
-            <div className="relative bg-white w-8 2xl:w-11 h-8 2xl:h-11 flex items-center justify-center rounded-full">
-              <div className="text-lg 2xl:text-2xl">
-                <MenuIcon name="notification" size="1em" />
-              </div>
-              <span className="text-center w-4 h-4 block absolute top-0 right-0 bg-[#E14141] text-[10px] font-medium text-white rounded">
-                0
-              </span>
-            </div>
-
-            <div className="relative ml-3" ref={dropdownRef}> {/* Apply ref to the dropdown menu */}
+            <div className="relative ml-3" ref={dropdownRef}>
               <div>
-                <button
-                  type="button"
-                  className="relative flex rounded-full bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-gray-800"
-                  id="user-menu-button"
-                  aria-expanded="false"
-                  aria-haspopup="true"
+                <img
+                  className="w-10 h-10 rounded-full object-cover cursor-pointer"
+                  src={Profile || "https://ui-avatars.com/api/?name=+&background=gray&color=fff&rounded=true"}
+                  alt="User Profile"
                   onClick={toggleDropdown}
-                >
-                  <span className="sr-only">Open user menu</span>
-                  <img
-                    className="w-8 h-8 rounded-full"
-                    src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
-                    alt="User Profile"
-                  />
-                </button>
+
+                />
+
               </div>
+
 
               {isOpen && (
                 <div className="absolute right-0 mt-2 pl-4 w-36 origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black/5 focus:outline-none">
@@ -113,7 +98,7 @@ const Header = () => {
                     >
                       <Link to="/dashboard/profile" className="text-black flex items-center gap-2 whitespace-nowrap">
                         <MenuIcon name="settings" />
-                        Profile
+                        Setting
                       </Link>
                     </li>
                     <li

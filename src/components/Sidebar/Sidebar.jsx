@@ -38,9 +38,20 @@ const Sidebar = () => {
             icon: "order",
             submenu: [
                 { name: "Orders", slug: "/orders/list", icon: "order_listing" },
-                
+
             ],
+        },
+        {
+            name: "Coupons ",
+            slug:"/offers/list",
+            icon: "coupons",
+        },
+        {
+            name: "Riders",
+            slug: "/rides/list",
+            icon: "rider",
         }
+
     ]);
 
     const [activeMenu, setActiveMenu] = useState(null);

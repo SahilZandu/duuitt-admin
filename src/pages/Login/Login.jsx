@@ -4,7 +4,7 @@ import { toast } from "react-toastify";
 import axios from "axios";
 import Cookies from "js-cookie";
 import Loader from "@/components/Loader/Loader";
-import Images from '../../assets/Images/logo.png';
+import Images from '../../assets/Images/logo.svg';
 import '../../assets/style/login.css';
 
 

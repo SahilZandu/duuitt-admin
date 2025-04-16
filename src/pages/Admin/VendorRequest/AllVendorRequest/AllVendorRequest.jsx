@@ -110,7 +110,7 @@ const AllVendorRequest = () => {
                 </h1>
                 <button
                     onClick={() => setShowPendingOnly(!showPendingOnly)}
-                    className="px-6 py-2 bg-green-600 text-white font-semibold rounded-full shadow-sm hover:bg-green-300 focus:outline-none focus:ring-2 focus:ring-green-500"
+                    className="flex items-center px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
                 >
                     {showPendingOnly ? "Show All Requests" : "Show Pending Only"}
                 </button>

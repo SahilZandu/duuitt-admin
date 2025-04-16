@@ -1,18 +1,27 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import apiRequest from '../../../lib/utils/apiInstance'; // Ensure you have this imported
+import apiRequest from '../../../lib/utils/apiInstance';
 import DataTable from 'react-data-table-component';
 import Icon from '@mdi/react';
 import { mdiPencil, mdiTrashCan } from '@mdi/js';
 import { toast } from 'react-toastify';
 import Switcher from '@/components/Switcher/Switcher';
 import { BeatLoader } from 'react-spinners';
+import DeleteModal from '../../../components/DeleteModal/DeleteModal';
 
 const OrganizationListing = () => {
     const [organizations, setOrganizations] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const navigate = useNavigate();
+
+    // Confirmation modal states
+    const [statusModalOpen, setStatusModalOpen] = useState(false);
+    const [selectedRestaurantId, setSelectedRestaurantId] = useState(null);
+    const [selectedVendorId, setSelectedVendorId] = useState(null);
+    const [newStatus, setNewStatus] = useState(null);
+    const [tempStatus, setTempStatus] = useState(null);
+    const [actionLoading, setActionLoading] = useState(false);
 
     // Function to fetch organizations data
     const fetchOrganizations = async () => {
@@ -23,24 +32,33 @@ const OrganizationListing = () => {
             const response = await apiRequest('POST', '/restaurant/all');
             setOrganizations(response.data.data || []);
         } catch (err) {
-            console.error(err); // Log the error for better debugging
+            console.error(err);
             setError('Failed to fetch organizations. Please try again.');
         } finally {
             setLoading(false);
         }
     };
 
-    // Fetch organizations when the component mounts
     useEffect(() => {
         fetchOrganizations();
     }, []);
 
-    const handleStatusToggle = async (restaurant_id, newStatus, vendor_id) => {
+    const handleStatusToggle = (restaurant_id, status, vendor_id) => {
+        // Open confirmation modal before updating the status
+        setSelectedRestaurantId(restaurant_id);
+        setSelectedVendorId(vendor_id);
+        setNewStatus(status);
+        setStatusModalOpen(true);
+    };
+
+    const confirmStatusChange = async () => {
+        setActionLoading(true);
+
         try {
             const payload = {
-                restaurant_id,
+                restaurant_id: selectedRestaurantId,
                 is_online: newStatus,
-                vendor_id,
+                vendor_id: selectedVendorId,
                 reason_to_offline: 'Admin wants to update the status',
             };
 
@@ -49,26 +67,26 @@ const OrganizationListing = () => {
             if (response.data?.statusCode === 200) {
                 toast.success(response.data?.message || 'Status updated successfully');
 
-                // Update state with the new status
+                // Update the state
                 setOrganizations((prev) =>
                     prev.map((org) =>
-                        org._id === restaurant_id ? { ...org, is_online: newStatus } : org
+                        org._id === selectedRestaurantId ? { ...org, is_online: newStatus } : org
                     )
                 );
             } else {
-                // Handle error scenarios
                 toast.error(response.data?.message || 'Failed to update status');
             }
         } catch (error) {
-            console.error('Error during API call:', error);
+            console.error('Error updating status:', error);
             toast.error('An error occurred while updating status. Please try again.');
+        } finally {
+            setStatusModalOpen(false);
+            setActionLoading(false);
         }
     };
 
-
     const handleDelete = (id) => {
-        const updatedOrganizations = organizations.filter((org) => org._id !== id);
-        setOrganizations(updatedOrganizations);
+        setOrganizations((prev) => prev.filter((org) => org._id !== id));
     };
 
     const handleRemarkChange = (id, newRemark) => {
@@ -80,7 +98,7 @@ const OrganizationListing = () => {
     const columns = [
         {
             name: 'Sno',
-            selector: (row, index) => index + 1, // Sequential numbering
+            selector: (row, index) => index + 1,
             sortable: true,
         },
         {
@@ -100,7 +118,7 @@ const OrganizationListing = () => {
             name: 'Enter Remark',
             cell: (row) => (
                 <input
-                    value={row.remark ?? ''} // Ensure that the remark field is shown
+                    value={row.remark ?? ''}
                     onChange={(e) => handleRemarkChange(row._id, e.target.value)}
                     className="w-full p-2 border rounded"
                     placeholder="Enter remark"
@@ -113,9 +131,7 @@ const OrganizationListing = () => {
                 <div className="flex justify-center">
                     <Switcher
                         initial={row.is_online}
-                        onClick={(newStatus) =>
-                            handleStatusToggle(row._id, newStatus, row?.vendor_id)
-                        }
+                        onClick={(newStatus) => handleStatusToggle(row._id, newStatus, row?.vendor_id)}
                     />
                 </div>
             ),
@@ -187,6 +203,18 @@ const OrganizationListing = () => {
                     }}
                 />
             </div>
+
+            {/* Confirmation Modal */}
+            <DeleteModal
+                isOpen={statusModalOpen}
+                actionLoading={actionLoading}
+                setActionLoading={setActionLoading}
+                onRequestClose={() => setStatusModalOpen(false)}
+                title="Change Restaurent Status"
+                buttonText={`Update`}
+                message={`Are you sure you want to ${newStatus ? 'activate' : 'deactivate'} this restaurent?`}
+                onDelete={confirmStatusChange}
+            />
         </div>
     );
 };

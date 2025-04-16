@@ -70,6 +70,7 @@ const EditRestaurantDetail = () => {
                     bankName: bankDetails.bank_name || '',
                     bankAccountNumber: bankDetails.account_number || '',
                     bankIfsc: bankDetails.ifsc_code || '',
+                    timings: restaurant.timings || { is_all_day: false, all_days: {}, specified: [] },
                 };
 
                 setFormData(fetchedData);
@@ -212,7 +213,7 @@ const EditRestaurantDetail = () => {
                         </TabPanel>
 
                         <TabPanel>
-                            <TimingForm restaurant_id={id} />
+                            <TimingForm formData={formData} restaurant_id={id} />
                         </TabPanel>
 
                         <TabPanel>

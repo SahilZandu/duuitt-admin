@@ -249,7 +249,16 @@ const AddVendor = () => {
                                     className="w-full" // Wrapper custom classes
                                     error={errors?.phone}
                                 >
-                                    <PhoneInput
+                                    <Input
+                                        name="phone"
+                                        type="tel"
+                                        placeholder="Enter phone number"
+                                        value={formData.phone}
+                                        onChange={handleChange}
+                                        maxLength={10} // Restrict to 10 digits (or adjust as needed)
+                                        pattern="[0-9]{10}" // Allows only 10-digit numbers
+                                    />
+                                    {/* <PhoneInput
                                         country="in"
                                         value={formData.phone}
                                         onChange={handlePhoneChange}
@@ -258,7 +267,7 @@ const AddVendor = () => {
                                         dropdownClass="bg-white border border-gray-300 rounded-md shadow-md"
                                         searchClass="border border-gray-300 rounded-md px-3 py-2"
                                         placeholder="Enter phone number"
-                                    />
+                                    /> */}
 
                                 </FormControl>
 
