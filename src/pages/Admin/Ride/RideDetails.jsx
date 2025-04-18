@@ -55,7 +55,7 @@ const RideDetails = () => {
     customerName: true,
     customerPhone: true,
   });
-
+  console.log("fdsafds");
   const fetchAllRiders = async () => {
     try {
       setLoading(true);
