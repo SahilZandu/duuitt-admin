@@ -4,7 +4,9 @@
   padding: 2rem;
   text-align: center;
 }
-
+.rdt_TableHead .rdt_TableCol:nth-child(5) {
+  text-transform: capitalize;
+}
 .logo {
   height: 6em;
   padding: 1.5em;
@@ -48,7 +50,7 @@ input[type="checkbox"].hidden {
 
 /* Style the switch container */
 .toggle-switch {
-  width: 50px;  /* Width of the switch */
+  width: 50px; /* Width of the switch */
   height: 25px; /* Height of the switch */
   background-color: #ccc; /* Default background color */
   border-radius: 25px; /* Round edges to create the switch look */
@@ -71,7 +73,7 @@ input[type="checkbox"].hidden {
 
 /* When the checkbox is checked, change the background and slider position */
 input[type="checkbox"]:checked + .toggle-switch {
-  background-color: #4CAF50; /* Green color when active */
+  background-color: #4caf50; /* Green color when active */
 }
 
 input[type="checkbox"]:checked + .toggle-switch::before {

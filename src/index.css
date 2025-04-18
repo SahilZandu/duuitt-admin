@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -73,20 +73,52 @@ button:focus-visible {
   }
 }
 
-.error{
+.error {
   color: red;
   font-size: 12px;
 }
-.auth-container{
+.auth-container {
   width: 500px;
   display: flex;
   justify-content: center;
   align-items: center;
 }
-.PhoneInputInput{
+.PhoneInputInput {
   outline: none !important;
 }
 
-input{
-  width:100%;
+input {
+  width: 100%;
+}
+.tooltip-container {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+}
+
+.tooltip-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-block;
+  max-width: 180px;
+}
+
+.tooltip-content {
+  visibility: hidden;
+  background-color: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  text-align: left;
+  padding: 8px;
+  border-radius: 4px;
+  position: absolute;
+  z-index: 999;
+  bottom: 125%; /* Position above */
+  left: 0;
+  white-space: normal;
+  min-width: 200px;
+}
+
+.tooltip-container:hover .tooltip-content {
+  visibility: visible;
 }
