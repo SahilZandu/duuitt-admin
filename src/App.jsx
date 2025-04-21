@@ -1,25 +1,24 @@
-import { Routes, Route } from 'react-router-dom'
-import NotFound from './components/NotFound/NotFound'
-import Login from './pages/Login/Login'
-import VerifyOtp from './pages/VerifyOtp/VerifyOtp'
-import Dashboard from './pages/Admin/Dashboard/Dashboard.jsx'
-import Layout from './pages/Home/Layout'
-import VendorList from './pages/Admin/VendorsList/VendorsList.jsx'
-import AddVendor from './pages/Admin/VendorsList/AddVendor/AddVendor.jsx'
-import AllVendorRequest from './pages/Admin/VendorRequest/AllVendorRequest/AllVendorRequest.jsx'
-import EditAllVendorRequest from './pages/Admin/VendorRequest/AllVendorRequest/EditAllVendorRequest/EditAllVendorRequest.jsx'
-import '@mdi/font/css/materialdesignicons.min.css'
-import UserProfile from './pages/User/UserProfile'
-import OrganizationListing from './pages/Admin/Organization/OrganizationListing'
-import EditRestaurantDetail from './pages/Admin/Organization/EditRestaurantDetail'
-import Listing from './pages/Admin/Dishes/Category/Listing'
-import DishListing from './pages/Admin/Dishes/DishListing'
-import OrderListing from './components/RestaurantForms/OrderListing.jsx'
-import ViewOrderDetails from './pages/Admin/Orders/ViewOrderDetails.jsx'
-import Coupons from './pages/Admin/Offers/Coupons.jsx'
-import RideDetails from './pages/Admin/Ride/RideDetails.jsx'
-
-
+import { Routes, Route } from "react-router-dom";
+import NotFound from "./components/NotFound/NotFound";
+import Login from "./pages/Login/Login";
+import VerifyOtp from "./pages/VerifyOtp/VerifyOtp";
+import Dashboard from "./pages/Admin/Dashboard/Dashboard.jsx";
+import Layout from "./pages/Home/Layout";
+import VendorList from "./pages/Admin/VendorsList/VendorsList.jsx";
+import AddVendor from "./pages/Admin/VendorsList/AddVendor/AddVendor.jsx";
+import AllVendorRequest from "./pages/Admin/VendorRequest/AllVendorRequest/AllVendorRequest.jsx";
+import EditAllVendorRequest from "./pages/Admin/VendorRequest/AllVendorRequest/EditAllVendorRequest/EditAllVendorRequest.jsx";
+import "@mdi/font/css/materialdesignicons.min.css";
+import UserProfile from "./pages/User/UserProfile";
+import OrganizationListing from "./pages/Admin/Organization/OrganizationListing";
+import EditRestaurantDetail from "./pages/Admin/Organization/EditRestaurantDetail";
+import Listing from "./pages/Admin/Dishes/Category/Listing";
+import DishListing from "./pages/Admin/Dishes/DishListing";
+import OrderListing from "./components/RestaurantForms/OrderListing.jsx";
+import ViewOrderDetails from "./pages/Admin/Orders/ViewOrderDetails.jsx";
+import Coupons from "./pages/Admin/Offers/Coupons.jsx";
+import RideDetails from "./pages/Admin/Ride/RideDetails.jsx";
+import CustomerDetails from "./pages/Admin/Customer/CustomerDetails.jsx";
 
 function App() {
   return (
@@ -33,28 +32,32 @@ function App() {
           <Route path="vendors" element={<VendorList />} />
           <Route path="vendors/add-vendor" element={<AddVendor />} />
           <Route path="vendor-requests/all" element={<AllVendorRequest />} />
-          <Route path="vendor-requests/edit" element={<EditAllVendorRequest />} />
+          <Route
+            path="vendor-requests/edit"
+            element={<EditAllVendorRequest />}
+          />
           <Route path="organization/list" element={<OrganizationListing />} />
-          <Route path="organization/add-edit-org/:_id" element={<EditRestaurantDetail />} />
-          
+          <Route
+            path="organization/add-edit-org/:_id"
+            element={<EditRestaurantDetail />}
+          />
+
           <Route path="dish/category/listing" element={<Listing />} />
           <Route path="/dish/listing" element={<DishListing />} />
           <Route path="/orders/list" element={<OrderListing />} />
-          <Route path="/orders/view-orderDetails" element={<ViewOrderDetails />} />
+          <Route
+            path="/orders/view-orderDetails"
+            element={<ViewOrderDetails />}
+          />
           <Route path="/offers/list" element={<Coupons />} />
           <Route path="/rides/list" element={<RideDetails />} />
-
-
-
-
-
+          <Route path="/customer/list" element={<CustomerDetails />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />
       </Routes>
     </div>
-  )
+  );
 }
 
-export default App
-
+export default App;
