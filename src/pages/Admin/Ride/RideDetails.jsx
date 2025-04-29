@@ -112,7 +112,6 @@ const RideDetails = () => {
         } else {
           const all = Object.values(riderData);
           setUsers(all);
-          console, log(all, 'hi vikcy welcome');
           setTotalRows(all.length);
         }
         setLoading(false);
@@ -494,7 +493,7 @@ const RideDetails = () => {
       id: "bank_detail",
       name: "Bank Details",
       cell: (row) => {
-        console.log(row, 'this is the data');
+       
         const hasBankDetailsUploaded = row.bank_detail && (row.bank_detail.front || row.bank_detail.status); // ✅ New condition
 
         return (
