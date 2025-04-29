@@ -6,6 +6,7 @@ import Cookies from "js-cookie";
 import Loader from "@/components/Loader/Loader";
 import Images from '../../assets/Images/logo.svg';
 import '../../assets/style/login.css';
+import apiRequest from "../../lib/utils/apiInstance";
 
 
 const validatePassword = (password) => {
@@ -53,7 +54,8 @@ const Login = () => {
 
     setIsSubmitting(true);
     try {
-      const response = await axios.post("https://duuitt.hashsoft.io/admin/login", formData);
+      const response = await apiRequest("POST", "/admin/login", formData);
+      // const response = await axios.post("https://duuitt.hashsoft.io/admin/login", formData);
       if (response?.data?.statusCode === 200) {
         toast.success(response?.data?.message || "Login successful");
         localStorage.setItem("accessToken", response?.data?.data?.access_token);

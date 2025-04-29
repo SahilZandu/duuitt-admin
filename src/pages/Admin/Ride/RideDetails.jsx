@@ -55,7 +55,6 @@ const RideDetails = () => {
     customerName: true,
     customerPhone: true,
   });
-  console.log("fdsafds");
   const fetchAllRiders = async () => {
     try {
       setLoading(true);
@@ -113,6 +112,7 @@ const RideDetails = () => {
         } else {
           const all = Object.values(riderData);
           setUsers(all);
+          console, log(all, 'hi vikcy welcome');
           setTotalRows(all.length);
         }
         setLoading(false);
@@ -220,9 +220,8 @@ const RideDetails = () => {
 
     return (
       <span
-        className={`px-3 py-1 rounded-md text-sm font-medium cursor-pointer ${
-          statusClasses[status?.toLowerCase()] || "bg-gray-300 text-black"
-        }`}
+        className={`px-3 py-1 rounded-md text-sm font-medium cursor-pointer ${statusClasses[status?.toLowerCase()] || "bg-gray-300 text-black"
+          }`}
       >
         {formattedStatus}
       </span>
@@ -246,9 +245,9 @@ const RideDetails = () => {
       prevUsers.map((user) =>
         user._id === riderId
           ? {
-              ...user,
-              [docType]: { ...user[docType], ...updatedData },
-            }
+            ...user,
+            [docType]: { ...user[docType], ...updatedData },
+          }
           : user
       )
     );
@@ -324,7 +323,7 @@ const RideDetails = () => {
       name: "Aadhaar Status",
       cell: (row) => (
         <div className="flex items-center gap-2">
-          {row.aadhar?.aadhar_number ? (
+          {row.aadhar?.front || row.aadhar?.back || row.aadhar?.status ? (
             <>
               <div>{renderStatus(row.aadhar?.status || "Pending")}</div>
               <Icon
@@ -337,6 +336,7 @@ const RideDetails = () => {
           ) : (
             <span className="text-gray-500">Not Uploaded</span>
           )}
+
         </div>
       ),
       width: "180px",
@@ -347,14 +347,14 @@ const RideDetails = () => {
       name: "Vehicle Type",
       cell: (row) => (
         <div className="flex items-center gap-2">
-          {row.vehicle_info?.vehicle_number ? (
+          {row.vehicle_info ? (
             <>
               <div>{renderStatus(row.vehicle_info?.status || "Pending")}</div>
               <Icon
                 path={mdiPencil}
                 size={0.8}
                 className="text-blue-500 cursor-pointer"
-                onClick={() => openModal(row, row?.vehicle_info, "vehicleType")}
+                onClick={() => openModal(row, row?.vehicle_info, "vehicle_info")}
               />
             </>
           ) : (
@@ -396,8 +396,10 @@ const RideDetails = () => {
       id: "vehicle_insurance",
       name: "Vehicle Insurance",
       cell: (row) => (
+        
         <div className="flex items-center gap-2">
-          {row.vehicle_insurance?.expiry_date ? (
+          {row.vehicle_insurance ? (
+            
             <>
               <div>
                 {renderStatus(row.vehicle_insurance?.status || "Pending")}
@@ -424,7 +426,7 @@ const RideDetails = () => {
       name: "PAN Card",
       cell: (row) => (
         <div className="flex items-center gap-2">
-          {row.pan?.pan_number ? (
+          {row.pan ? (
             <>
               <div>{renderStatus(row.pan?.status || "Pending")}</div>
               <Icon
@@ -447,7 +449,7 @@ const RideDetails = () => {
       name: "Registration",
       cell: (row) => (
         <div className="flex items-center gap-2">
-          {row.rc?.expiry_date ? (
+          {row.rc ? (
             <>
               <div>{renderStatus(row.rc?.status || "Pending")}</div>
               <Icon
@@ -470,7 +472,7 @@ const RideDetails = () => {
       name: "Police Verification",
       cell: (row) => (
         <div className="flex items-center gap-2">
-          {row.pcc?.expiry_date ? (
+          {row.pcc ? (
             <>
               <div>{renderStatus(row.pcc?.status || "Pending")}</div>
               <Icon
@@ -491,26 +493,33 @@ const RideDetails = () => {
     {
       id: "bank_detail",
       name: "Bank Details",
-      cell: (row) => (
-        <div className="flex items-center gap-2">
-          {row.bank_detail?.rider_id ? (
-            <>
-              <div>{renderStatus(row.bank_detail?.status || "Pending")}</div>
-              <Icon
-                path={mdiPencil}
-                size={0.8}
-                className="text-blue-500 cursor-pointer"
-                onClick={() => openModal(row, row?.bank_detail, "bank_detail")}
-              />
-            </>
-          ) : (
-            <span className="text-gray-500">Not Uploaded</span>
-          )}
-        </div>
-      ),
+      cell: (row) => {
+        console.log(row, 'this is the data');
+        const hasBankDetailsUploaded = row.bank_detail && (row.bank_detail.front || row.bank_detail.status); // ✅ New condition
+
+        return (
+          <div className="flex items-center gap-2">
+            {hasBankDetailsUploaded ? (
+              <>
+                <div>{renderStatus(row.bank_detail?.status || "Pending")}</div>
+                <Icon
+                  path={mdiPencil}
+                  size={0.8}
+                  className="text-blue-500 cursor-pointer"
+                  onClick={() => openModal(row, row?.bank_detail, "bank_detail")}
+                />
+              </>
+            ) : (
+              <span className="text-gray-500">Not Uploaded</span>
+            )}
+          </div>
+        );
+      },
       width: "150px",
       center: true,
-    },
+    }
+
+
   ];
 
   const paymentColumns = [

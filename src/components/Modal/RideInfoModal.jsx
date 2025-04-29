@@ -5,14 +5,15 @@ import apiRequest from "../../lib/utils/apiInstance";
 import { toast } from "react-toastify";
 
 const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => {
-    const [status, setStatus] = useState("Pending");
+    console.log(docType, ' thisis the data type');
+    const [status, setStatus] = useState("pending");
     const [documentData, setDocumentData] = useState({
         profile: null,
         imageFront: null,
         imageBack: null,
         vehicleDetails: "",
         aadharDetails: "",
-        vehicleType: "",
+        vehicle_info: "",
         licenseNumber: "",
         expiryDate: "",
         aadharImageFront: null,
@@ -37,15 +38,16 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
     useEffect(() => {
         if (!user || !docType) return;
 
-        setStatus(user?.[docType]?.status || "Pending");
+        setStatus(user?.[docType]?.status || "pending");
+
         const newData = { ...documentData };
         switch (docType) {
             case "profile":
                 newData.profile = formatImageUrl(user.profile_pic);
                 break;
-            case "vehicleType":
+            case "vehicle_info":
                 newData.vehicleDetails = user || "";
-                newData.vehicleType = user.vehicle_type?.toLowerCase() || "";
+                newData.vehicle_info = user.vehicle_info?.toLowerCase() || "";
                 break;
             case "vehicle_license":
                 newData.licenseNumber = user.license_number || "";
@@ -91,7 +93,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
         setDocumentData((prevData) => {
             const newData = { ...prevData };
             switch (docType) {
-                case "vehicleType":
+                case "vehicle_info":
                     newData.vehicleDetails = {
                         ...newData.vehicleDetails,
                         status: newStatus,
@@ -150,7 +152,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
             key: docType,
             status,
         };
-
+      
         try {
             const response = await apiRequest('POST', '/riders/admin/update-status', formData);
 
@@ -183,6 +185,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                             src={image}
                             alt={label}
                             className="w-full h-60 object-contain rounded"
+                            crossOrigin="annonymous"
                         />
                     </div>
                 ) : (
@@ -206,7 +209,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                                     <img
                                         src={documentData.profile}
                                         alt="Profile"
-                                        crossOrigin="anonymous"
+                                        crossOrigin="annonymous"
                                         className="w-full h-full object-cover"
                                     />
                                 </div>
@@ -218,7 +221,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                         </div>
                     </div>
                 );
-            case "vehicleType":
+            case "vehicle_info":
                 return (
                     <div className="grid md:grid-cols-2 grid-cols-1 gap-5">
                         <div>
