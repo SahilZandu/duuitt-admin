@@ -184,8 +184,8 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                         <img
                             src={image}
                             alt={label}
-                            className="w-full h-60 object-contain rounded"
                             crossOrigin="annonymous"
+                            className="w-full h-60 object-contain rounded"
                         />
                     </div>
                 ) : (
