@@ -326,7 +326,7 @@ const RideDetails = () => {
         console.log(row, 'this is the data for aadhar');
         return (
           <div className="flex items-center gap-2">
-            {row.aadhar && row.aadhar.status ? (
+            {row.aadhar  ? (
               <>
                 <div>{renderStatus(row.aadhar.status)}</div>
                 <Icon
@@ -352,7 +352,7 @@ const RideDetails = () => {
         console.log(row, 'this is the data for vehicle_info');
         return (
           <div className="flex items-center gap-2">
-            {row.vehicle_info && row.vehicle_info.status ? (
+            {row.vehicle_info  ? (
               <>
                 <div>{renderStatus(row.vehicle_info.status)}</div>
                 <Icon
@@ -378,7 +378,7 @@ const RideDetails = () => {
         console.log(row, 'this is the data for vehicle_license');
         return (
           <div className="flex items-center gap-2">
-            {row.vehicle_license && row.vehicle_license.status ? (
+            {row.vehicle_license ? (
               <>
                 <div>{renderStatus(row.vehicle_license.status)}</div>
                 <Icon
@@ -404,7 +404,7 @@ const RideDetails = () => {
         console.log(row, 'this is the data for vehicle_insurance');
         return (
           <div className="flex items-center gap-2">
-            {row.vehicle_insurance && row.vehicle_insurance.status ? (
+            {row.vehicle_insurance ? (
               <>
                 <div>{renderStatus(row.vehicle_insurance.status)}</div>
                 <Icon
@@ -430,7 +430,7 @@ const RideDetails = () => {
         console.log(row, 'this is the data for pan');
         return (
           <div className="flex items-center gap-2">
-            {row.pan && row.pan.status ? (
+            {row.pan ? (
               <>
                 <div>{renderStatus(row.pan.status)}</div>
                 <Icon
@@ -456,7 +456,7 @@ const RideDetails = () => {
         console.log(row, 'this is the data for rc');
         return (
           <div className="flex items-center gap-2">
-            {row.rc && row.rc.status ? (
+            {row.rc ? (
               <>
                 <div>{renderStatus(row.rc.status)}</div>
                 <Icon
@@ -482,7 +482,7 @@ const RideDetails = () => {
         console.log(row, 'this is the data for pcc');
         return (
           <div className="flex items-center gap-2">
-            {row.pcc && row.pcc.status ? (
+            {row.pcc  ? (
               <>
                 <div>{renderStatus(row.pcc.status)}</div>
                 <Icon
@@ -508,7 +508,7 @@ const RideDetails = () => {
         console.log(row, 'this is the data for bank_detail');
         return (
           <div className="flex items-center gap-2">
-            {row.bank_detail && row.bank_detail.status ? (
+            {row.bank_detail ? (
               <>
                 <div>{renderStatus(row.bank_detail.status)}</div>
                 <Icon
