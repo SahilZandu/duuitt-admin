@@ -322,20 +322,19 @@ const RideDetails = () => {
       name: "Aadhaar Status",
       cell: (row) => (
         <div className="flex items-center gap-2">
-          {row.aadhar?.front || row.aadhar?.back || row.aadhar?.status ? (
+          {row.aadhar && row.aadhar.status ? (
             <>
-              <div>{renderStatus(row.aadhar?.status || "Pending")}</div>
+              <div>{renderStatus(row.aadhar.status)}</div>
               <Icon
                 path={mdiPencil}
                 size={0.8}
                 className="text-blue-500 cursor-pointer"
-                onClick={() => openModal(row, row?.aadhar, "aadhar")}
+                onClick={() => openModal(row, row.aadhar, "aadhar")}
               />
             </>
           ) : (
             <span className="text-gray-500">Not Uploaded</span>
           )}
-
         </div>
       ),
       width: "180px",
@@ -346,14 +345,14 @@ const RideDetails = () => {
       name: "Vehicle Type",
       cell: (row) => (
         <div className="flex items-center gap-2">
-          {row.vehicle_info ? (
+          {row.vehicle_info && row.vehicle_info.status ? (
             <>
-              <div>{renderStatus(row.vehicle_info?.status || "Pending")}</div>
+              <div>{renderStatus(row.vehicle_info.status)}</div>
               <Icon
                 path={mdiPencil}
                 size={0.8}
                 className="text-blue-500 cursor-pointer"
-                onClick={() => openModal(row, row?.vehicle_info, "vehicle_info")}
+                onClick={() => openModal(row, row.vehicle_info, "vehicle_info")}
               />
             </>
           ) : (
@@ -369,18 +368,14 @@ const RideDetails = () => {
       name: "Driving License",
       cell: (row) => (
         <div className="flex items-center gap-2">
-          {row.vehicle_license?.license_number ? (
+          {row.vehicle_license && row.vehicle_license.status ? (
             <>
-              <div>
-                {renderStatus(row.vehicle_license?.status || "Pending")}
-              </div>
+              <div>{renderStatus(row.vehicle_license.status)}</div>
               <Icon
                 path={mdiPencil}
                 size={0.8}
                 className="text-blue-500 cursor-pointer"
-                onClick={() =>
-                  openModal(row, row?.vehicle_license, "vehicle_license")
-                }
+                onClick={() => openModal(row, row.vehicle_license, "vehicle_license")}
               />
             </>
           ) : (
@@ -395,21 +390,15 @@ const RideDetails = () => {
       id: "vehicle_insurance",
       name: "Vehicle Insurance",
       cell: (row) => (
-        
         <div className="flex items-center gap-2">
-          {row.vehicle_insurance ? (
-            
+          {row.vehicle_insurance && row.vehicle_insurance.status ? (
             <>
-              <div>
-                {renderStatus(row.vehicle_insurance?.status || "Pending")}
-              </div>
+              <div>{renderStatus(row.vehicle_insurance.status)}</div>
               <Icon
                 path={mdiPencil}
                 size={0.8}
                 className="text-blue-500 cursor-pointer"
-                onClick={() =>
-                  openModal(row, row.vehicle_insurance, "vehicle_insurance")
-                }
+                onClick={() => openModal(row, row.vehicle_insurance, "vehicle_insurance")}
               />
             </>
           ) : (
@@ -425,9 +414,9 @@ const RideDetails = () => {
       name: "PAN Card",
       cell: (row) => (
         <div className="flex items-center gap-2">
-          {row.pan ? (
+          {row.pan && row.pan.status ? (
             <>
-              <div>{renderStatus(row.pan?.status || "Pending")}</div>
+              <div>{renderStatus(row.pan.status)}</div>
               <Icon
                 path={mdiPencil}
                 size={0.8}
@@ -448,9 +437,9 @@ const RideDetails = () => {
       name: "Registration",
       cell: (row) => (
         <div className="flex items-center gap-2">
-          {row.rc ? (
+          {row.rc && row.rc.status ? (
             <>
-              <div>{renderStatus(row.rc?.status || "Pending")}</div>
+              <div>{renderStatus(row.rc.status)}</div>
               <Icon
                 path={mdiPencil}
                 size={0.8}
@@ -471,14 +460,14 @@ const RideDetails = () => {
       name: "Police Verification",
       cell: (row) => (
         <div className="flex items-center gap-2">
-          {row.pcc ? (
+          {row.pcc && row.pcc.status ? (
             <>
-              <div>{renderStatus(row.pcc?.status || "Pending")}</div>
+              <div>{renderStatus(row.pcc.status)}</div>
               <Icon
                 path={mdiPencil}
                 size={0.8}
                 className="text-blue-500 cursor-pointer"
-                onClick={() => openModal(row, row?.pcc, "pcc")}
+                onClick={() => openModal(row, row.pcc, "pcc")}
               />
             </>
           ) : (
@@ -492,34 +481,28 @@ const RideDetails = () => {
     {
       id: "bank_detail",
       name: "Bank Details",
-      cell: (row) => {
-       
-        const hasBankDetailsUploaded = row.bank_detail && (row.bank_detail.front || row.bank_detail.status); // ✅ New condition
-
-        return (
-          <div className="flex items-center gap-2">
-            {hasBankDetailsUploaded ? (
-              <>
-                <div>{renderStatus(row.bank_detail?.status || "Pending")}</div>
-                <Icon
-                  path={mdiPencil}
-                  size={0.8}
-                  className="text-blue-500 cursor-pointer"
-                  onClick={() => openModal(row, row?.bank_detail, "bank_detail")}
-                />
-              </>
-            ) : (
-              <span className="text-gray-500">Not Uploaded</span>
-            )}
-          </div>
-        );
-      },
+      cell: (row) => (
+        <div className="flex items-center gap-2">
+          {row.bank_detail && row.bank_detail.status ? (
+            <>
+              <div>{renderStatus(row.bank_detail.status)}</div>
+              <Icon
+                path={mdiPencil}
+                size={0.8}
+                className="text-blue-500 cursor-pointer"
+                onClick={() => openModal(row, row.bank_detail, "bank_detail")}
+              />
+            </>
+          ) : (
+            <span className="text-gray-500">Not Uploaded</span>
+          )}
+        </div>
+      ),
       width: "150px",
       center: true,
-    }
-
-
+    },
   ];
+  
 
   const paymentColumns = [
     {
