@@ -68,6 +68,7 @@ const RideDetails = () => {
         });
         setRiderData(riderDataMap);
         setUsers(riders);
+        console.log(users,' this is gulsher data');
         setTotalRows(response.data.data.total || riders.length);
       }
     } catch (err) {
@@ -111,6 +112,7 @@ const RideDetails = () => {
           setTotalRows(rider ? 1 : 0);
         } else {
           const all = Object.values(riderData);
+          console.log(all, ' this is the user documnets')
           setUsers(all);
           setTotalRows(all.length);
         }
@@ -320,189 +322,214 @@ const RideDetails = () => {
     {
       id: "aadhar",
       name: "Aadhaar Status",
-      cell: (row) => (
-        <div className="flex items-center gap-2">
-          {row.aadhar && row.aadhar.status ? (
-            <>
-              <div>{renderStatus(row.aadhar.status)}</div>
-              <Icon
-                path={mdiPencil}
-                size={0.8}
-                className="text-blue-500 cursor-pointer"
-                onClick={() => openModal(row, row.aadhar, "aadhar")}
-              />
-            </>
-          ) : (
-            <span className="text-gray-500">Not Uploaded</span>
-          )}
-        </div>
-      ),
+      cell: (row) => {
+        console.log(row, 'this is the data for aadhar');
+        return (
+          <div className="flex items-center gap-2">
+            {row.aadhar && row.aadhar.status ? (
+              <>
+                <div>{renderStatus(row.aadhar.status)}</div>
+                <Icon
+                  path={mdiPencil}
+                  size={0.8}
+                  className="text-blue-500 cursor-pointer"
+                  onClick={() => openModal(row, row.aadhar, "aadhar")}
+                />
+              </>
+            ) : (
+              <span className="text-gray-500">Not Uploaded</span>
+            )}
+          </div>
+        );
+      },
       width: "180px",
       center: true,
     },
     {
       id: "vehicle_info",
       name: "Vehicle Type",
-      cell: (row) => (
-        <div className="flex items-center gap-2">
-          {row.vehicle_info && row.vehicle_info.status ? (
-            <>
-              <div>{renderStatus(row.vehicle_info.status)}</div>
-              <Icon
-                path={mdiPencil}
-                size={0.8}
-                className="text-blue-500 cursor-pointer"
-                onClick={() => openModal(row, row.vehicle_info, "vehicle_info")}
-              />
-            </>
-          ) : (
-            <span className="text-gray-500">Not Uploaded</span>
-          )}
-        </div>
-      ),
+      cell: (row) => {
+        console.log(row, 'this is the data for vehicle_info');
+        return (
+          <div className="flex items-center gap-2">
+            {row.vehicle_info && row.vehicle_info.status ? (
+              <>
+                <div>{renderStatus(row.vehicle_info.status)}</div>
+                <Icon
+                  path={mdiPencil}
+                  size={0.8}
+                  className="text-blue-500 cursor-pointer"
+                  onClick={() => openModal(row, row.vehicle_info, "vehicle_info")}
+                />
+              </>
+            ) : (
+              <span className="text-gray-500">Not Uploaded</span>
+            )}
+          </div>
+        );
+      },
       width: "180px",
       center: true,
     },
     {
       id: "vehicle_license",
       name: "Driving License",
-      cell: (row) => (
-        <div className="flex items-center gap-2">
-          {row.vehicle_license && row.vehicle_license.status ? (
-            <>
-              <div>{renderStatus(row.vehicle_license.status)}</div>
-              <Icon
-                path={mdiPencil}
-                size={0.8}
-                className="text-blue-500 cursor-pointer"
-                onClick={() => openModal(row, row.vehicle_license, "vehicle_license")}
-              />
-            </>
-          ) : (
-            <span className="text-gray-500">Not Uploaded</span>
-          )}
-        </div>
-      ),
+      cell: (row) => {
+        console.log(row, 'this is the data for vehicle_license');
+        return (
+          <div className="flex items-center gap-2">
+            {row.vehicle_license && row.vehicle_license.status ? (
+              <>
+                <div>{renderStatus(row.vehicle_license.status)}</div>
+                <Icon
+                  path={mdiPencil}
+                  size={0.8}
+                  className="text-blue-500 cursor-pointer"
+                  onClick={() => openModal(row, row.vehicle_license, "vehicle_license")}
+                />
+              </>
+            ) : (
+              <span className="text-gray-500">Not Uploaded</span>
+            )}
+          </div>
+        );
+      },
       width: "180px",
       center: true,
     },
     {
       id: "vehicle_insurance",
       name: "Vehicle Insurance",
-      cell: (row) => (
-        <div className="flex items-center gap-2">
-          {row.vehicle_insurance && row.vehicle_insurance.status ? (
-            <>
-              <div>{renderStatus(row.vehicle_insurance.status)}</div>
-              <Icon
-                path={mdiPencil}
-                size={0.8}
-                className="text-blue-500 cursor-pointer"
-                onClick={() => openModal(row, row.vehicle_insurance, "vehicle_insurance")}
-              />
-            </>
-          ) : (
-            <span className="text-gray-500">Not Uploaded</span>
-          )}
-        </div>
-      ),
+      cell: (row) => {
+        console.log(row, 'this is the data for vehicle_insurance');
+        return (
+          <div className="flex items-center gap-2">
+            {row.vehicle_insurance && row.vehicle_insurance.status ? (
+              <>
+                <div>{renderStatus(row.vehicle_insurance.status)}</div>
+                <Icon
+                  path={mdiPencil}
+                  size={0.8}
+                  className="text-blue-500 cursor-pointer"
+                  onClick={() => openModal(row, row.vehicle_insurance, "vehicle_insurance")}
+                />
+              </>
+            ) : (
+              <span className="text-gray-500">Not Uploaded</span>
+            )}
+          </div>
+        );
+      },
       width: "180px",
       center: true,
     },
     {
       id: "pan",
       name: "PAN Card",
-      cell: (row) => (
-        <div className="flex items-center gap-2">
-          {row.pan && row.pan.status ? (
-            <>
-              <div>{renderStatus(row.pan.status)}</div>
-              <Icon
-                path={mdiPencil}
-                size={0.8}
-                className="text-blue-500 cursor-pointer"
-                onClick={() => openModal(row, row.pan, "pan")}
-              />
-            </>
-          ) : (
-            <span className="text-gray-500">Not Uploaded</span>
-          )}
-        </div>
-      ),
+      cell: (row) => {
+        console.log(row, 'this is the data for pan');
+        return (
+          <div className="flex items-center gap-2">
+            {row.pan && row.pan.status ? (
+              <>
+                <div>{renderStatus(row.pan.status)}</div>
+                <Icon
+                  path={mdiPencil}
+                  size={0.8}
+                  className="text-blue-500 cursor-pointer"
+                  onClick={() => openModal(row, row.pan, "pan")}
+                />
+              </>
+            ) : (
+              <span className="text-gray-500">Not Uploaded</span>
+            )}
+          </div>
+        );
+      },
       width: "180px",
       center: true,
     },
     {
       id: "rc",
       name: "Registration",
-      cell: (row) => (
-        <div className="flex items-center gap-2">
-          {row.rc && row.rc.status ? (
-            <>
-              <div>{renderStatus(row.rc.status)}</div>
-              <Icon
-                path={mdiPencil}
-                size={0.8}
-                className="text-blue-500 cursor-pointer"
-                onClick={() => openModal(row, row.rc, "rc")}
-              />
-            </>
-          ) : (
-            <span className="text-gray-500">Not Uploaded</span>
-          )}
-        </div>
-      ),
+      cell: (row) => {
+        console.log(row, 'this is the data for rc');
+        return (
+          <div className="flex items-center gap-2">
+            {row.rc && row.rc.status ? (
+              <>
+                <div>{renderStatus(row.rc.status)}</div>
+                <Icon
+                  path={mdiPencil}
+                  size={0.8}
+                  className="text-blue-500 cursor-pointer"
+                  onClick={() => openModal(row, row.rc, "rc")}
+                />
+              </>
+            ) : (
+              <span className="text-gray-500">Not Uploaded</span>
+            )}
+          </div>
+        );
+      },
       width: "180px",
       center: true,
     },
     {
       id: "pcc",
       name: "Police Verification",
-      cell: (row) => (
-        <div className="flex items-center gap-2">
-          {row.pcc && row.pcc.status ? (
-            <>
-              <div>{renderStatus(row.pcc.status)}</div>
-              <Icon
-                path={mdiPencil}
-                size={0.8}
-                className="text-blue-500 cursor-pointer"
-                onClick={() => openModal(row, row.pcc, "pcc")}
-              />
-            </>
-          ) : (
-            <span className="text-gray-500">Not Uploaded</span>
-          )}
-        </div>
-      ),
+      cell: (row) => {
+        console.log(row, 'this is the data for pcc');
+        return (
+          <div className="flex items-center gap-2">
+            {row.pcc && row.pcc.status ? (
+              <>
+                <div>{renderStatus(row.pcc.status)}</div>
+                <Icon
+                  path={mdiPencil}
+                  size={0.8}
+                  className="text-blue-500 cursor-pointer"
+                  onClick={() => openModal(row, row.pcc, "pcc")}
+                />
+              </>
+            ) : (
+              <span className="text-gray-500">Not Uploaded</span>
+            )}
+          </div>
+        );
+      },
       width: "180px",
       center: true,
     },
     {
       id: "bank_detail",
       name: "Bank Details",
-      cell: (row) => (
-        <div className="flex items-center gap-2">
-          {row.bank_detail && row.bank_detail.status ? (
-            <>
-              <div>{renderStatus(row.bank_detail.status)}</div>
-              <Icon
-                path={mdiPencil}
-                size={0.8}
-                className="text-blue-500 cursor-pointer"
-                onClick={() => openModal(row, row.bank_detail, "bank_detail")}
-              />
-            </>
-          ) : (
-            <span className="text-gray-500">Not Uploaded</span>
-          )}
-        </div>
-      ),
+      cell: (row) => {
+        console.log(row, 'this is the data for bank_detail');
+        return (
+          <div className="flex items-center gap-2">
+            {row.bank_detail && row.bank_detail.status ? (
+              <>
+                <div>{renderStatus(row.bank_detail.status)}</div>
+                <Icon
+                  path={mdiPencil}
+                  size={0.8}
+                  className="text-blue-500 cursor-pointer"
+                  onClick={() => openModal(row, row.bank_detail, "bank_detail")}
+                />
+              </>
+            ) : (
+              <span className="text-gray-500">Not Uploaded</span>
+            )}
+          </div>
+        );
+      },
       width: "150px",
       center: true,
     },
   ];
-  
+
+
 
   const paymentColumns = [
     {
