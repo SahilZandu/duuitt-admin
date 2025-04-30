@@ -29,6 +29,7 @@ const RideDetails = () => {
     vehicle_info: true,
     vehicle_license: true,
     vehicle_insurance: true,
+    is_profile_completed: false,
     pan: true,
     rc: true,
     pcc: true,
@@ -68,11 +69,9 @@ const RideDetails = () => {
         });
         setRiderData(riderDataMap);
         setUsers(riders);
-        console.log(users,' this is gulsher data');
         setTotalRows(response.data.data.total || riders.length);
       }
     } catch (err) {
-      console.error("Error fetching riders:", err);
       setError("Failed to fetch riders data.");
     } finally {
       setLoading(false);
@@ -141,6 +140,7 @@ const RideDetails = () => {
             setAllOrders(orders);
             setTotalRows(orders.length);
           } else if (selectedDataType === "payments") {
+            console.log(orders, 'these are the order daata');
             // Use billing details since payment is null
             const payments = orders.map((order) => ({
               orderId: order._id,
@@ -316,6 +316,48 @@ const RideDetails = () => {
       width: "130px",
       center: true,
     },
+    {
+      id: "is_profile_completed",
+      name: "Onboard Status",
+      selector: (row) => {
+        let label = "";
+        let bgColor = "";
+        let textColor = "";
+
+        if (row.is_deleted) {
+          label = "User Deleted";
+          bgColor = "#e2e3e5";
+          textColor = "#6c757d";
+        } else if (row.is_profile_completed) {
+          label = "Active";
+          bgColor = "#d4edda";
+          textColor = "#155724";
+        } else {
+          label = "Not Verified yet";
+          bgColor = "#f8d7da";
+          textColor = "#721c24";
+        }
+
+        return (
+          <span
+            style={{
+              backgroundColor: bgColor,
+              color: textColor,
+              padding: "4px 8px",
+              borderRadius: "4px",
+              display: "inline-block",
+              fontWeight: "bold",
+            }}
+          >
+            {label}
+          </span>
+        );
+      },
+      width: "170px",
+    }
+
+
+
   ];
 
   const documentColumns = [
@@ -323,10 +365,9 @@ const RideDetails = () => {
       id: "aadhar",
       name: "Aadhaar Status",
       cell: (row) => {
-        console.log(row, 'this is the data for aadhar');
         return (
           <div className="flex items-center gap-2">
-            {row.aadhar  ? (
+            {row.aadhar ? (
               <>
                 <div>{renderStatus(row.aadhar.status)}</div>
                 <Icon
@@ -349,10 +390,9 @@ const RideDetails = () => {
       id: "vehicle_info",
       name: "Vehicle Type",
       cell: (row) => {
-        console.log(row, 'this is the data for vehicle_info');
         return (
           <div className="flex items-center gap-2">
-            {row.vehicle_info  ? (
+            {row.vehicle_info ? (
               <>
                 <div>{renderStatus(row.vehicle_info.status)}</div>
                 <Icon
@@ -401,7 +441,6 @@ const RideDetails = () => {
       id: "vehicle_insurance",
       name: "Vehicle Insurance",
       cell: (row) => {
-        console.log(row, 'this is the data for vehicle_insurance');
         return (
           <div className="flex items-center gap-2">
             {row.vehicle_insurance ? (
@@ -427,7 +466,6 @@ const RideDetails = () => {
       id: "pan",
       name: "PAN Card",
       cell: (row) => {
-        console.log(row, 'this is the data for pan');
         return (
           <div className="flex items-center gap-2">
             {row.pan ? (
@@ -453,7 +491,6 @@ const RideDetails = () => {
       id: "rc",
       name: "Registration",
       cell: (row) => {
-        console.log(row, 'this is the data for rc');
         return (
           <div className="flex items-center gap-2">
             {row.rc ? (
@@ -479,10 +516,9 @@ const RideDetails = () => {
       id: "pcc",
       name: "Police Verification",
       cell: (row) => {
-        console.log(row, 'this is the data for pcc');
         return (
           <div className="flex items-center gap-2">
-            {row.pcc  ? (
+            {row.pcc ? (
               <>
                 <div>{renderStatus(row.pcc.status)}</div>
                 <Icon
@@ -505,7 +541,6 @@ const RideDetails = () => {
       id: "bank_detail",
       name: "Bank Details",
       cell: (row) => {
-        console.log(row, 'this is the data for bank_detail');
         return (
           <div className="flex items-center gap-2">
             {row.bank_detail ? (

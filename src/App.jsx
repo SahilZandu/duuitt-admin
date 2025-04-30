@@ -50,7 +50,7 @@ function App() {
             element={<ViewOrderDetails />}
           />
           <Route path="/offers/list" element={<Coupons />} />
-          <Route path="/rides/list" element={<RideDetails />} />
+          <Route path="/riders" element={<RideDetails />} />
           <Route path="/customer/list" element={<CustomerDetails />} />
         </Route>
 

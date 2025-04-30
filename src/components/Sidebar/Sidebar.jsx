@@ -21,38 +21,38 @@ const Sidebar = () => {
   }, [navigate]);
 
   const [menus] = useState([
-    { name: "Dashboard", slug: "/dashboard", icon: "home" },
-    { name: "Vendor", slug: "/vendors", icon: "vendor-list" },
-    { name: "Requests", slug: "/vendor-requests/all", icon: "verdor-profile" },
-    { name: "Restaurent", slug: "/organization/list", icon: "mdiFood" },
-    {
-      name: "Dish",
-      icon: "home",
-      submenu: [
-        {
-          name: "Category",
-          slug: "/dish/category/listing",
-          icon: "dish_category",
-        },
-        { name: "Dish", slug: "/dish/listing", icon: "dish_listing" },
-      ],
-    },
-    {
-      name: "Order",
-      icon: "order",
-      submenu: [
-        { name: "Orders", slug: "/orders/list", icon: "order_listing" },
-      ],
-    },
-    {
-      name: "Coupons ",
-      slug: "/offers/list",
-      icon: "coupons",
-    },
+    // { name: "Dashboard", slug: "/dashboard", icon: "home" },
+    // { name: "Vendor", slug: "/vendors", icon: "vendor-list" },
+    // { name: "Requests", slug: "/vendor-requests/all", icon: "verdor-profile" },
+    // { name: "Restaurent", slug: "/organization/list", icon: "mdiFood" },
+    // {
+    //   name: "Dish",
+    //   icon: "home",
+    //   submenu: [
+    //     {
+    //       name: "Category",
+    //       slug: "/dish/category/listing",
+    //       icon: "dish_category",
+    //     },
+    //     { name: "Dish", slug: "/dish/listing", icon: "dish_listing" },
+    //   ],
+    // },
+    // {
+    //   name: "Order",
+    //   icon: "order",
+    //   submenu: [
+    //     { name: "Orders", slug: "/orders/list", icon: "order_listing" },
+    //   ],
+    // },
+    // {
+    //   name: "Coupons ",
+    //   slug: "/offers/list",
+    //   icon: "coupons",
+    // },
     {
       name: "Riders",
-      slug: "/rides/list",
-      icon: "rider",
+      slug: "riders",
+      icon: "riders",
     },
     {
       name: "Cusotmer",
