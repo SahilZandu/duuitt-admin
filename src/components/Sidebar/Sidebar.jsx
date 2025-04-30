@@ -55,9 +55,9 @@ const Sidebar = () => {
       icon: "riders",
     },
     {
-      name: "Cusotmer",
-      slug: "/customer/list",
-      icon: "cusotmer",
+      name: "Customers",
+      slug: "customers",
+      icon: "customers",
     },
   ]);
 

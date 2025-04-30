@@ -215,9 +215,8 @@ const CustomerDetails = () => {
 
     return (
       <span
-        className={`px-3 py-1 rounded-md text-sm font-medium cursor-pointer ${
-          statusClasses[status?.toLowerCase()] || "bg-gray-300 text-black"
-        }`}
+        className={`px-3 py-1 rounded-md text-sm font-medium cursor-pointer ${statusClasses[status?.toLowerCase()] || "bg-gray-300 text-black"
+          }`}
       >
         {formattedStatus}
       </span>
@@ -241,9 +240,9 @@ const CustomerDetails = () => {
       prevUsers.map((user) =>
         user._id === customerId
           ? {
-              ...user,
-              [docType]: { ...user[docType], ...updatedData },
-            }
+            ...user,
+            [docType]: { ...user[docType], ...updatedData },
+          }
           : user
       )
     );
@@ -289,35 +288,29 @@ const CustomerDetails = () => {
     {
       id: "profile_pic",
       name: "Profile Photo",
-      cell: (row) => {
-        const hasImage = row.profile_pic && row.profile_pic.trim() !== "";
-        const imageUrl = hasImage
-          ? `https://duuitt.hashsoft.io/${row.profile_pic}`
-          : "https://via.placeholder.com/40x40?text=User";
-
-        return (
-          <div className="flex items-center gap-2">
+      cell: (row) => (
+        <div className="flex items-center gap-2">
+          {row.profile_pic ? (
             <div
               className="cursor-pointer"
               onClick={() => openModal(row, row, "profile")}
             >
               <img
-                src={imageUrl}
+                src={`https://duuitt.hashsoft.io/${row.profile_pic}`}
                 alt="Profile"
-                className="w-10 h-10 rounded-full object-cover"
+                className="w-10 h-10 rounded-full"
                 crossOrigin="anonymous"
-                onError={(e) => {
-                  e.target.onerror = null;
-                  e.target.src = "https://via.placeholder.com/40x40?text=User";
-                }}
               />
             </div>
-          </div>
-        );
-      },
+          ) : (
+            <span className="text-gray-500">N/A</span>
+          )}
+        </div>
+      ),
       width: "130px",
       center: true,
-    },
+    }
+
   ];
 
   const paymentColumns = [
