@@ -5,7 +5,7 @@ import apiRequest from "../../lib/utils/apiInstance";
 import { toast } from "react-toastify";
 
 const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => {
-    console.log(docType, ' thisis the data type');
+  
     const [status, setStatus] = useState("pending");
     const [documentData, setDocumentData] = useState({
         profile: null,
@@ -145,7 +145,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
     };
 
 
-
+    console.log(documentData, ' thisis the document data');
     const handleSave = async () => {
         const formData = {
             rider_id: userID, // Ensure userID is correct
@@ -252,18 +252,18 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                             <div className="grid grid-cols-2 gap-4">
                                 <div
                                     className={`px-3 py-4 border-2 rounded flex flex-col items-center justify-center transition-all 
-                                    ${documentData.vehicleType === "scooter" ? "border-blue-500 bg-blue-100" : "border-gray-300"}`}
+                                    ${documentData.vehicleDetails.vehicle_type === "scooty" ? "border-blue-500 bg-blue-100" : "border-gray-300"}`}
                                 >
-                                    <input type="radio" name="vehicleType" value="scooter" checked={documentData.vehicleType === "scooter"} disabled className="hidden" />
+                                    <input type="radio" name="vehicle_type" value="scooty" checked={documentData.vehicleDetails.vehicle_type === "scooty"} disabled className="hidden" />
                                     <span className="text-6xl">🛵</span>
-                                    <span className="block text-center mt-4 font-semibold">Scooter</span>
+                                    <span className="block text-center mt-4 font-semibold">scooty</span>
                                 </div>
 
                                 <div
                                     className={`px-3 py-4 border-2 rounded flex flex-col items-center justify-center transition-all 
-                                    ${documentData.vehicleType === "bike" ? "border-blue-500 bg-blue-100" : "border-gray-300"}`}
+                                    ${documentData.vehicleDetails.vehicle_type === "bike" ? "border-blue-500 bg-blue-100" : "border-gray-300"}`}
                                 >
-                                    <input type="radio" name="vehicleType" value="bike" checked={documentData.vehicleType === "bike"} disabled className="hidden" />
+                                    <input type="radio" name="vehicle_type" value="bike" checked={documentData.vehicleDetails.vehicle_type === "bike"} disabled className="hidden" />
                                     <span className="text-6xl">🏍️</span>
                                     <span className="block text-center mt-4 font-semibold">Bike</span>
                                 </div>
