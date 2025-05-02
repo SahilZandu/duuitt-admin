@@ -50,17 +50,17 @@ const Listing = () => {
     };
 
     const handleSaveCategory = async (categoryData) => {
-        console.log(categoryData, ' this is the data of category submitn')
+        // console.log(categoryData, ' this is the data of category submitn')
         try {
             if (categoryData.statusCode === 200) {
-                toast.success(categoryData?.message || 'Category saved successfully');
+                toast.success(categoryData?.message || 'Dish saved successfully');
                 fetchDishes();
             } else {
-                toast.error(categoryData?.message || 'Failed to save category');
+                toast.error(categoryData?.message || 'Failed to save dish');
             }
         } catch (error) {
             console.error('Error during API call:', error);
-            toast.error('An error occurred while saving category. Please try again.');
+            toast.error('An error occurred while saving dish. Please try again.');
         } finally {
             setIsModalOpen(false);
         }
@@ -77,11 +77,11 @@ const Listing = () => {
             selector: (row) => row.name,
             sortable: true,
         },
-        {
-            name: 'Description',
-            selector: (row) => row?.description,
-            sortable: true,
-        },
+        // {
+        //     name: 'Description',
+        //     selector: (row) => row?.description,
+        //     sortable: true,
+        // },
         {
             name: 'Dish Type',
             selector: (row) => row?.phone,
@@ -118,10 +118,10 @@ const Listing = () => {
             const response = await apiRequest('POST', '/dish-category/delete', { dish_category_id });
 
             if (response.data?.statusCode === 200) {
-                toast.success('Category deleted successfully');
+                toast.success('Dish deleted successfully');
                 fetchDishes();
             } else {
-                toast.error('Failed to delete category');
+                toast.error('Failed to delete dish');
             }
 
         }
@@ -143,13 +143,13 @@ const Listing = () => {
     return (
         <div className="page">
             <div className="page-header mb-7 flex flex-wrap justify-between items-center">
-                <h1 className="text-2xl font-semibold">Dish Category List</h1>
+                <h1 className="text-2xl font-semibold">Dishes</h1>
                 <div className="flex-initial">
                     <Button
                         onClick={handleAddCategory}
                         className="flex items-center px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
                     >
-                        Add Dish Category
+                        Add Dish
                     </Button>
                 </div>
             </div>

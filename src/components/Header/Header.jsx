@@ -74,49 +74,7 @@ const Header = () => {
           <div className="flex flex-1 items-center justify-center sm:items-stretch sm:justify-start">
 
           </div>
-          <div className="absolute inset-y-0 right-0 flex items-center pr-2 sm:static sm:inset-auto sm:ml-6 sm:pr-0">
-            <div className="relative ml-3" ref={dropdownRef}>
-              <div>
-                <img
-                  className="w-10 h-10 rounded-full object-cover cursor-pointer"
-                  src={Profile || "https://ui-avatars.com/api/?name=+&background=gray&color=fff&rounded=true"}
-                  alt="User Profile"
-                  onClick={toggleDropdown}
-
-                />
-
-              </div>
-
-
-              {isOpen && (
-                <div className="absolute right-0 mt-2 pl-4 w-36 origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black/5 focus:outline-none">
-                  <ul>
-                    <li
-                      style={{ cursor: "pointer" }}
-                      className="my-2"
-                      onClick={() => setIsOpen(false)}
-                    >
-                      <Link to="/dashboard/profile" className="text-black flex items-center gap-2 whitespace-nowrap">
-                        <MenuIcon name="settings" />
-                        Setting
-                      </Link>
-                    </li>
-                    <li
-                      style={{ cursor: "pointer" }}
-                      onClick={() => {
-                        handleLogOut();
-                        setIsOpen(false); // Close dropdown on logout
-                      }}
-                      className="flex items-center gap-2 my-2 whitespace-nowrap"
-                    >
-                      <MenuIcon name="sign-out" />
-                      <span>Sign out</span>
-                    </li>
-                  </ul>
-                </div>
-              )}
-            </div>
-          </div>
+         
         </div>
       </div>
     </nav>

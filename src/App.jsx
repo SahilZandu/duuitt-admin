@@ -42,9 +42,9 @@ function App() {
             element={<EditRestaurantDetail />}
           />
 
-          <Route path="dish/category/listing" element={<Listing />} />
-          <Route path="/dish/listing" element={<DishListing />} />
-          <Route path="/orders/list" element={<OrderListing />} />
+          <Route path="dish/listing" element={<Listing />} />
+          {/* <Route path="/dish/listing" element={<DishListing />} /> */}
+          {/* <Route path="/orders/list" element={<OrderListing />} /> */}
           <Route
             path="/orders/view-orderDetails"
             element={<ViewOrderDetails />}

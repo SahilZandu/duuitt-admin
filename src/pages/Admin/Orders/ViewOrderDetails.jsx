@@ -3,8 +3,9 @@ import { useLocation, useNavigate } from "react-router-dom";
 const ViewOrderDetails = () => {
     const location = useLocation();
     const orderData = location.state?.order;
+    console.log(orderData, 'this is the order data');
     const navigate = useNavigate();
-    
+
 
     return (
         <div className="page">
@@ -46,6 +47,31 @@ const ViewOrderDetails = () => {
                                 <label className="block text-sm font-medium">Grand Total</label>
                                 <input type="text" className="`p-2 text-black border border-gray-300 rounded-md" value={orderData.total_amount} disabled />
                             </div>
+                            <div>
+                                <label className="block text-sm font-medium">Subtotal After Discount</label>
+                                <input type="text" className="p-2 text-black border border-gray-300 rounded-md" value={orderData.after_discount_sub_amt} disabled />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium">Coupon Code</label>
+                                <input type="text" className="p-2 text-black border border-gray-300 rounded-md" value={orderData.coupon_code} disabled />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium">Coupon Discount</label>
+                                <input type="text" className="p-2 text-black border border-gray-300 rounded-md" value={orderData.coupon_amount} disabled />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium">Tax Amount</label>
+                                <input type="text" className="p-2 text-black border border-gray-300 rounded-md" value={orderData.tax_amount} disabled />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium">Delivery Time</label>
+                                <input type="text" className="p-2 text-black border border-gray-300 rounded-md" value={new Date(orderData.delivery_time).toLocaleString()} disabled />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium">Distance from Customer</label>
+                                <input type="text" className="p-2 text-black border border-gray-300 rounded-md" value={orderData.distance_from_customer} disabled />
+                            </div>
+
                         </div>
                     </div>
 
@@ -85,6 +111,19 @@ const ViewOrderDetails = () => {
                                     <label className="block text-sm font-medium">Phone</label>
                                     <input type="text" className="`p-2 text-black border border-gray-300 rounded-md" value={orderData.restaurant.phone} disabled />
                                 </div>
+                                <div>
+                                    <label className="block text-sm font-medium">Email</label>
+                                    <input type="text" className="p-2 text-black border border-gray-300 rounded-md" value={orderData.restaurant.email} disabled />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium">Type</label>
+                                    <input type="text" className="p-2 text-black border border-gray-300 rounded-md" value={orderData.restaurant.veg_non_veg} disabled />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium">Landmark</label>
+                                    <input type="text" className="p-2 text-black border border-gray-300 rounded-md" value={orderData.restaurant.landmark} disabled />
+                                </div>
+
                             </div>
                         ) : (
                             <p>No restaurant details available.</p>

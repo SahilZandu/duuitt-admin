@@ -8,6 +8,10 @@ const Sidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const [activeMenu, setActiveMenu] = useState(null);
+  const [showSettingsSubmenu, setShowSettingsSubmenu] = useState(false);
+  const [user, setUser] = useState({ name: "Admin", avatar: "https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg" });
+
   const handleLogout = () => {
     logOut(navigate);
     navigate("/");
@@ -18,132 +22,154 @@ const Sidebar = () => {
     if (!accessToken) {
       handleLogout();
     }
+
+    const storedUser = JSON.parse(localStorage.getItem("user"));
+    if (storedUser) {
+      setUser({
+        name: storedUser.name || "John Doe",
+        avatar: storedUser.avatar || "/path/to/default-avatar.png"
+      });
+    }
   }, [navigate]);
 
   const [menus] = useState([
     { name: "Dashboard", slug: "/dashboard", icon: "home" },
-    { name: "Vendor", slug: "/vendors", icon: "vendor-list" },
-    { name: "Requests", slug: "/vendor-requests/all", icon: "verdor-profile" },
-    { name: "Restaurent", slug: "/organization/list", icon: "mdiFood" },
+    { name: "Customers", slug: "/customers", icon: "customers" },
+    { name: "Riders", slug: "/riders", icon: "riders" },
     {
-      name: "Dish",
-      icon: "home",
+      name: "Restaurents",
+      icon: "mdiFood",
       submenu: [
-        {
-          name: "Category",
-          slug: "/dish/category/listing",
-          icon: "dish_category",
-        },
-        { name: "Dish", slug: "/dish/listing", icon: "dish_listing" },
+        { name: "Vendors", slug: "/vendors", icon: "vendor-list" },
+        { name: "Requests", slug: "/vendor-requests/all", icon: "vendor-profile" },
+        // { name: "Coupons", slug: "/offers/list", icon: "coupons" },
+        // { name: "Orders", slug: "/orders/list", icon: "order_listing" },
+        { name: "Restaurents", slug: "/organization/list", icon: "mdiFood" },
+        { name: "Dish", slug: "/dish/listing", icon: "dish_category" },
+        // { name: "Dish", slug: "/dish/listing", icon: "dish_listing" },
       ],
-    },
-    {
-      name: "Order",
-      icon: "order",
-      submenu: [
-        { name: "Orders", slug: "/orders/list", icon: "order_listing" },
-      ],
-    },
-    {
-      name: "Coupons ",
-      slug: "/offers/list",
-      icon: "coupons",
-    },
-    {
-      name: "Riders",
-      slug: "riders",
-      icon: "riders",
-    },
-    {
-      name: "Customers",
-      slug: "customers",
-      icon: "customers",
     },
   ]);
-
-  const [activeMenu, setActiveMenu] = useState(null);
 
   const toggleSubmenu = (index) => {
     setActiveMenu(activeMenu === index ? null : index);
   };
 
   return (
-    <div className="flex flex-col gap-5 h-full">
-      <div className="brand justify-items-center items-center p-3">
+    <div className="flex flex-col h-screen bg-white">
+      {/* Logo and user info */}
+      <div className="p-3 flex flex-col items-center">
         <img
           src={logo}
           alt="Logo"
           className="w-full max-w-[150px] rounded-[5px]"
         />
-      </div>
-      <ul className="px-3 py-0  space-y-2 flex-auto max-h-full overflow-auto">
-        {menus.map((menu, index) => {
-          const isMenuActive = location.pathname.startsWith(menu.slug);
 
-          return (
-            <li key={index}>
-              {menu.submenu ? (
-                <>
-                  <button
-                    onClick={() => toggleSubmenu(index)}
-                    className={`flex items-center bg-white w-full text-gray-600 rounded-lg dark:text-white hover:text-green-600 hover:bg-green-100 dark:hover:bg-gray-700 p-2 border-0 focus:outline-none ${
+        {/* User profile below logo */}
+        <div className="flex flex-col items-center mt-4">
+          <div className="w-16 h-16 rounded-full bg-gray-200 overflow-hidden border">
+            <img
+              src={user.avatar}
+              alt="User Avatar"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <span className="mt-2 text-gray-800 font-semibold text-sm">{user.name}</span>
+        </div>
+      </div>
+
+      {/* Scrollable menu */}
+      <div className="flex-1 overflow-y-auto px-3 space-y-2">
+        <ul className="space-y-2">
+          {menus.map((menu, index) => {
+            const isMenuActive = location.pathname.startsWith(menu.slug);
+
+            return (
+              <li key={index}>
+                {menu.submenu ? (
+                  <>
+                    <button
+                      onClick={() => toggleSubmenu(index)}
+                      className={`flex items-center w-full text-gray-600 rounded-lg hover:text-green-600 hover:bg-green-100 p-2 ${
+                        isMenuActive ? "bg-green-100 text-green-600 font-bold" : "bg-white"
+                      }`}
+                    >
+                      <MenuIcon name={menu.icon} size="1.5em" />
+                      <span className="ml-3">{menu.name}</span>
+                      <MenuIcon
+                        name={activeMenu === index ? "dropdown" : "dropdown-close"}
+                        size="1.5em"
+                        className="ml-auto"
+                      />
+                    </button>
+                    {activeMenu === index && (
+                      <ul className="pl-0 mt-2 flex flex-col gap-2">
+                        {menu.submenu.map((sub, subIndex) => {
+                          const isSubmenuActive = location.pathname.startsWith(sub.slug);
+                          return (
+                            <li key={subIndex}>
+                              <Link
+                                to={sub.slug}
+                                className={`flex items-center p-2 rounded-lg ${
+                                  isSubmenuActive
+                                    ? "bg-green-100 text-green-600 font-bold"
+                                    : "text-gray-600 hover:text-green-600 hover:bg-green-100 bg-white"
+                                }`}
+                              >
+                                <MenuIcon name={sub.icon} size="1.5em" />
+                                <span className="ml-3">{sub.name}</span>
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </>
+                ) : (
+                  <Link
+                    to={menu.slug}
+                    className={`flex items-center p-2 rounded-lg ${
                       isMenuActive
                         ? "bg-green-100 text-green-600 font-bold"
-                        : ""
+                        : "text-gray-600 hover:text-green-600 hover:bg-green-100 bg-white"
                     }`}
                   >
                     <MenuIcon name={menu.icon} size="1.5em" />
                     <span className="ml-3">{menu.name}</span>
-                    <MenuIcon
-                      name={
-                        activeMenu === index ? "dropdown" : "dropdown-close"
-                      }
-                      size="1.5em"
-                      className="ml-auto"
-                    />
-                  </button>
-                  {activeMenu === index && (
-                    <ul className="pl-0 mt-2 flex flex-col gap-2">
-                      {menu.submenu.map((sub, subIndex) => {
-                        const isSubmenuActive = location.pathname.startsWith(
-                          sub.slug
-                        );
-                        return (
-                          <li key={subIndex}>
-                            <Link
-                              to={sub.slug}
-                              className={`flex items-center p-2 rounded-lg ${
-                                isSubmenuActive
-                                  ? "bg-green-100 text-green-600 font-bold"
-                                  : "text-gray-600 hover:text-green-600 hover:bg-green-100 dark:hover:bg-gray-700 bg-white"
-                              }`}
-                            >
-                              <MenuIcon name={sub.icon} size="1.5em" />
-                              <span className="ml-3">{sub.name}</span>
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </>
-              ) : (
-                <Link
-                  to={menu.slug}
-                  className={`flex items-center p-2 rounded-lg ${
-                    isMenuActive
-                      ? "bg-green-100 text-green-600 font-bold hover:text-green-600"
-                      : "text-gray-600 hover:text-green-600 hover:bg-green-100 dark:hover:bg-gray-700 bg-white"
-                  }`}
-                >
-                  <MenuIcon name={menu.icon} size="1.5em" />
-                  <span className="ml-3">{menu.name}</span>
-                </Link>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+                  </Link>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      {/* Fixed Settings at Bottom */}
+      <div className="px-3 py-4 border-t bg-white">
+        <button
+          onClick={() => setShowSettingsSubmenu(!showSettingsSubmenu)}
+          className="flex items-center w-full text-gray-600 hover:text-green-600 hover:bg-green-100 p-2 rounded-lg"
+        >
+          <MenuIcon name="settings" size="1.5em" />
+          <span className="ml-3">Settings</span>
+          <MenuIcon
+            name={showSettingsSubmenu ? "dropdown" : "dropdown-close"}
+            size="1.5em"
+            className="ml-auto"
+          />
+        </button>
+        {showSettingsSubmenu && (
+          <div className="mt-2 ml-6">
+            <button
+              onClick={handleLogout}
+              className="flex items-center text-gray-600 hover:text-red-600 hover:bg-red-50 p-2 rounded-lg w-full"
+            >
+              <MenuIcon name="sign-out" />
+              <span className="ml-3">Logout</span>
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

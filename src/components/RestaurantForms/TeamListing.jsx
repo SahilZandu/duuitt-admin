@@ -48,7 +48,7 @@ const TeamListing = ({ restaurant_id }) => {
             setFilteredData(filteredResults);
         }
     }, [searchValue, teamData]);
-
+    console.log(teamData, 'this is the data for team')
     const columns = [
         {
             name: 'Sr. No',
@@ -71,6 +71,15 @@ const TeamListing = ({ restaurant_id }) => {
             selector: (row) => row.phone || "N/A",
             sortable: true,
         },
+        {
+            name: 'Role',
+            selector: (row) => {
+                const role = row.roles?.name || "N/A";
+                return role.charAt(0).toUpperCase() + role.slice(1);
+            },
+            sortable: true,
+        },
+
         {
             name: 'Status',
             selector: (row) => row.is_active ? "Active" : "Non-active",

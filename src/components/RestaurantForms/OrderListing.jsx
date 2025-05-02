@@ -8,6 +8,7 @@ import { mdiCart, mdiClipboardList, mdiCreditCard, mdiCurrencyInr, mdiDomain, md
 import { useNavigate } from 'react-router-dom';
 import SearchFilter from '../pagination/SearchFilter';
 import { BeatLoader } from 'react-spinners';
+import * as XLSX from 'xlsx';
 
 const OrderListing = ({ restaurant_id }) => {
     const [loading, setLoading] = useState(false);
@@ -116,6 +117,20 @@ const OrderListing = ({ restaurant_id }) => {
             ),
         }
     ];
+    const exportToExcel = () => {
+        const worksheet = XLSX.utils.json_to_sheet(ordersData.map(order => ({
+            'Order ID': order.order_id,
+            'User Name': order.customer?.name || "N/A",
+            'Invoice Number': order.invoice_no,
+            'Amount Received': order.amount_recived,
+            'Status': order.status?.replace(/_/g, ' ') || "N/A",
+            'Created At': OrderDateFormat(order.createdAt),
+        })));
+
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'Orders');
+        XLSX.writeFile(workbook, 'Orders_List.xlsx');
+    };
 
     // 🔹 Filter orders based on search value
     const filteredOrders = ordersData.filter(order => {
@@ -139,7 +154,16 @@ const OrderListing = ({ restaurant_id }) => {
             <div className="page-header mb-7 flex flex-wrap justify-between items-center">
                 <span className="text-xl font-semibold mt-4">Order Listing</span>
             </div>
+
             <div className="bg-white shadow-md rounded-lg ">
+                <div className="flex justify-end mb-4">
+                    <button
+                        onClick={exportToExcel}
+                        className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition"
+                    >
+                        Export to Excel
+                    </button>
+                </div>
                 <DataTable
                     columns={columns}
                     data={filteredOrders.length > 0 ? filteredOrders : [{}]} // Ensures table headers remain visible
