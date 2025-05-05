@@ -60,7 +60,7 @@ const Login = () => {
         toast.success(response?.data?.message || "Login successful");
         localStorage.setItem("accessToken", response?.data?.data?.access_token);
         Cookies.set("authToken", response?.data?.data?.access_token);
-        navigate(`/riders`); Images
+        navigate(`/dashboard`); Images
       } else {
         toast.error(response?.data?.message || "Something went wrong");
       }
