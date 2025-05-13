@@ -1,107 +1,162 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts';
-import { Bell, User, Truck, Store } from 'lucide-react';
+import { Bell, User, Truck, Store, CircleDollarSign, LucideIndianRupee } from 'lucide-react';
+import apiRequest from '../../../lib/utils/apiInstance';
 
 const Dashboard = () => {
     const [timeframe, setTimeframe] = useState('Weekly');
+    const [filterType, setFilterType] = useState('Today');
+    const [chartData, setChartData] = useState({ Weekly: [], Monthly: [] });
+    const [stats, setStats] = useState({ riders: 0, restaurants: 0, customers: 0, orders: 0, revenue: 0 });
+    const [alerts, setAlerts] = useState([]);
+    const [recentOrders, setRecentOrders] = useState([]);
+    const [riders, setRiders] = useState([]);
+    const [startDate, setStartDate] = useState('');
+    const [endDate, setEndDate] = useState('');
 
-    const handleChange = (e) => {
-        setTimeframe(e.target.value);
+    useEffect(() => {
+        const now = new Date();
+        const today = now.toISOString().split('T')[0];
+        let newStartDate = today;
+        let newEndDate = today;
+
+        switch (filterType) {
+            case 'Today':
+                break;
+            case 'Yesterday': {
+                const yesterday = new Date(now);
+                yesterday.setDate(yesterday.getDate() - 1);
+                newStartDate = newEndDate = yesterday.toISOString().split('T')[0];
+                break;
+            }
+            case 'Last 14 Days': {
+                const fourteenDaysAgo = new Date(now);
+                fourteenDaysAgo.setDate(fourteenDaysAgo.getDate() - 13);
+                newStartDate = fourteenDaysAgo.toISOString().split('T')[0];
+                break;
+            }
+            case 'Last 30 Days': {
+                const thirtyDaysAgo = new Date(now);
+                thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 29);
+                newStartDate = thirtyDaysAgo.toISOString().split('T')[0];
+                break;
+            }
+            case 'Custom Month': {
+                const year = now.getFullYear();
+                const month = now.getMonth();
+                const firstDay = new Date(year, month, 1);
+                const lastDay = new Date(year, month + 1, 0);
+                newStartDate = firstDay.toISOString().split('T')[0];
+                newEndDate = lastDay.toISOString().split('T')[0];
+                break;
+            }
+            case 'Overall':
+                newStartDate = '2000-01-01';
+                break;
+            case 'Custom Date':
+                return; // Keep manual input
+            default:
+                return;
+        }
+
+        setStartDate(newStartDate);
+        setEndDate(newEndDate);
+    }, [filterType]);
+
+    const fetchDashboardData = async () => {
+        if (!startDate || !endDate) return;
+
+        try {
+            const payload = { startDate, endDate };
+            const response = await apiRequest('POST', '/admin/dashboard-data', payload);
+            const apiData = response.data.data;
+
+            setChartData({
+                Weekly: apiData.weekly_sales || [],
+                Monthly: apiData.monthly_sales || [],
+            });
+
+            setStats({
+                orders: apiData.totalOrders || 0,
+                customers: apiData.totalCustomers || 0,
+                riders: apiData.totalRiders || 0,
+                restaurants: apiData.totalRestaurants || 0,
+                revenue: apiData.revenue || 0,
+            });
+
+            setRecentOrders(
+                (apiData.recentOrders || []).map(order => ({
+                    id: order.orderId || order._id || 'N/A',
+                    customer: order?.customer?.name || 'N/A',
+                    date: new Date(order.createdAt).toLocaleDateString(),
+                    amount: order.total_amount || 0,
+                }))
+            );
+
+            setRiders(apiData.riders || []);
+            setAlerts(apiData.alerts || []);
+        } catch (error) {
+            console.error("Error fetching dashboard data:", error);
+        }
     };
 
-    const chartData = {
-        Weekly: [
-            { name: 'Mon', sales: 4000 },
-            { name: 'Tue', sales: 3800 },
-            { name: 'Wed', sales: 9000 },
-            { name: 'Thu', sales: 7000 },
-            { name: 'Fri', sales: 8500 },
-            { name: 'Sat', sales: 9500 },
-            { name: 'Sun', sales: 11000 },
-        ],
-        Monthly: [
-            { name: 'Week 1', sales: 10000 },
-            { name: 'Week 2', sales: 18000 },
-            { name: 'Week 3', sales: 14000 },
-            { name: 'Week 4', sales: 21000 },
-        ],
-    };
-
-    const stats = {
-        riders: 120,
-        restaurants: 45,
-        customers: 3500,
-        orders: 850,
-    };
-
-    const alerts = [
-        '1 rider with low rating',
-        '5 delayed orders'
-    ];
-
-    const recentOrders = [
-        { id: '#10234', customer: 'Rahul', date: '04/10/2024', amount: 28.00 },
-        { id: '#10233', customer: 'Ananya', date: '04/09/2024', amount: 18.50 },
-        { id: '#10232', customer: 'Vishal', date: '04/09/2024', amount: 32.00 },
-        { id: '#10231', customer: 'Simran', date: '04/09/2024', amount: 40.00 },
-    ];
-
-    const riders = [
-        { name: 'Akash', phone: '+91 9876543210', rides: 500, rating: 4.8, status: 'Active' },
-        { name: 'Priya', phone: '+91 8755432100', rides: 450, rating: 4.7, status: 'Active' },
-        { name: 'Rohit', phone: '+91 7654321098', rides: 300, rating: 4.2, status: 'Inactive' },
-        { name: 'Sunita', phone: '+91 6543210997', rides: 250, rating: 4.5, status: 'Active' },
-    ];
+    useEffect(() => {
+        if (startDate && endDate) {
+            fetchDashboardData();
+        }
+    }, [startDate, endDate]);
 
     return (
         <div className="p-6">
             <h2 className="text-3xl font-bold mb-6">Dashboard</h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-                <div className="bg-white p-4 rounded shadow flex items-center gap-4">
-                    <Truck className="text-blue-600" />
-                    <div>
-                        <p className="text-sm">Active Riders</p>
-                        <p className="text-xl font-bold">{stats.riders}</p>
-                    </div>
-                </div>
-                <div className="bg-white p-4 rounded shadow flex items-center gap-4">
-                    <Store className="text-blue-600" />
-                    <div>
-                        <p className="text-sm">Active Restaurants</p>
-                        <p className="text-xl font-bold">{stats.restaurants}</p>
-                    </div>
-                </div>
-                <div className="bg-white p-4 rounded shadow flex items-center gap-4">
-                    <User className="text-blue-600" />
-                    <div>
-                        <p className="text-sm">Active Customers</p>
-                        <p className="text-xl font-bold">{stats.customers.toLocaleString()}</p>
-                    </div>
-                </div>
-                <div className="bg-white p-4 rounded shadow flex items-center gap-4">
-                    <Bell className="text-blue-600" />
-                    <div>
-                        <p className="text-sm">Total Orders</p>
-                        <p className="text-xl font-bold">{stats.orders}</p>
-                    </div>
-                </div>
+            {/* Filter */}
+            <div className="mb-4">
+                <select
+                    className="border rounded px-3 py-2"
+                    value={filterType}
+                    onChange={(e) => setFilterType(e.target.value)}
+                >
+                    <option value="Today">Today</option>
+                    <option value="Yesterday">Yesterday</option>
+                    <option value="Last 14 Days">Last 14 Days</option>
+                    <option value="Last 30 Days">Last 30 Days</option>
+                    <option value="Custom Date">Custom Date</option>
+                    <option value="Custom Month">Custom Month</option>
+                    <option value="Overall">Overall</option>
+                </select>
             </div>
 
-            <div className="bg-white p-4 rounded shadow mb-6">
-                <div className="flex justify-between mb-4">
-                    <h3 className="text-lg font-semibold">Revenue</h3>
-                    <select
-                        className="border rounded px-3 py-1"
-                        value={timeframe}
-                        onChange={handleChange}
-                    >
-                        <option value="Weekly">Weekly</option>
-                        <option value="Monthly">Monthly</option>
-                    </select>
+            {filterType === 'Custom Date' && (
+                <div className="flex gap-4 mb-4">
+                    <input
+                        type="date"
+                        value={startDate}
+                        onChange={(e) => setStartDate(e.target.value)}
+                        className="border px-3 py-2 rounded"
+                    />
+                    <input
+                        type="date"
+                        value={endDate}
+                        onChange={(e) => setEndDate(e.target.value)}
+                        className="border px-3 py-2 rounded"
+                    />
                 </div>
+            )}
+
+            {/* Stats */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-6">
+                <StatCard label="Active Riders" icon={<Truck />} value={stats.riders} color="blue" />
+                <StatCard label="Active Restaurants" icon={<Store />} value={stats.restaurants} color="green" />
+                <StatCard label="Active Customers" icon={<User />} value={stats.customers} color="purple" />
+                <StatCard label="Total Orders" icon={<Bell />} value={stats.orders} color="yellow" />
+                <StatCard label="Total Sale" icon={<LucideIndianRupee />} value={`₹${stats.revenue.toLocaleString()}`} color="red" />
+            </div>
+
+            {/* Sales Chart */}
+            <div className="bg-white p-4 rounded shadow mb-6">
                 <ResponsiveContainer width="100%" height={300}>
                     <LineChart data={chartData[timeframe]}>
                         <CartesianGrid strokeDasharray="3 3" />
@@ -113,38 +168,48 @@ const Dashboard = () => {
                 </ResponsiveContainer>
             </div>
 
+            {/* Alerts & Recent Orders */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                 <div className="bg-white p-4 rounded shadow">
                     <h4 className="font-semibold mb-2">Alerts</h4>
                     <ul className="list-disc list-inside text-sm">
-                        {alerts.map((alert, index) => <li key={index}>{alert}</li>)}
+                        {alerts.length ? (
+                            alerts.map((alert, index) => <li key={index}>{alert}</li>)
+                        ) : (
+                            <li>No alerts</li>
+                        )}
                     </ul>
                 </div>
+
                 <div className="bg-white p-4 rounded shadow">
                     <h4 className="font-semibold mb-2">Recent Orders</h4>
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="text-left border-b">
                                 <th>Order ID</th>
-                                <th>Customer</th>
+                                <th>Status</th>
                                 <th>Date</th>
                                 <th>Amount (₹)</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {recentOrders.map(order => (
-                                <tr key={order.id} className="border-b">
-                                    <td>{order.id}</td>
-                                    <td>{order.customer}</td>
-                                    <td>{order.date}</td>
-                                    <td>{order.amount.toFixed(2)}</td>
-                                </tr>
-                            ))}
+                            {recentOrders.length ? (
+                                recentOrders.map(order => (
+                                    <tr key={order.id} className="border-b">
+                                        <td>{order.id}</td>
+                                        <td>{order.date}</td>
+                                        <td>{order.amount.toFixed(2)}</td>
+                                    </tr>
+                                ))
+                            ) : (
+                                <tr><td colSpan="4">No recent orders</td></tr>
+                            )}
                         </tbody>
                     </table>
                 </div>
             </div>
 
+            {/* Rider Management */}
             <div className="bg-white p-4 rounded shadow">
                 <h4 className="font-semibold mb-4">Rider Management</h4>
                 <table className="w-full text-sm">
@@ -158,20 +223,38 @@ const Dashboard = () => {
                         </tr>
                     </thead>
                     <tbody>
-                        {riders.map((rider, index) => (
-                            <tr key={index} className="border-b">
-                                <td>{rider.name}</td>
-                                <td>{rider.phone}</td>
-                                <td>{rider.rides}</td>
-                                <td>{rider.rating}</td>
-                                <td>{rider.status}</td>
-                            </tr>
-                        ))}
+                        {riders.length ? (
+                            riders.map((rider, index) => (
+                                <tr key={index} className="border-b">
+                                    <td>{rider.name}</td>
+                                    <td>{rider.phone}</td>
+                                    <td>{rider.rides}</td>
+                                    <td>{rider.rating}</td>
+                                    <td>{rider.status}</td>
+                                </tr>
+                            ))
+                        ) : (
+                            <tr><td colSpan="5">No rider data</td></tr>
+                        )}
                     </tbody>
                 </table>
             </div>
         </div>
     );
 };
+
+const StatCard = ({ label, icon, value, color }) => (
+    <div className="bg-white p-5 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
+        <div className="flex items-center gap-4">
+            <div className={`bg-${color}-100 text-${color}-600 p-3 rounded-full`}>
+                {icon}
+            </div>
+            <div>
+                <p className="text-gray-500 text-sm">{label}</p>
+                <p className="text-2xl font-bold text-gray-800">{value}</p>
+            </div>
+        </div>
+    </div>
+);
 
 export default Dashboard;
