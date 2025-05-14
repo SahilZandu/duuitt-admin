@@ -239,6 +239,7 @@ const Dashboard = () => {
                 </ResponsiveContainer>
             </div>
             <div className="bg-white shadow-md rounded-lg overflow-hidden">
+                <h4 className="font-semibold mb-2">Recent Orders</h4>
                 <DataTable
                     columns={columns}
                     data={recentOrders}
