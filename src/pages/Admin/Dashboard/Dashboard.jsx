@@ -93,11 +93,13 @@ const Dashboard = () => {
             setRecentOrders(
                 (apiData.recentOrders || []).map(order => (
                     console.log(order.customer_id.name, 'hello chand'), {
-                        id: order.orderId || order._id || 'N/A',
+                        id: order.order_id || order.order_id || 'N/A',
                         customer: order.customer_id.name || 'N/A',
                         date: new Date(order.createdAt).toLocaleDateString(),
                         amount: order.total_amount || 0,
-                        status: order?.status
+                        status: order?.status,
+                        payment_mode: order?.payment_mode,
+                        distance: order?.distance || 0
 
                     }))
             );
@@ -137,12 +139,21 @@ const Dashboard = () => {
             sortable: true,
         },
         {
+            name: 'Disatance (Km)',
+            selector: (row) => row.distance?.toFixed(2) || '0.00',
+        },
+        {
             name: 'Amount (₹)',
             selector: (row) => row.amount?.toFixed(2) || '0.00',
         },
         {
             name: 'Date',
             selector: (row) => row.date || formatDate(row.createdAt),
+        },
+        {
+            name: 'Payment Method',
+            selector: (row) => row.payment_mode,
+            sortable: true,
         },
         {
             name: 'Status',
