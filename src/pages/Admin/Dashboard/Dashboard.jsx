@@ -5,6 +5,7 @@ import {
 import { Bell, User, Truck, Store, CircleDollarSign, LucideIndianRupee, ListOrderedIcon, UsersRound, ShoppingCartIcon } from 'lucide-react';
 import apiRequest from '../../../lib/utils/apiInstance';
 import DataTable from 'react-data-table-component';
+import StatCard from '../../../components/StateCard/StatCard';
 
 const Dashboard = () => {
     const [timeframe, setTimeframe] = useState('Weekly');
@@ -367,18 +368,6 @@ const Dashboard = () => {
     );
 };
 
-const StatCard = ({ label, icon, value, color }) => (
-    <div className="bg-white p-5 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
-        <div className="flex items-center gap-4">
-            <div className={`bg-${color}-100 text-${color}-600 p-3 rounded-full`}>
-                {icon}
-            </div>
-            <div>
-                <p className="text-gray-500 text-sm">{label}</p>
-                <p className="text-2xl font-bold text-gray-800">{value}</p>
-            </div>
-        </div>
-    </div>
-);
+
 
 export default Dashboard;

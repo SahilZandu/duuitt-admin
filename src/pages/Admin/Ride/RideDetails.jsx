@@ -4,6 +4,9 @@ import RideInfoModal from "../../../components/Modal/RideInfoModal";
 import apiRequest from "../../../lib/utils/apiInstance";
 import Icon from "@mdi/react";
 import { mdiPencil, mdiTrashCan, mdiEyeOff, mdiTune } from "@mdi/js";
+import { Bell, User, Truck, Store, CircleDollarSign, LucideIndianRupee, ListOrderedIcon, UsersRound, ShoppingCartIcon, TruckIcon, Trash2, Users, UserCheck, ShieldCheck, Clock, UserMinus } from 'lucide-react';
+import StatCard from "../../../components/StateCard/StatCard";
+import Select from 'react-select';
 
 const RideDetails = () => {
   const [users, setUsers] = useState([]);
@@ -21,6 +24,14 @@ const RideDetails = () => {
   const [allRiders, setAllRiders] = useState([]);
   const [riderData, setRiderData] = useState({});
   const [allOrders, setAllOrders] = useState([]);
+  const [riderStats, setRiderStats] = useState({
+    total: 0,
+    active: 0,
+    verified: 0,
+    unverified: 0,
+    deleted: 0,
+    is_online: 0
+  });
   const [visibleColumns, setVisibleColumns] = useState({
     user: true,
     phone: true,
@@ -30,7 +41,7 @@ const RideDetails = () => {
     vehicle_license: true,
     vehicle_insurance: true,
     is_profile_completed: true,
-    average_rating:true,
+    average_rating: true,
     pan: true,
     rc: true,
     pcc: true,
@@ -57,6 +68,32 @@ const RideDetails = () => {
     customerName: true,
     customerPhone: true,
   });
+  const calculateRiderStats = (riders) => {
+    const stats = {
+      total: riders.length,
+      active: 0,
+      verified: 0,
+      unverified: 0,
+      deleted: 0,
+      is_online: 0
+    };
+
+    riders.forEach(rider => {
+      if (rider.is_deleted) {
+        stats.deleted++;
+      } else if (rider.is_profile_completed) {
+        stats.active++;
+        stats.verified++;
+        if (rider.status === "available" && stats.is_online) {
+          stats.is_online++;
+        }
+      } else {
+        stats.unverified++;
+      }
+    });
+
+    return stats;
+  };
   const fetchAllRiders = async () => {
     try {
       setLoading(true);
@@ -68,6 +105,8 @@ const RideDetails = () => {
         riders.forEach((rider) => {
           riderDataMap[rider._id] = rider;
         });
+        const stats = calculateRiderStats(riders);
+        setRiderStats(stats);
         setRiderData(riderDataMap);
         setUsers(riders);
         setTotalRows(response.data.data.total || riders.length);
@@ -88,6 +127,7 @@ const RideDetails = () => {
       fetchData();
     }
   }, [selectedRider, selectedDataType]);
+  
 
   useEffect(() => {
     if (selectedDataType === "orders" && allOrders.length > 0) {
@@ -194,8 +234,8 @@ const RideDetails = () => {
     setPage(newPage);
   };
 
-  const handleRiderChange = (e) => {
-    setSelectedRider(e.target.value);
+  const handleRiderChange = (value) => {
+    setSelectedRider(value);
     setPage(1); // Reset to first page when changing rider
   };
 
@@ -818,7 +858,13 @@ const RideDetails = () => {
       center: true,
     },
   ];
-
+  const riderOptions = [
+    { value: 'all', label: 'All Riders' },
+    ...allRiders.map((rider) => ({
+      value: rider._id,
+      label: `${rider.name} (${rider.phone})`,
+    })),
+  ];
   // Get appropriate columns based on selected data type
   const getColumns = () => {
     switch (selectedDataType) {
@@ -857,10 +903,17 @@ const RideDetails = () => {
   return (
     <div className="p-6">
       <h1 className="text-2xl font-semibold mb-4">{getTitle()}</h1>
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-6">
+        <StatCard label="All Riders" icon={<Users />} value={riderStats.total} color="blue" />
+        <StatCard label="Online Riders" icon={<UserCheck />} value={riderStats.active} color="green" />
+        <StatCard label="Verified Riders" icon={<ShieldCheck />} value={riderStats.verified} color="blue" />
+        <StatCard className="bg-gray-300" label="Pending Riders" icon={<Clock />} value={riderStats.unverified} color="brown" />
+        <StatCard label="Deleted Riders" icon={<UserMinus />} value={riderStats.deleted} color="red" />
+      </div>
       <div className="bg-white shadow-md rounded-lg p-4">
         {/* Filter Controls - Rider selection first */}
         <div className="flex flex-wrap gap-4 mb-6">
-          <div className="w-full md:w-64">
+          {/* <div className="w-full md:w-64">
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Select Rider
             </label>
@@ -876,7 +929,37 @@ const RideDetails = () => {
                 </option>
               ))}
             </select>
+          </div> */}
+
+
+
+          <div className="w-full md:w-64 z-50">
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Select Rider
+            </label>
+            <Select
+              options={riderOptions}
+              value={riderOptions.find((opt) => opt.value === selectedRider)}
+              onChange={(selectedOption) => handleRiderChange(selectedOption.value)}
+              className="text-sm"
+              classNamePrefix="react-select"
+              styles={{
+                control: (base) => ({
+                  ...base,
+                  borderColor: '#D1D5DB',
+                  boxShadow: 'none',
+                  '&:hover': { borderColor: '#10B981' }, // green-500
+                }),
+                menu: (base) => ({
+                  ...base,
+                  zIndex: 9999, // fix overlapping issue
+                }),
+              }}                                                                                     
+              isSearchable
+            />
           </div>
+
+
           <div className="w-full md:w-64">
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Data Type
@@ -897,8 +980,10 @@ const RideDetails = () => {
             </select>
           </div>
         </div>
+        
 
         <div className="flex justify-end mb-4 relative">
+          
           <button
             onClick={toggleColumnSelector}
             className="flex items-center px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
@@ -1023,6 +1108,9 @@ const RideDetails = () => {
       )}
     </div>
   );
+
 };
+
+
 
 export default RideDetails;
