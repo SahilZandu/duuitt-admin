@@ -10,6 +10,8 @@ import Select from 'react-select';
 
 const RideDetails = () => {
   const [users, setUsers] = useState([]);
+  const [selectedFilter, setSelectedFilter] = useState("all");
+  const [allFetchedRiders, setAllFetchedRiders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [page, setPage] = useState(1);
@@ -94,13 +96,42 @@ const RideDetails = () => {
 
     return stats;
   };
+  const applyFilter = (filter, riders) => {
+    if (typeof filter === 'object' && filter.type === 'rating') {
+      return riders.filter(rider => {
+        const rating = parseFloat(rider.average_rating) || 0;
+        return rating >= filter.min && rating <= filter.max;
+      });
+    }
+
+    switch (filter) {
+      case "verified":
+        return riders.filter(rider => rider.is_profile_completed);
+      case "unverified":
+        return riders.filter(rider => !rider.is_profile_completed);
+      case "deleted":
+        return riders.filter(rider => rider.is_deleted);
+      case "online":
+        return riders.filter(
+          rider =>
+            rider.status === "available" ||
+            (rider.is_online && rider.is_profile_completed)
+        );
+      default:
+        return riders;
+    }
+  };
+
+
   const fetchAllRiders = async () => {
     try {
       setLoading(true);
       const response = await apiRequest("GET", "/riders?limit=1000");
       if (response.data && response.data.data) {
         const riders = response.data.data.riders || [];
-        setAllRiders(riders);
+        setAllFetchedRiders(riders);
+        setAllRiders(applyFilter(selectedFilter, riders))
+
         const riderDataMap = {};
         riders.forEach((rider) => {
           riderDataMap[rider._id] = rider;
@@ -108,7 +139,7 @@ const RideDetails = () => {
         const stats = calculateRiderStats(riders);
         setRiderStats(stats);
         setRiderData(riderDataMap);
-        setUsers(riders);
+        setUsers(applyFilter(selectedFilter, riders));
         setTotalRows(response.data.data.total || riders.length);
       }
     } catch (err) {
@@ -127,7 +158,15 @@ const RideDetails = () => {
       fetchData();
     }
   }, [selectedRider, selectedDataType]);
-  
+  useEffect(() => {
+    if (allFetchedRiders.length > 0) {
+      const filtered = applyFilter(selectedFilter, allFetchedRiders);
+      setAllRiders(filtered);       // for rider dropdown
+      setUsers(filtered);           // for table data
+      setSelectedRider("all");      // reset selected rider
+    }
+  }, [selectedFilter]);
+
 
   useEffect(() => {
     if (selectedDataType === "orders" && allOrders.length > 0) {
@@ -954,7 +993,7 @@ const RideDetails = () => {
                   ...base,
                   zIndex: 9999, // fix overlapping issue
                 }),
-              }}                                                                                     
+              }}
               isSearchable
             />
           </div>
@@ -980,10 +1019,66 @@ const RideDetails = () => {
             </select>
           </div>
         </div>
-        
+
 
         <div className="flex justify-end mb-4 relative">
-          
+          <select
+            value={typeof selectedFilter === 'string' ? selectedFilter : 'rating'}
+            onChange={(e) => {
+              const value = e.target.value;
+              if (value === 'rating') {
+                setSelectedFilter({ type: 'rating', min: 0, max: 5 }); // Default range
+              } else {
+                setSelectedFilter(value);
+              }
+            }}
+            className="px-4 py-2 border rounded-md shadow-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500"
+          >
+            <option value="all">All</option>
+            <option value="verified">Verified</option>
+            <option value="unverified">Unverified</option>
+            <option value="deleted">Deleted</option>
+            <option value="online">Online</option>
+            <option value="rating">Rating</option>
+          </select>
+          {typeof selectedFilter === 'object' && selectedFilter.type === 'rating' && (
+            <div className="flex items-center gap-2 ml-4">
+              <label className="text-sm text-gray-600">Min Rating</label>
+              <input
+                type="number"
+                min="0"
+                max="5"
+                step="0.1"
+                value={selectedFilter.min}
+                onChange={(e) =>
+                  setSelectedFilter((prev) => ({
+                    ...prev,
+                    min: parseFloat(e.target.value),
+                  }))
+                }
+                className="w-20 px-2 py-1 border rounded text-sm"
+              />
+
+              <label className="text-sm text-gray-600">Max Rating</label>
+              <input
+                type="number"
+                min="0"
+                max="5"
+                step="0.1"
+                value={selectedFilter.max}
+                onChange={(e) =>
+                  setSelectedFilter((prev) => ({
+                    ...prev,
+                    max: parseFloat(e.target.value),
+                  }))
+                }
+                className="w-20 px-2 py-1 border rounded text-sm"
+              />
+            </div>
+          )}
+
+
+
           <button
             onClick={toggleColumnSelector}
             className="flex items-center px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
@@ -1062,7 +1157,7 @@ const RideDetails = () => {
           progressPending={loading}
           paginationTotalRows={totalRows}
           paginationPerPage={perPage}
-          paginationServer={true}
+          paginationServer={false}
           paginationServerOptions={{
             persistSelectedOnPageChange: true,
           }}
