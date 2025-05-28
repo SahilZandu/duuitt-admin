@@ -213,7 +213,7 @@ const AddProductModal = ({ isOpen, onClose, handleAddProductSubmit, restaurant_i
                 </h2>
 
 
-                <form onSubmit={handleFormSubmit}>
+                <form onSubmit={handleSubmit}>
                     {/* Image Upload */}
                     <div className="flex justify-left mb-6 mt-2">
                         <div className="relative w-32 h-32">
