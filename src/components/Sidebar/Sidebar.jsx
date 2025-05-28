@@ -148,7 +148,7 @@ const Sidebar = () => {
       <div className="px-3 py-4 border-t bg-white">
         <button
           onClick={() => setShowSettingsSubmenu(!showSettingsSubmenu)}
-          className="flex items-center w-full text-gray-600 hover:text-green-600 hover:bg-green-100 p-2 rounded-lg"
+          className="flex items-center w-full text-gray-600 hover:text-green-600 bg-white hover:bg-green-100 p-2 rounded-lg"
         >
           <MenuIcon name="settings" size="1.5em" />
           <span className="ml-3">Settings</span>

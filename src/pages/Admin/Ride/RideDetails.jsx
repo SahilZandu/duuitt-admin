@@ -940,209 +940,217 @@ const RideDetails = () => {
   };
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-semibold mb-4">{getTitle()}</h1>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-6">
+    <div className="p-3">
+      <h1 className="text-3xl font-semibold mb-4 text-black">{getTitle()}</h1>
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-5">
         <StatCard label="All Riders" icon={<Users />} value={riderStats.total} color="blue" />
         <StatCard label="Online Riders" icon={<UserCheck />} value={riderStats.active} color="green" />
         <StatCard label="Verified Riders" icon={<ShieldCheck />} value={riderStats.verified} color="blue" />
         <StatCard className="bg-gray-300" label="Pending Riders" icon={<Clock />} value={riderStats.unverified} color="brown" />
         <StatCard label="Deleted Riders" icon={<UserMinus />} value={riderStats.deleted} color="red" />
       </div>
-      <div className="bg-white shadow-md rounded-lg p-4">
+      <div className="bg-white shadow-md rounded-lg p-4 pb-0">
         {/* Filter Controls - Rider selection first */}
         <div className="flex flex-wrap gap-4 mb-6">
-          {/* <div className="w-full md:w-64">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Select Rider
-            </label>
-            <select
-              value={selectedRider}
-              onChange={handleRiderChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
-            >
-              <option value="all">All Riders</option>
-              {allRiders.map((rider) => (
-                <option key={rider._id} value={rider._id}>
-                  {rider.name} ({rider.phone})
-                </option>
-              ))}
-            </select>
-          </div> */}
-
-
-
-          <div className="w-full md:w-64 z-50">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Select Rider
-            </label>
-            <Select
-              options={riderOptions}
-              value={riderOptions.find((opt) => opt.value === selectedRider)}
-              onChange={(selectedOption) => handleRiderChange(selectedOption.value)}
-              className="text-sm"
-              classNamePrefix="react-select"
-              styles={{
-                control: (base) => ({
-                  ...base,
-                  borderColor: '#D1D5DB',
-                  boxShadow: 'none',
-                  '&:hover': { borderColor: '#10B981' }, // green-500
-                }),
-                menu: (base) => ({
-                  ...base,
-                  zIndex: 9999, // fix overlapping issue
-                }),
-              }}
-              isSearchable
-            />
-          </div>
-
-
-          <div className="w-full md:w-64">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Data Type
-            </label>
-            <select
-              value={selectedDataType}
-              onChange={handleDataTypeChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
-            >
-              <option value="rider_info">Rider Information</option>
-              <option value="rider_documents">Rider Documents</option>
-              {selectedRider !== "all" && (
-                <>
-                  <option value="payments">Payments</option>
-                  <option value="orders">Orders</option>
-                </>
-              )}
-            </select>
-          </div>
-        </div>
-
-
-        <div className="flex justify-end mb-4 relative">
-          <select
-            value={typeof selectedFilter === 'string' ? selectedFilter : 'rating'}
-            onChange={(e) => {
-              const value = e.target.value;
-              if (value === 'rating') {
-                setSelectedFilter({ type: 'rating', min: 0, max: 5 }); // Default range
-              } else {
-                setSelectedFilter(value);
-              }
-            }}
-            className="px-4 py-2 border rounded-md shadow-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500"
-          >
-            <option value="all">All</option>
-            <option value="verified">Verified</option>
-            <option value="unverified">Unverified</option>
-            <option value="deleted">Deleted</option>
-            <option value="online">Online</option>
-            <option value="rating">Rating</option>
-          </select>
-          {typeof selectedFilter === 'object' && selectedFilter.type === 'rating' && (
-            <div className="flex items-center gap-2 ml-4">
-              <label className="text-sm text-gray-600">Min Rating</label>
-              <input
-                type="number"
-                min="0"
-                max="5"
-                step="0.1"
-                value={selectedFilter.min}
-                onChange={(e) =>
-                  setSelectedFilter((prev) => ({
-                    ...prev,
-                    min: parseFloat(e.target.value),
-                  }))
-                }
-                className="w-20 px-2 py-1 border rounded text-sm"
-              />
-
-              <label className="text-sm text-gray-600">Max Rating</label>
-              <input
-                type="number"
-                min="0"
-                max="5"
-                step="0.1"
-                value={selectedFilter.max}
-                onChange={(e) =>
-                  setSelectedFilter((prev) => ({
-                    ...prev,
-                    max: parseFloat(e.target.value),
-                  }))
-                }
-                className="w-20 px-2 py-1 border rounded text-sm"
-              />
-            </div>
-          )}
-
-
-
-          <button
-            onClick={toggleColumnSelector}
-            className="flex items-center px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
-          >
-            <Icon path={mdiTune} size={0.8} className="mr-2" />
-            Hide/Show Columns
-          </button>
-
-          {isColumnSelectorOpen && (
-            <div className="absolute top-12 right-0 z-10 bg-white shadow-lg rounded-md p-4 border border-gray-200 w-64">
-              <h3 className="font-medium text-lg mb-2 border-b pb-2">
-                Toggle Columns
-              </h3>
-              <div className="space-y-2 max-h-80 overflow-y-auto">
-                {getColumns().map((column) => (
-                  <label
-                    key={column.id}
-                    className="flex items-center cursor-pointer p-2 hover:bg-gray-50 rounded"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={visibleColumns[column.id]}
-                      onChange={() => toggleColumnVisibility(column.id)}
-                      className="form-checkbox h-5 w-5 text-green-600 mr-2"
-                    />
-                    <span>{column.name}</span>
-                  </label>
+          <div class="flex flex-wrap gap-4 flex-auto">
+            {/* <div className="w-full md:w-64">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Select Rider
+              </label>
+              <select
+                value={selectedRider}
+                onChange={handleRiderChange}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+              >
+                <option value="all">All Riders</option>
+                {allRiders.map((rider) => (
+                  <option key={rider._id} value={rider._id}>
+                    {rider.name} ({rider.phone})
+                  </option>
                 ))}
-              </div>
-              <div className="mt-4 pt-2 border-t flex gap-2">
-                <button
-                  className="px-3 py-1 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 text-sm"
-                  onClick={() =>
-                    setVisibleColumns((prev) => {
-                      const newState = { ...prev };
-                      getColumns().forEach((col) => (newState[col.id] = true));
-                      return newState;
-                    })
-                  }
-                >
-                  Show All
-                </button>
-                <button
-                  className="px-3 py-1 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 text-sm"
-                  onClick={() =>
-                    setVisibleColumns((prev) => {
-                      const newState = { ...prev };
-                      getColumns().forEach((col) => (newState[col.id] = false));
-                      return newState;
-                    })
-                  }
-                >
-                  Hide All
-                </button>
-                <button
-                  className="ml-auto px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700 text-sm"
-                  onClick={toggleColumnSelector}
-                >
-                  Done
-                </button>
-              </div>
+              </select>
+            </div> */}
+            <div className="w-1/5">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Select Rider
+              </label>
+              <Select
+                options={riderOptions}
+                value={riderOptions.find((opt) => opt.value === selectedRider)}
+                onChange={(selectedOption) => handleRiderChange(selectedOption.value)}
+                className="text-sm"
+                classNamePrefix="react-select"
+                styles={{
+                  control: (base) => ({
+                    ...base,
+                    borderColor: '#D1D5DB',
+                    boxShadow: 'none',
+                    '&:hover': { borderColor: '#10B981' }, // green-500
+                  }),
+                  menu: (base) => ({
+                    ...base,
+                    zIndex: 9999, // fix overlapping issue
+                  }),
+                }}
+                isSearchable
+              />
             </div>
-          )}
+            <div className="w-1/5">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Data Type
+              </label>
+              <select
+                value={selectedDataType}
+                onChange={handleDataTypeChange}
+                className="w-full px-3 py-2 pr-9 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+              >
+                <option value="rider_info">Rider Information</option>
+                <option value="rider_documents">Rider Documents</option>
+                {selectedRider !== "all" && (
+                  <>
+                    <option value="payments">Payments</option>
+                    <option value="orders">Orders</option>
+                  </>
+                )}
+              </select>
+            </div>
+            <div class="flex">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Filter by
+                </label>
+                <select
+                  value={typeof selectedFilter === 'string' ? selectedFilter : 'rating'}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    if (value === 'rating') {
+                      setSelectedFilter({ type: 'rating', min: 0, max: 5 }); // Default range
+                    } else {
+                      setSelectedFilter(value);
+                    }
+                  }}
+                  className="px-4 py-2 pr-9 border rounded-md shadow-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500"
+                >
+                  <option value="all">All</option>
+                  <option value="online">Online</option>
+                  <option value="verified">Verified</option>
+                  <option value="unverified">Unverified</option>
+                  <option value="rating">Rating</option>
+                  <option value="deleted">Deleted</option>
+                </select>
+              </div>
+              {typeof selectedFilter === 'object' && selectedFilter.type === 'rating' && (
+                <div className="flex items-center gap-2 ml-4">
+                  <div class="flex flex-col">
+                    
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Min Rating</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="5"
+                    step="0.1"
+                    value={selectedFilter.min}
+                    onChange={(e) =>
+                      setSelectedFilter((prev) => ({
+                        ...prev,
+                        min: parseFloat(e.target.value),
+                      }))
+                    }
+                    className="px-4 py-2 border rounded-md shadow-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500 w-20"
+                  />
+                  </div>
+                  <div class="flex flex-col">
+                    
+
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Max Rating</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="5"
+                    step="0.1"
+                    value={selectedFilter.max}
+                    onChange={(e) =>
+                      setSelectedFilter((prev) => ({
+                        ...prev,
+                        max: parseFloat(e.target.value),
+                      }))
+                    }
+                    className="px-4 py-2 border rounded-md shadow-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500 w-20"
+                  />
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="flex justify-end mt-6 relative">
+            <button
+              onClick={toggleColumnSelector}
+              className="flex items-center px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
+            >
+              <Icon path={mdiTune} size={0.8} className="mr-2" />
+              Hide/Show Columns
+            </button>
+
+            {isColumnSelectorOpen && (
+              <div className="absolute top-12 right-0 z-10 bg-white shadow-lg rounded-md p-4 border border-gray-200">
+                <h3 className="font-medium text-base mb-2 border-b pb-2 font-semibold text-black">
+                  Toggle Columns
+                </h3>
+                <div className="space-y-1 overflow-y-auto">
+                  {getColumns().map((column) => (
+                    <label
+                      key={column.id}
+                      className="flex items-center cursor-pointer p-1 hover:bg-gray-50 rounded text-base"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={visibleColumns[column.id]}
+                        onChange={() => toggleColumnVisibility(column.id)}
+                        className="form-checkbox h-5 w-5 text-green-600 mr-2"
+                      />
+                      <span>{column.name}</span>
+                    </label>
+                  ))}
+                </div>
+                <div className="mt-4 pt-2 border-t flex gap-2">
+                  <button
+                    className="px-3 py-1 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 text-sm whitespace-nowrap"
+                    onClick={() =>
+                      setVisibleColumns((prev) => {
+                        const newState = { ...prev };
+                        getColumns().forEach((col) => (newState[col.id] = true));
+                        return newState;
+                      })
+                    }
+                  >
+                    Show All
+                  </button>
+                  <button
+                    className="px-3 py-1 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 text-sm whitespace-nowrap"
+                    onClick={() =>
+                      setVisibleColumns((prev) => {
+                        const newState = { ...prev };
+                        getColumns().forEach((col) => (newState[col.id] = false));
+                        return newState;
+                      })
+                    }
+                  >
+                    Hide All
+                  </button>
+                  <button
+                    className="ml-auto px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700 text-sm"
+                    onClick={toggleColumnSelector}
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
+
+
+        
 
         {error && (
           <div className="bg-red-100 text-red-700 p-3 rounded mb-4">
@@ -1176,9 +1184,10 @@ const RideDetails = () => {
             headRow: {
               style: {
                 fontWeight: 500,
-                fontSize: 16,
+                fontSize: '16px',
                 color: "#fff",
                 backgroundColor: "#16a34a",
+                minHeight: "42px",
               },
             },
             cells: {
