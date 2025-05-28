@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import apiRequest from '../../lib/utils/apiInstance';
 
 const BasicDetail = ({ formData, handleInputChange, handleSubmit }) => {
+    console.log(formData, 'this is the form data for restarurent ')
     const navigate = useNavigate();
     const baseURL = import.meta.env.VITE_BACKEND_BASE_URL;
     const [selectedImage, setSelectedImage] = useState(null);
@@ -90,7 +91,6 @@ const BasicDetail = ({ formData, handleInputChange, handleSubmit }) => {
 
     const handleFormSubmit = (e) => {
         e.preventDefault();
-        console.log(formData, "this is the data");
         handleSubmit("basic-detail", formData);
     };
 
@@ -281,6 +281,8 @@ const BasicDetail = ({ formData, handleInputChange, handleSubmit }) => {
                                     type="text"
                                     id="gst_percentage"
                                     name="gst_percentage"
+                                    value={formData?.gst_percentage || ''}
+                                    onChange={handleInputChange}
                                     className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                 />
                             </div>
@@ -289,15 +291,17 @@ const BasicDetail = ({ formData, handleInputChange, handleSubmit }) => {
 
                             <div>
                                 <label
-                                    htmlFor="igst_percentage"
+                                    htmlFor="restaurant_charge"
                                     className="block text-sm font-medium text-gray-700"
                                 >
                                     Restaurant Charges
                                 </label>
                                 <input
-                                    type="text"
-                                    id="igst_percentage"
-                                    name="igst_percentage"
+                                    type="number"
+                                    id="restaurant_charge"
+                                    name="restaurant_charge"
+                                    value={formData?.restaurant_charge || ''}
+                                    onChange={handleInputChange}
                                     className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                                 />
                             </div>

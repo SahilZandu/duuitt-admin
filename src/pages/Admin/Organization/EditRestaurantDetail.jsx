@@ -31,10 +31,12 @@ const EditRestaurantDetail = () => {
         bankSwift: '',
         bankSwiftCode: '',
         bankRoutingNumber: '',
+        restaurant_charge: 0,
         about: '',
         date_of_founding: '',
         minimum_order_value: '',
         veg_non_veg: '',
+        gst_percentage: 0,
         is_online: false,
         location: {
             coordinates: [0, 0],
@@ -70,6 +72,8 @@ const EditRestaurantDetail = () => {
                     bankName: bankDetails.bank_name || '',
                     bankAccountNumber: bankDetails.account_number || '',
                     bankIfsc: bankDetails.ifsc_code || '',
+                    gst_percentage: restaurant.gst_percentage || '',
+                    restaurant_charge: restaurant.restaurant_charge || '',
                     timings: restaurant.timings || { is_all_day: false, all_days: {}, specified: [] },
                 };
 
