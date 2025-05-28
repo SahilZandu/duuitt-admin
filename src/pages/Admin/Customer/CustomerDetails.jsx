@@ -274,7 +274,7 @@ const CustomerDetails = () => {
   const customerInfoColumns = [
     {
       id: "user",
-      name: "User",
+      name: "Users",
       selector: (row) => row.name,
       sortable: true,
       width: "180px",
