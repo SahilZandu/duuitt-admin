@@ -22,10 +22,12 @@ const RideDetails = () => {
   const [userID, setUserID] = useState(null);
   const [isColumnSelectorOpen, setIsColumnSelectorOpen] = useState(false);
   const [selectedRider, setSelectedRider] = useState("all");
-  const [selectedDataType, setSelectedDataType] = useState("rider_info");
+  const [selectedDataType, setSelectedDataType] = useState("rider_documents");
   const [allRiders, setAllRiders] = useState([]);
   const [riderData, setRiderData] = useState({});
   const [allOrders, setAllOrders] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filteredUsers, setFilteredUsers] = useState([]);
   const [riderStats, setRiderStats] = useState({
     total: 0,
     active: 0,
@@ -152,6 +154,51 @@ const RideDetails = () => {
   useEffect(() => {
     fetchAllRiders();
   }, []);
+  const handleSearch = (searchValue) => {
+    setSearchTerm(searchValue);
+
+    if (!searchValue.trim()) {
+      setFilteredUsers(users);
+      return;
+    }
+
+    const searchLower = searchValue.toLowerCase();
+
+    const filtered = users.filter((user) => {
+      if (selectedDataType === "rider_documents") {
+        return (
+          user._id?.toLowerCase().includes(searchLower) ||
+          user.name?.toLowerCase().includes(searchLower) ||
+          user.phone?.toString().toLowerCase().includes(searchLower)
+        );
+      }
+
+      if (selectedDataType === "orders") {
+        return (
+          user._id?.toLowerCase().includes(searchLower) ||
+          user.customerName?.toLowerCase().includes(searchLower) ||
+          user.customerPhone?.toString().toLowerCase().includes(searchLower) ||
+          user.orderType?.toLowerCase().includes(searchLower) ||
+          user.pickup?.toLowerCase().includes(searchLower) ||
+          user.drop?.toLowerCase().includes(searchLower) ||
+          user.orderStatus?.toLowerCase().includes(searchLower) ||
+          user.paymentMode?.toLowerCase().includes(searchLower)
+        );
+      }
+
+      return false;
+    });
+
+    setFilteredUsers(filtered);
+  };
+
+  useEffect(() => {
+    if (searchTerm.trim()) {
+      handleSearch(searchTerm);
+    } else {
+      setFilteredUsers(users);
+    }
+  }, [users, selectedDataType]);
 
   useEffect(() => {
     if (Object.keys(riderData).length > 0) {
@@ -182,7 +229,7 @@ const RideDetails = () => {
 
     try {
       if (
-        selectedDataType === "rider_info" ||
+        // selectedDataType === "rider_info" ||
         selectedDataType === "rider_documents"
       ) {
         if (selectedRider !== "all") {
@@ -694,96 +741,96 @@ const RideDetails = () => {
 
 
 
-  const paymentColumns = [
-    {
-      id: "paymentId",
-      name: "Order ID",
-      cell: (row) => (
-        <div className="tooltip-container">
-          <span className="tooltip-text">
-            {row._id?.slice(0, 10) || "N/A"}
-            {row._id?.length > 10 ? "..." : ""}
-          </span>
-          <span className="tooltip-content">{row._id || "N/A"}</span>
-        </div>
-      ),
-      sortable: true,
-      width: "180px",
-    },
-    {
-      id: "customerName",
-      name: "Customer",
-      cell: (row) => (
-        <div>
-          <div className="font-medium">{row.customerName || "N/A"}</div>
-          <div className="text-sm text-gray-500">
-            {row.customerPhone || "-"}
-          </div>
-        </div>
-      ),
-      width: "200px",
-    },
-    {
-      id: "payment_amount",
-      name: "Amount",
-      selector: (row) => `₹${row.amount?.toFixed(2) || "0.00"}`,
-      sortable: true,
-      width: "150px",
-    },
-    {
-      id: "deliveryFee",
-      name: "Delivery Fee",
-      selector: (row) => `₹${row.deliveryFee?.toFixed(2) || "0.00"}`,
-      sortable: true,
-      width: "150px",
-    },
-    {
-      id: "distanceFee",
-      name: "Distance Fee",
-      selector: (row) => `₹${row.distanceFee?.toFixed(2) || "0.00"}`,
-      sortable: true,
-      width: "150px",
-    },
-    {
-      id: "platformFee",
-      name: "Platform Fee",
-      selector: (row) => `₹${row.platformFee?.toFixed(2) || "0.00"}`,
-      sortable: true,
-      width: "150px",
-    },
-    {
-      id: "gst",
-      name: "GST",
-      selector: (row) => `₹${row.gst?.toFixed(2) || "0.00"}`,
-      sortable: true,
-      width: "150px",
-    },
-    {
-      id: "status",
-      name: "Status",
-      cell: (row) => renderStatus(row.status || "pending"),
-      sortable: true,
-      width: "150px",
-      center: true,
-    },
-    {
-      id: "paymentMode",
-      name: "Payment Method",
-      selector: (row) =>
-        row.paymentMode
-          ? row.paymentMode.charAt(0).toUpperCase() + row.paymentMode.slice(1)
-          : "N/A",
-      width: "150px",
-    },
-    {
-      id: "date",
-      name: "Date",
-      selector: (row) =>
-        new Date(row.created_at || row.date).toLocaleDateString(),
-      sortable: true,
-      width: "150px",
-    },
-  ];
+  // const paymentColumns = [
+  //   {
+  //     id: "paymentId",
+  //     name: "Order ID",
+  //     cell: (row) => (
+  //       <div className="tooltip-container">
+  //         <span className="tooltip-text">
+  //           {row._id?.slice(0, 10) || "N/A"}
+  //           {row._id?.length > 10 ? "..." : ""}
+  //         </span>
+  //         <span className="tooltip-content">{row._id || "N/A"}</span>
+  //       </div>
+  //     ),
+  //     sortable: true,
+  //     width: "180px",
+  //   },
+  //   {
+  //     id: "customerName",
+  //     name: "Customer",
+  //     cell: (row) => (
+  //       <div>
+  //         <div className="font-medium">{row.customerName || "N/A"}</div>
+  //         <div className="text-sm text-gray-500">
+  //           {row.customerPhone || "-"}
+  //         </div>
+  //       </div>
+  //     ),
+  //     width: "200px",
+  //   },
+  //   {
+  //     id: "payment_amount",
+  //     name: "Amount",
+  //     selector: (row) => `₹${row.amount?.toFixed(2) || "0.00"}`,
+  //     sortable: true,
+  //     width: "150px",
+  //   },
+  //   {
+  //     id: "deliveryFee",
+  //     name: "Delivery Fee",
+  //     selector: (row) => `₹${row.deliveryFee?.toFixed(2) || "0.00"}`,
+  //     sortable: true,
+  //     width: "150px",
+  //   },
+  //   {
+  //     id: "distanceFee",
+  //     name: "Distance Fee",
+  //     selector: (row) => `₹${row.distanceFee?.toFixed(2) || "0.00"}`,
+  //     sortable: true,
+  //     width: "150px",
+  //   },
+  //   {
+  //     id: "platformFee",
+  //     name: "Platform Fee",
+  //     selector: (row) => `₹${row.platformFee?.toFixed(2) || "0.00"}`,
+  //     sortable: true,
+  //     width: "150px",
+  //   },
+  //   {
+  //     id: "gst",
+  //     name: "GST",
+  //     selector: (row) => `₹${row.gst?.toFixed(2) || "0.00"}`,
+  //     sortable: true,
+  //     width: "150px",
+  //   },
+  //   {
+  //     id: "status",
+  //     name: "Status",
+  //     cell: (row) => renderStatus(row.status || "pending"),
+  //     sortable: true,
+  //     width: "150px",
+  //     center: true,
+  //   },
+  //   {
+  //     id: "paymentMode",
+  //     name: "Payment Method",
+  //     selector: (row) =>
+  //       row.paymentMode
+  //         ? row.paymentMode.charAt(0).toUpperCase() + row.paymentMode.slice(1)
+  //         : "N/A",
+  //     width: "150px",
+  //   },
+  //   {
+  //     id: "date",
+  //     name: "Date",
+  //     selector: (row) =>
+  //       new Date(row.created_at || row.date).toLocaleDateString(),
+  //     sortable: true,
+  //     width: "150px",
+  //   },
+  // ];
 
   const orderColumns = [
     {
@@ -907,12 +954,12 @@ const RideDetails = () => {
   // Get appropriate columns based on selected data type
   const getColumns = () => {
     switch (selectedDataType) {
-      case "rider_info":
-        return riderInfoColumns;
+      // case "rider_info":
+      //   return riderInfoColumns;
       case "rider_documents":
         return [...riderInfoColumns, ...documentColumns];
-      case "payments":
-        return paymentColumns;
+      // case "payments":
+      //   return paymentColumns;
       case "orders":
         return orderColumns;
       default:
@@ -926,12 +973,12 @@ const RideDetails = () => {
   // Get appropriate title based on selected data type
   const getTitle = () => {
     switch (selectedDataType) {
-      case "rider_info":
-        return "Rider Information";
+      // case "rider_info":
+      //   return "Rider Information";
       case "rider_documents":
-        return "Rider Documents";
-      case "payments":
-        return "Rider Payments";
+        return "Rider Information";
+      // case "payments":
+      //   return "Rider Payments";
       case "orders":
         return "Rider Orders";
       default:
@@ -953,23 +1000,6 @@ const RideDetails = () => {
         {/* Filter Controls - Rider selection first */}
         <div className="flex flex-wrap gap-4 mb-6">
           <div class="flex flex-wrap gap-4 flex-auto">
-            {/* <div className="w-full md:w-64">
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Select Rider
-              </label>
-              <select
-                value={selectedRider}
-                onChange={handleRiderChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
-              >
-                <option value="all">All Riders</option>
-                {allRiders.map((rider) => (
-                  <option key={rider._id} value={rider._id}>
-                    {rider.name} ({rider.phone})
-                  </option>
-                ))}
-              </select>
-            </div> */}
             <div className="w-1/5">
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Select Rider
@@ -1004,12 +1034,12 @@ const RideDetails = () => {
                 onChange={handleDataTypeChange}
                 className="w-full px-3 py-2 pr-9 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
               >
-                <option value="rider_info">Rider Information</option>
-                <option value="rider_documents">Rider Documents</option>
+                {/* <option value="rider_info">Rider Information</option> */}
+                <option value="rider_documents">Rider Information</option>
                 {selectedRider !== "all" && (
                   <>
-                    <option value="payments">Payments</option>
-                    <option value="orders">Orders</option>
+                    {/* <option value="payments">Payments</option>          */}
+                    <option value="orders">Orders & Payments</option>
                   </>
                 )}
               </select>
@@ -1042,47 +1072,73 @@ const RideDetails = () => {
               {typeof selectedFilter === 'object' && selectedFilter.type === 'rating' && (
                 <div className="flex items-center gap-2 ml-4">
                   <div class="flex flex-col">
-                    
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Min Rating</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="5"
-                    step="0.1"
-                    value={selectedFilter.min}
-                    onChange={(e) =>
-                      setSelectedFilter((prev) => ({
-                        ...prev,
-                        min: parseFloat(e.target.value),
-                      }))
-                    }
-                    className="px-4 py-2 border rounded-md shadow-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500 w-20"
-                  />
+
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Min Rating</label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="5"
+                      step="0.1"
+                      value={selectedFilter.min}
+                      onChange={(e) =>
+                        setSelectedFilter((prev) => ({
+                          ...prev,
+                          min: parseFloat(e.target.value),
+                        }))
+                      }
+                      className="px-4 py-2 border rounded-md shadow-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500 w-20"
+                    />
                   </div>
                   <div class="flex flex-col">
-                    
 
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Max Rating</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="5"
-                    step="0.1"
-                    value={selectedFilter.max}
-                    onChange={(e) =>
-                      setSelectedFilter((prev) => ({
-                        ...prev,
-                        max: parseFloat(e.target.value),
-                      }))
-                    }
-                    className="px-4 py-2 border rounded-md shadow-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500 w-20"
-                  />
+
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Max Rating</label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="5"
+                      step="0.1"
+                      value={selectedFilter.max}
+                      onChange={(e) =>
+                        setSelectedFilter((prev) => ({
+                          ...prev,
+                          max: parseFloat(e.target.value),
+                        }))
+                      }
+                      className="px-4 py-2 border rounded-md shadow-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500 w-20"
+                    />
                   </div>
                 </div>
               )}
             </div>
           </div>
-          <div className="flex justify-end mt-6 relative">
+          <div className="flex justify-between items-center mb-4">
+          <div className="flex-1 max-w-md">
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder={`Search ${selectedDataType === "rider_documents" ? "riders" : "orders"}...`}
+                  value={searchTerm}
+                  onChange={(e) => handleSearch(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                />
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </div>
+                {searchTerm && (
+                  <button
+                    onClick={() => handleSearch("")}
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                  >
+                    <svg className="h-5 w-5 text-gray-400 hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                )}
+              </div>
+            </div>
             <button
               onClick={toggleColumnSelector}
               className="flex items-center px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
@@ -1150,7 +1206,7 @@ const RideDetails = () => {
         </div>
 
 
-        
+
 
         {error && (
           <div className="bg-red-100 text-red-700 p-3 rounded mb-4">
@@ -1160,19 +1216,21 @@ const RideDetails = () => {
 
         <DataTable
           columns={columns}
-          data={users}
+          data={searchTerm.trim() ? filteredUsers : users}
           pagination
           progressPending={loading}
-          paginationTotalRows={totalRows}
+          paginationTotalRows={searchTerm.trim() ? filteredUsers.length : totalRows}
           paginationPerPage={perPage}
-          paginationServer={false}
+          paginationServer={!searchTerm.trim()}
           paginationServerOptions={{
             persistSelectedOnPageChange: true,
           }}
-          onChangePage={handlePageChange}
-          onChangeRowsPerPage={handlePerRowsChange}
+          onChangePage={searchTerm.trim() ? undefined : handlePageChange}
+          onChangeRowsPerPage={searchTerm.trim() ? undefined : handlePerRowsChange}
           noDataComponent={
-            <div className="py-4 text-gray-600">No data found</div>
+            <div className="py-4 text-gray-600">
+              {searchTerm.trim() ? `No results found for "${searchTerm}"` : "No data found"}
+            </div>
           }
           customStyles={{
             rows: {
@@ -1184,10 +1242,9 @@ const RideDetails = () => {
             headRow: {
               style: {
                 fontWeight: 500,
-                fontSize: '16px',
+                fontSize: 16,
                 color: "#fff",
                 backgroundColor: "#16a34a",
-                minHeight: "42px",
               },
             },
             cells: {

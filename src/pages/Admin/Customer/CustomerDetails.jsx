@@ -3,9 +3,14 @@ import DataTable from "react-data-table-component";
 import apiRequest from "../../../lib/utils/apiInstance";
 import Icon from "@mdi/react";
 import { mdiTune } from "@mdi/js";
+import StatCard from "../../../components/StateCard/StatCard";
+import { Clock, ShieldCheck, UserCheck, UserMinus, Users } from "lucide-react";
+import Select from 'react-select';
 
 const CustomerDetails = () => {
   const [users, setUsers] = useState([]);
+  const [selectedFilter, setSelectedFilter] = useState("all");
+  const [allFetchedCustomers, setAllFetchedCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [page, setPage] = useState(1);
@@ -20,18 +25,22 @@ const CustomerDetails = () => {
   const [allCustomer, setAllCustomer] = useState([]);
   const [customerData, setCustomerData] = useState({});
   const [allOrders, setAllOrders] = useState([]);
+
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filteredUsers, setFilteredUsers] = useState([]);
+  const [customerStats, setCustomerStats] = useState({
+    total: 0,
+    active: 0,
+    verified: 0,
+    unverified: 0,
+    deleted: 0,
+    is_online: 0
+  });
   const [visibleColumns, setVisibleColumns] = useState({
     user: true,
     phone: true,
     profile_pic: true,
-    payment_id: true,
-    amount: true,
-    status: true,
-    date: true,
-    paymentId: true,
-    payment_amount: true,
     order_id: true,
-    payment_method: true,
     rider_name: true,
     order_type: true,
     pickup_location: true,
@@ -39,15 +48,74 @@ const CustomerDetails = () => {
     drop_location: true,
     order_date: true,
     order_status: true,
+    amount: true,
     deliveryFee: true,
     platformFee: true,
     distanceFee: true,
     gst: true,
-    riderName: true,
-    riderPhone: true,
+    payment_method: true,
     action: true,
   });
-  console.log("customerData");
+
+  const calculateCustomerStats = (customers) => {
+    const stats = {
+      total: customers.length,
+      active: 0,
+      verified: 0,
+      unverified: 0,
+      deleted: 0,
+      is_online: 0
+    };
+
+    customers.forEach(customer => {
+      if (customer.isDeleted) {
+        stats.deleted++;
+      } else if (customer.isVerified) {
+        stats.active++;
+        stats.verified++;
+        // You can adjust the online logic based on your customer data structure
+        if (customer.is_online || customer.status === "active") {
+          stats.is_online++;
+        }
+      } else {
+        stats.unverified++;
+      }
+    });
+
+    return stats;
+  };
+
+  const applyFilter = (filter, customers) => {
+    if (typeof filter === 'object' && filter.type === 'rating') {
+      return customers.filter(customer => {
+        const rating = parseFloat(customer.average_rating) || 0;
+        return rating >= filter.min && rating <= filter.max;
+      });
+    }
+
+    switch (filter) {
+      case "verified":
+        return customers.filter(customer => customer.is_profile_completed || customer.is_verified);
+      case "unverified":
+        return customers.filter(customer => !customer.is_profile_completed && !customer.is_verified);
+      case "deleted":
+        return customers.filter(customer => customer.is_deleted);
+      case "online":
+        return customers.filter(
+          customer =>
+            customer.is_online ||
+            customer.status === "active" ||
+            (customer.is_online && (customer.is_profile_completed || customer.is_verified))
+        );
+      case "active":
+        return customers.filter(customer =>
+          !customer.is_deleted && (customer.is_profile_completed || customer.is_verified)
+        );
+      default:
+        return customers;
+    }
+  };
+
   const fetchAllCustomers = async () => {
     try {
       setLoading(true);
@@ -58,16 +126,19 @@ const CustomerDetails = () => {
           (customer) => customer.name && customer.name.trim() !== ""
         );
 
-        setAllCustomer(customers);
+        setAllFetchedCustomers(customers);
+        setAllCustomer(applyFilter(selectedFilter, customers));
 
         const customerDataMap = {};
         customers.forEach((customer) => {
           customerDataMap[customer._id] = customer;
         });
 
+        const stats = calculateCustomerStats(customers);
+        setCustomerStats(stats);
         setCustomerData(customerDataMap);
-        setUsers(customers);
-        setTotalRows(customers.length); // total after filtering
+        setUsers(applyFilter(selectedFilter, customers));
+        setTotalRows(response.data.data.total || customers.length);
       }
     } catch (err) {
       console.error("Error fetching customers:", err);
@@ -80,12 +151,65 @@ const CustomerDetails = () => {
   useEffect(() => {
     fetchAllCustomers();
   }, []);
+  const handleSearch = (searchValue) => {
+    setSearchTerm(searchValue);
+
+    if (!searchValue.trim()) {
+      setFilteredUsers(users);
+      return;
+    }
+
+    const searchLower = searchValue.toLowerCase();
+
+    const filtered = users.filter((user) => {
+      if (selectedDataType === "customer_info") {
+        return (
+          user.name?.toLowerCase().includes(searchLower) ||
+          user.phone?.toString().toLowerCase().includes(searchLower) ||
+          user.email?.toLowerCase().includes(searchLower)
+        );
+      } else if (selectedDataType === "orders") {
+        return (
+          user._id?.toLowerCase().includes(searchLower) ||
+          user.rider?.name?.toLowerCase().includes(searchLower) ||
+          user.rider?.phone?.toString().toLowerCase().includes(searchLower) ||
+          user.order_type?.toLowerCase().includes(searchLower) ||
+          user.sender_address?.address?.toLowerCase().includes(searchLower) ||
+          user.receiver_address?.address?.toLowerCase().includes(searchLower) ||
+          user.status?.toLowerCase().includes(searchLower) ||
+          user.payment_mode?.toLowerCase().includes(searchLower)
+        );
+      }
+
+      return false;
+    });
+
+    setFilteredUsers(filtered);
+  };
+
+  // Update filtered users when users data changes
+  useEffect(() => {
+    if (searchTerm.trim()) {
+      handleSearch(searchTerm);
+    } else {
+      setFilteredUsers(users);
+    }
+  }, [users, selectedDataType]);
 
   useEffect(() => {
     if (Object.keys(customerData).length > 0) {
       fetchData();
     }
   }, [selectedCustomer, selectedDataType]);
+
+  useEffect(() => {
+    if (allFetchedCustomers.length > 0) {
+      const filtered = applyFilter(selectedFilter, allFetchedCustomers);
+      setAllCustomer(filtered);       // for customer dropdown
+      setUsers(filtered);             // for table data
+      setSelectedCustomer("all");     // reset selected customer
+    }
+  }, [selectedFilter]);
 
   useEffect(() => {
     if (selectedDataType === "orders" && allOrders.length > 0) {
@@ -124,42 +248,16 @@ const CustomerDetails = () => {
       if (selectedCustomer !== "all") {
         payload.customer_id = selectedCustomer;
       }
-      if (selectedDataType === "orders" || selectedDataType === "payments") {
+
+      if (selectedDataType === "orders") {
         if (selectedCustomer !== "all") {
           const response = await apiRequest("POST", "/orders/ofuser", payload);
           const orders = Array.isArray(response.data.data)
             ? response.data.data
             : response.data.data?.orders || [];
 
-          if (selectedDataType === "orders") {
-            setAllOrders(orders);
-            setTotalRows(orders.length);
-          } else if (selectedDataType === "payments") {
-            // Use billing details since payment is null
-            const payments = orders.map((order) => ({
-              orderId: order._id,
-              _id: order._id, // Use order ID for display since payment ID isn't available
-              customerId: order.customer_id,
-              // Use billing details from the order
-              deliveryFee: order.billing_detail?.delivery_fee || 0,
-              platformFee: order.billing_detail?.platform_fee || 0,
-              distanceFee: order.billing_detail?.distance_fee || 0,
-              gst: order.billing_detail?.gst_fee || 0,
-              discount: order.billing_detail?.discount || 0,
-              amount: order.total_amount || 0,
-              status: order.status || "pending",
-              paymentMode: order.payment_mode,
-              created_at: order.createdAt,
-              riderPhone: order.rider?.phone || "",
-              riderName: order.rider?.name || "",
-              pickup: order.sender_address?.address || "",
-              drop: order.receiver_address?.address || "",
-              orderStatus: order.status,
-              orderType: order.order_type,
-            }));
-            setUsers(payments.slice((page - 1) * perPage, page * perPage));
-            setTotalRows(payments.length);
-          }
+          setAllOrders(orders);
+          setTotalRows(orders.length);
         } else {
           setAllOrders([]);
           setUsers([]);
@@ -176,8 +274,6 @@ const CustomerDetails = () => {
     }
   };
 
-  // Update data when selections change
-
   const handlePageChange = (newPage) => {
     setPage(newPage);
   };
@@ -187,8 +283,8 @@ const CustomerDetails = () => {
     setPage(newPage);
   };
 
-  const handleCustomerChange = (e) => {
-    setSelectedCustomer(e.target.value);
+  const handleCustomerChange = (value) => {
+    setSelectedCustomer(value);
     setPage(1); // Reset to first page when changing customer
   };
 
@@ -233,6 +329,14 @@ const CustomerDetails = () => {
     setIsModalOpen(false);
     setModalData(null);
   };
+
+  const customerOptions = [
+    { value: 'all', label: 'All Customers' },
+    ...allCustomer.map((rider) => ({
+      value: rider._id,
+      label: `${rider.name} (${rider.phone})`,
+    })),
+  ];
 
   const onUpdate = (customerId, docType, updatedData) => {
     // Update local data
@@ -310,101 +414,12 @@ const CustomerDetails = () => {
       width: "130px",
       center: true,
     }
-
   ];
 
-  const paymentColumns = [
-    {
-      id: "paymentId",
-      name: "Order ID",
-      cell: (row) => (
-        <div className="tooltip-container">
-          <span className="tooltip-text">
-            {row._id?.slice(0, 10) || "N/A"}
-            {row._id?.length > 10 ? "..." : ""}
-          </span>
-          <span className="tooltip-content">{row._id || "N/A"}</span>
-        </div>
-      ),
-      sortable: true,
-      width: "180px",
-    },
-    {
-      id: "riderName",
-      name: "Rider",
-      cell: (row) => (
-        <div>
-          <div className="font-medium">{row.riderName || "N/A"}</div>
-          <div className="text-sm text-gray-500">{row.riderPhone || "-"}</div>
-        </div>
-      ),
-      width: "200px",
-    },
-    {
-      id: "payment_amount",
-      name: "Amount",
-      selector: (row) => `₹${row.amount?.toFixed(2) || "0.00"}`,
-      sortable: true,
-      width: "150px",
-    },
-    {
-      id: "deliveryFee",
-      name: "Delivery Fee",
-      selector: (row) => `₹${row.deliveryFee?.toFixed(2) || "0.00"}`,
-      sortable: true,
-      width: "150px",
-    },
-    {
-      id: "distanceFee",
-      name: "Distance Fee",
-      selector: (row) => `₹${row.distanceFee?.toFixed(2) || "0.00"}`,
-      sortable: true,
-      width: "150px",
-    },
-    {
-      id: "platformFee",
-      name: "Platform Fee",
-      selector: (row) => `₹${row.platformFee?.toFixed(2) || "0.00"}`,
-      sortable: true,
-      width: "150px",
-    },
-    {
-      id: "gst",
-      name: "GST",
-      selector: (row) => `₹${row.gst?.toFixed(2) || "0.00"}`,
-      sortable: true,
-      width: "150px",
-    },
-    {
-      id: "status",
-      name: "Status",
-      cell: (row) => renderStatus(row.status || "pending"),
-      sortable: true,
-      width: "150px",
-      center: true,
-    },
-    {
-      id: "paymentMode",
-      name: "Payment Method",
-      selector: (row) =>
-        row.paymentMode
-          ? row.paymentMode.charAt(0).toUpperCase() + row.paymentMode.slice(1)
-          : "N/A",
-      width: "150px",
-    },
-    {
-      id: "date",
-      name: "Date",
-      selector: (row) =>
-        new Date(row.created_at || row.date).toLocaleDateString(),
-      sortable: true,
-      width: "150px",
-    },
-  ];
-
+  // Enhanced order columns with payment information merged
   const orderColumns = [
     {
-      id: "order_id",
+      id: "order_id", 
       name: "Order ID",
       cell: (row) => (
         <div className="tooltip-container">
@@ -441,7 +456,7 @@ const CustomerDetails = () => {
         row.order_type
           ? row.order_type.charAt(0).toUpperCase() + row.order_type.slice(1)
           : "N/A",
-      width: "200px",
+      width: "150px",
     },
     {
       id: "pickup_location",
@@ -470,7 +485,7 @@ const CustomerDetails = () => {
             {row.receiver_address?.address?.length > 25 ? "..." : ""}
           </span>
           <span className="tooltip-content">
-            {row.sender_address?.address || "N/A"}
+            {row.receiver_address?.address || "N/A"}
           </span>
         </div>
       ),
@@ -479,23 +494,51 @@ const CustomerDetails = () => {
       id: "distance",
       name: "Distance",
       selector: (row) => `${row.distance?.toFixed(2)} km`,
-      width: "150px",
+      width: "120px",
     },
     {
       id: "amount",
-      name: "Amount",
-      selector: (row) =>
-        row.amount ?? `₹${row.total_amount?.toFixed(2) || "0.00"}`,
+      name: "Total Amount",
+      selector: (row) => `₹${row.total_amount?.toFixed(2) || "0.00"}`,
       width: "150px",
+      sortable: true,
+    },
+    {
+      id: "deliveryFee",
+      name: "Delivery Fee",
+      selector: (row) => `₹${row.billing_detail?.delivery_fee?.toFixed(2) || "0.00"}`,
+      sortable: true,
+      width: "140px",
+    },
+    {
+      id: "distanceFee",
+      name: "Distance Fee",
+      selector: (row) => `₹${row.billing_detail?.distance_fee?.toFixed(2) || "0.00"}`,
+      sortable: true,
+      width: "140px",
+    },
+    {
+      id: "platformFee",
+      name: "Platform Fee",
+      selector: (row) => `₹${row.billing_detail?.platform_fee?.toFixed(2) || "0.00"}`,
+      sortable: true,
+      width: "140px",
+    },
+    {
+      id: "gst",
+      name: "GST",
+      selector: (row) => `₹${row.billing_detail?.gst_fee?.toFixed(2) || "0.00"}`,
+      sortable: true,
+      width: "120px",
     },
     {
       id: "payment_method",
       name: "Payment Method",
       selector: (row) =>
-        row.order_type
+        row.payment_mode
           ? row.payment_mode.charAt(0).toUpperCase() + row.payment_mode.slice(1)
           : "N/A",
-      width: "200px",
+      width: "150px",
     },
     {
       id: "order_date",
@@ -520,8 +563,6 @@ const CustomerDetails = () => {
     switch (selectedDataType) {
       case "customer_info":
         return customerInfoColumns;
-      case "payments":
-        return paymentColumns;
       case "orders":
         return orderColumns;
       default:
@@ -537,10 +578,8 @@ const CustomerDetails = () => {
     switch (selectedDataType) {
       case "customer_info":
         return "Customer Information";
-      case "payments":
-        return "Customer Payments";
       case "orders":
-        return "Customer Orders";
+        return "Customer Orders & Payments";
       default:
         return "Customer Information";
     }
@@ -549,6 +588,12 @@ const CustomerDetails = () => {
   return (
     <div className="p-6">
       <h1 className="text-2xl font-semibold mb-4">{getTitle()}</h1>
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-5">
+        <StatCard label="All Customers" icon={<Users />} value={customerStats?.total} color="blue" />
+        <StatCard label="Verified Customers" icon={<ShieldCheck />} value={customerStats?.verified} color="blue" />
+        <StatCard className="bg-gray-300" label="Pending Customers" icon={<Clock />} value={customerStats?.unverified} color="brown" />
+        <StatCard label="Deleted Customers" icon={<UserMinus />} value={customerStats?.deleted} color="red" />
+      </div>
       <div className="bg-white shadow-md rounded-lg p-4">
         {/* Filter Controls - customer selection first */}
         <div className="flex flex-wrap gap-4 mb-6">
@@ -556,18 +601,26 @@ const CustomerDetails = () => {
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Select Customer
             </label>
-            <select
-              value={selectedCustomer}
-              onChange={handleCustomerChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
-            >
-              <option value="all">All Customer</option>
-              {allCustomer.map((customer) => (
-                <option key={customer._id} value={customer._id}>
-                  {customer.name} ({customer.phone})
-                </option>
-              ))}
-            </select>
+            <Select
+              options={customerOptions}
+              value={customerOptions.find((opt) => opt.value === selectedCustomer)}
+              onChange={(selectedOption) => handleCustomerChange(selectedOption.value)}
+              className="text-sm"
+              classNamePrefix="react-select"
+              styles={{
+                control: (base) => ({
+                  ...base,
+                  borderColor: '#D1D5DB',
+                  boxShadow: 'none',
+                  '&:hover': { borderColor: '#10B981' }, // green-500
+                }),
+                menu: (base) => ({
+                  ...base,
+                  zIndex: 9999, // fix overlapping issue
+                }),
+              }}
+              isSearchable
+            />
           </div>
           <div className="w-full md:w-64">
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -580,16 +633,39 @@ const CustomerDetails = () => {
             >
               <option value="customer_info">Customer Information</option>
               {selectedCustomer !== "all" && (
-                <>
-                  <option value="payments">Payments</option>
-                  <option value="orders">Orders</option>
-                </>
+                <option value="orders">Orders & Payments</option>
               )}
             </select>
           </div>
         </div>
 
-        <div className="flex justify-end mb-4 relative">
+        <div className="flex justify-between items-center mb-4">
+          <div className="flex-1 max-w-md">
+            <div className="relative">
+              <input
+                type="text"
+                placeholder={`Search ${selectedDataType === "customer_info" ? "customers" : "orders"}...`}
+                value={searchTerm}
+                onChange={(e) => handleSearch(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              />
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              {searchTerm && (
+                <button
+                  onClick={() => handleSearch("")}
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                >
+                  <svg className="h-5 w-5 text-gray-400 hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              )}
+            </div>
+          </div>
           <button
             onClick={toggleColumnSelector}
             className="flex items-center px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
@@ -663,19 +739,21 @@ const CustomerDetails = () => {
 
         <DataTable
           columns={columns}
-          data={users}
+          data={searchTerm.trim() ? filteredUsers : users}
           pagination
           progressPending={loading}
-          paginationTotalRows={totalRows}
+          paginationTotalRows={searchTerm.trim() ? filteredUsers.length : totalRows}
           paginationPerPage={perPage}
-          paginationServer={true}
+          paginationServer={!searchTerm.trim()}
           paginationServerOptions={{
             persistSelectedOnPageChange: true,
           }}
-          onChangePage={handlePageChange}
-          onChangeRowsPerPage={handlePerRowsChange}
+          onChangePage={searchTerm.trim() ? undefined : handlePageChange}
+          onChangeRowsPerPage={searchTerm.trim() ? undefined : handlePerRowsChange}
           noDataComponent={
-            <div className="py-4 text-gray-600">No data found</div>
+            <div className="py-4 text-gray-600">
+              {searchTerm.trim() ? `No results found for "${searchTerm}"` : "No data found"}
+            </div>
           }
           customStyles={{
             rows: {
