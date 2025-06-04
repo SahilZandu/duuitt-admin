@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import Button from '@/components/Button/Button';
 import { useNavigate } from 'react-router-dom';
 import DataTable from 'react-data-table-component';
 import { toast } from 'react-toastify';
 import DeleteModal from '../../../components/DeleteModal/DeleteModal';
 import apiRequest from '@/lib/utils/apiInstance';
-import { mdiPencil, mdiTrashCan } from '@mdi/js';
+import { mdiPencil, mdiTrashCan, mdiMagnify } from '@mdi/js';
 import Icon from '@mdi/react';
 import { BeatLoader } from 'react-spinners';
 import Switcher from '@/components/Switcher/Switcher';
@@ -14,6 +14,7 @@ const VendorList = () => {
     const [vendorsData, setVendorsData] = useState([]);
     const [loading, setLoading] = useState(true);
     const [actionLoading, setActionLoading] = useState(false);
+    const [searchText, setSearchText] = useState('');
     
     // Delete Vendor Modal State
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -51,6 +52,21 @@ const VendorList = () => {
             setLoading(false);
         }
     };
+
+    // Filter vendors based on search text
+    const filteredVendors = useMemo(() => {
+        if (!searchText) return vendorsData;
+        
+        return vendorsData.filter((vendor) => {
+            const searchLower = searchText.toLowerCase();
+            return (
+                vendor.name.toLowerCase().includes(searchLower) ||
+                vendor.email.toLowerCase().includes(searchLower) ||
+                vendor.phone?.toString().toLowerCase().includes(searchLower) ||
+                vendor.restaurant_name.toLowerCase().includes(searchLower)
+            );
+        });
+    }, [vendorsData, searchText]);
 
     const handleAddVendor = () => {
         navigate('/vendors/add-vendor');
@@ -107,6 +123,10 @@ const VendorList = () => {
         } finally {
             setActionLoading(false);
         }
+    };
+
+    const handleClearSearch = () => {
+        setSearchText('');
     };
 
     const columns = [
@@ -189,13 +209,45 @@ const VendorList = () => {
                         </Button>
                     </div>
                 </div>
+
+                {/* Search Filter */}
+                <div className="mb-4 flex flex-wrap gap-4 items-center">
+                    <div className="relative flex-1 min-w-[300px]">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <Icon path={mdiMagnify} size={0.8} color="#6b7280" />
+                        </div>
+                        <input
+                            type="text"
+                            placeholder="Search..."
+                            value={searchText}
+                            onChange={(e) => setSearchText(e.target.value)}
+                            className="w-2/5 pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-colors"
+                        />
+                    </div>
+                    {searchText && (
+                        <Button
+                            onClick={handleClearSearch}
+                            className="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 transition"
+                        >
+                            Clear
+                        </Button>
+                    )}
+                    <div className="text-sm text-gray-600">
+                        Showing {filteredVendors.length} of {vendorsData.length} vendors
+                    </div>
+                </div>
+
                 <DataTable
                     columns={columns}
-                    data={vendorsData}
+                    data={filteredVendors}
                     pagination
                     paginationPerPage={25}
                     highlightOnHover
-                    noDataComponent={<div className="py-4 text-gray-600">No vendors found</div>}
+                    noDataComponent={
+                        <div className="py-4 text-gray-600">
+                            {searchText ? `No vendors found matching "${searchText}"` : "No vendors found"}
+                        </div>
+                    }
                     paginationRowsPerPageOptions={[10, 25, 50]}
                     paginationComponentOptions={{
                         rowsPerPageText: 'Rows per page:',
