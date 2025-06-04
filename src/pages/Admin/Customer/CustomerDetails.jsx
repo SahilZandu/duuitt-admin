@@ -286,7 +286,25 @@ const CustomerDetails = () => {
   const handleCustomerChange = (value) => {
     setSelectedCustomer(value);
     setPage(1); // Reset to first page when changing customer
+    if (value === "all" && (selectedDataType === "orders" || selectedDataType === "payments")) {
+      setSelectedDataType("customer_info");
+    }
   };
+  // const handleDataTypeChange = (e) => {
+  //   const newValue = e.target.value;
+
+  //   // If rider is "all" and user selects "orders" or "payments", reset to "rider_documents"
+  //   if (
+  //     selectedRider === "all" &&
+  //     (newValue === "orders" || newValue === "payments")
+  //   ) {
+  //     setSelectedDataType("customer_info");
+  //   } else {
+  //     setSelectedDataType(newValue);
+  //   }
+
+  //   setPage(1); // Reset to first page
+  // };
 
   const handleDataTypeChange = (e) => {
     setSelectedDataType(e.target.value);

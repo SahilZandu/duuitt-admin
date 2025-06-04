@@ -323,12 +323,27 @@ const RideDetails = () => {
   const handleRiderChange = (value) => {
     setSelectedRider(value);
     setPage(1); // Reset to first page when changing rider
+    if (value === "all" && (selectedDataType === "orders" || selectedDataType === "payments")) {
+      setSelectedDataType("rider_documents");
+    }
   };
 
   const handleDataTypeChange = (e) => {
-    setSelectedDataType(e.target.value);
-    setPage(1); // Reset to first page when changing data type
+    const newValue = e.target.value;
+
+    // If rider is "all" and user selects "orders" or "payments", reset to "rider_documents"
+    if (
+      selectedRider === "all" &&
+      (newValue === "orders" || newValue === "payments")
+    ) {
+      setSelectedDataType("rider_documents");
+    } else {
+      setSelectedDataType(newValue);
+    }
+
+    setPage(1); // Reset to first page
   };
+
 
   const renderStatus = (status) => {
     const statusClasses = {
@@ -1113,7 +1128,7 @@ const RideDetails = () => {
             </div>
           </div>
           <div className="flex justify-between items-center mb-4">
-          <div className="flex-1 max-w-md">
+            <div className="flex-1 max-w-md">
               <div className="relative">
                 <input
                   type="text"
