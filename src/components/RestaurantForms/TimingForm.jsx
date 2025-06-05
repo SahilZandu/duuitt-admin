@@ -14,33 +14,34 @@ const TimingForm = ({ formData, restaurant_id }) => {
 
     let formattedTimings = [];
 
-    if (formData?.timings?.all_days) {
+    if (formData?.timings?.is_all_day && formData.timings.all_days.timings?.length) {
+        // Handle all days open
         formattedTimings = dayNames.map((day, index) => {
-            const timingData = formData.timings.all_days.timings?.[0] || {};
-            console.log(formData, 'fsdafssdfafsdfads')
+            const timingData = formData.timings.all_days.timings[0] || {};
             return {
                 id: index + 1,
-                day: day,
+                day,
                 open_time: timingData.open_times || 'N/A',
                 close_time: timingData.close_time || 'N/A',
-                status: formData?.timings?.all_days?.outlet_status ? 'Open' : 'Closed',
+                status: formData.timings.all_days.outlet_status ? 'Open' : 'Closed',
             };
         });
     } else if (formData?.timings?.specified?.length) {
+        // Handle specified days
         formattedTimings = formData.timings.specified
-            .filter(item => item.outlet_status) 
+            .filter(item => item.outlet_status && item.timings?.length)
             .map((item, index) => {
-                console.log("Mapping:", item);
+                const dayIndex = item.timings[0].days_of_week;
                 return {
                     id: index + 1,
-                    day: dayNames[item?.timings[0]?.days_of_week] || 'Invalid Day',
-                    open_time: item.timings?.length ? item.timings[0].open_times : 'N/A',
-                    close_time: item.timings?.length ? item.timings[0].close_time : 'N/A',
-                    status: 'Open', // ✅ Only open days are shown, so status is always 'Open'
+                    day: dayNames[dayIndex] || 'Invalid Day',
+                    open_time: item.timings[0].open_times || 'N/A',
+                    close_time: item.timings[0].close_time || 'N/A',
+                    status: 'Open',
                 };
             });
-
     }
+
 
     const columns = [
         {
