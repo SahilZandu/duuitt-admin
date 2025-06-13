@@ -3,6 +3,7 @@ import DataTable from 'react-data-table-component';
 import apiRequest from '../../lib/utils/apiInstance';
 import SearchFilter from '../pagination/SearchFilter';
 import { BeatLoader } from 'react-spinners';
+import PermissionsModal from '../Modal/PermissionsModal';
 
 const TeamListing = ({ restaurant_id }) => {
     const [loading, setLoading] = useState(false);
@@ -10,6 +11,8 @@ const TeamListing = ({ restaurant_id }) => {
     const [filteredData, setFilteredData] = useState([]); // To store search results
     const [searchValue, setSearchValue] = useState('');
     const [error, setError] = useState(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedPermissions, setSelectedPermissions] = useState([]);
 
     const fetchTeam = async () => {
         setLoading(true);
@@ -89,7 +92,25 @@ const TeamListing = ({ restaurant_id }) => {
                     {row.is_active ? "Active" : "Non-active"}
                 </span>
             )
+        },
+        {
+            name: 'Permissions',
+            selector: (row) => row.permissions?.length || 0,
+            sortable: false,
+            width: '180px',
+            cell: (row) => (
+                <button
+                    onClick={() => {
+                        setSelectedPermissions(row.permissions || []);
+                        setIsModalOpen(true);
+                    }}
+                    className="text-sm text-blue-600 underline hover:text-blue-800"
+                >
+                    View Permissions
+                </button>
+            )
         }
+
     ];
     if (loading) {
         return (
@@ -143,6 +164,11 @@ const TeamListing = ({ restaurant_id }) => {
                 />
 
             </div>
+            <PermissionsModal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                permissions={selectedPermissions}
+            />
         </div>
     );
 };
