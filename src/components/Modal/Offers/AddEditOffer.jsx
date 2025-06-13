@@ -23,7 +23,18 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id,
         is_vendor_specific: false,
         status: false,
         restaurant_id: restaurant_id || "",
-        vendor_id: vendor_id || ""
+        vendor_id: vendor_id || "",
+        usage_conditions: {
+            new_users_only: false,
+            min_order_value: "",
+            first_order_of_day: false,
+            specific_category: "",
+            one_time_per_user: false,
+            time_window_start: "",
+            time_window_end: "",
+            delivery_only: false,
+            pickup_only: false,
+        }
     });
 
     useEffect(() => {
@@ -100,7 +111,7 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id,
         if (!offerData.discount_type) newErrors.discount_type = "Discount type is required";
         if (!offerData.discount_price.trim()) newErrors.discount_price = "Discount value is required";
         if (!offerData.expiresAt) newErrors.expiresAt = "Expire is required";
-        
+
         // Add validation for vendor_id when is_vendor_specific is true
         if (offerData.is_vendor_specific && !offerData.vendor_id) {
             newErrors.vendor_id = "Vendor selection is required";
@@ -287,6 +298,169 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id,
                             </div>
                         </div>
                     </div>
+                    <h3 className="text-md font-semibold col-span-2">Coupon Use Conditions</h3>
+
+                    <div className="flex items-center gap-2">
+                        <input
+                            type="checkbox"
+                            checked={offerData.usage_conditions.new_users_only}
+                            onChange={() =>
+                                setofferData(prev => ({
+                                    ...prev,
+                                    usage_conditions: {
+                                        ...prev.usage_conditions,
+                                        new_users_only: !prev.usage_conditions.new_users_only
+                                    }
+                                }))
+                            }
+                        />
+                        <label>New Users Only</label>
+                    </div>
+
+                    <div>
+                        <label className="block py-1 text-sm font-semibold">Min Order Value (₹)</label>
+                        <input
+                            type="number"
+                            value={offerData.usage_conditions.min_order_value}
+                            onChange={(e) =>
+                                setofferData(prev => ({
+                                    ...prev,
+                                    usage_conditions: {
+                                        ...prev.usage_conditions,
+                                        min_order_value: e.target.value
+                                    }
+                                }))
+                            }
+                            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
+                        />
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        <input
+                            type="checkbox"
+                            checked={offerData.usage_conditions.first_order_of_day}
+                            onChange={() =>
+                                setofferData(prev => ({
+                                    ...prev,
+                                    usage_conditions: {
+                                        ...prev.usage_conditions,
+                                        first_order_of_day: !prev.usage_conditions.first_order_of_day
+                                    }
+                                }))
+                            }
+                        />
+                        <label>First Order of the Day</label>
+                    </div>
+
+                    <div>
+                        <label className="block py-1 text-sm font-semibold">Specific Category</label>
+                        <select
+                            value={offerData.usage_conditions.specific_category}
+                            onChange={(e) =>
+                                setofferData(prev => ({
+                                    ...prev,
+                                    usage_conditions: {
+                                        ...prev.usage_conditions,
+                                        specific_category: e.target.value
+                                    }
+                                }))
+                            }
+                            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
+                        >
+                            <option value="">None</option>
+                            {dishCategories.map((cat) => (
+                                <option key={cat._id} value={cat._id}>{cat.name}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        <input
+                            type="checkbox"
+                            checked={offerData.usage_conditions.one_time_per_user}
+                            onChange={() =>
+                                setofferData(prev => ({
+                                    ...prev,
+                                    usage_conditions: {
+                                        ...prev.usage_conditions,
+                                        one_time_per_user: !prev.usage_conditions.one_time_per_user
+                                    }
+                                }))
+                            }
+                        />
+                        <label>One-Time Use Per User</label>
+                    </div>
+
+                    <div>
+                        <label className="block py-1 text-sm font-semibold">Valid From (Time Window)</label>
+                        <input
+                            type="datetime-local"
+                            value={offerData.usage_conditions.time_window_start}
+                            onChange={(e) =>
+                                setofferData(prev => ({
+                                    ...prev,
+                                    usage_conditions: {
+                                        ...prev.usage_conditions,
+                                        time_window_start: e.target.value
+                                    }
+                                }))
+                            }
+                            className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block py-1 text-sm font-semibold">Valid Until</label>
+                        <input
+                            type="datetime-local"
+                            value={offerData.usage_conditions.time_window_end}
+                            onChange={(e) =>
+                                setofferData(prev => ({
+                                    ...prev,
+                                    usage_conditions: {
+                                        ...prev.usage_conditions,
+                                        time_window_end: e.target.value
+                                    }
+                                }))
+                            }
+                            className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
+                        />
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        <input
+                            type="checkbox"
+                            checked={offerData.usage_conditions.delivery_only}
+                            onChange={() =>
+                                setofferData(prev => ({
+                                    ...prev,
+                                    usage_conditions: {
+                                        ...prev.usage_conditions,
+                                        delivery_only: !prev.usage_conditions.delivery_only
+                                    }
+                                }))
+                            }
+                        />
+                        <label>Delivery Only</label>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        <input
+                            type="checkbox"
+                            checked={offerData.usage_conditions.pickup_only}
+                            onChange={() =>
+                                setofferData(prev => ({
+                                    ...prev,
+                                    usage_conditions: {
+                                        ...prev.usage_conditions,
+                                        pickup_only: !prev.usage_conditions.pickup_only
+                                    }
+                                }))
+                            }
+                        />
+                        <label>Pickup Only</label>
+                    </div>
+
 
                     <button
                         type="submit"

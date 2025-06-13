@@ -101,7 +101,7 @@ const RideDetails = () => {
   const applyFilter = (filter, riders) => {
     if (typeof filter === 'object' && filter.type === 'rating') {
       return riders.filter(rider => {
-        const rating = parseFloat(rider.average_rating) || 0;
+        const rating = rider.average_rating || 0;
         return rating >= filter.min && rating <= filter.max;
       });
     }
@@ -462,14 +462,12 @@ const RideDetails = () => {
       id: "average_rating",
       name: "Rating",
       cell: (row) => {
-        const rating = parseFloat(row.average_rating) || 0;
-        const fullStars = Math.floor(rating);
-        const halfStar = rating - fullStars >= 0.5;
-        const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
+        const rating = parseInt(row.average_rating) || 0;
+        const fullStars = Math.min(rating, 5); // Ensure max 5
+        const emptyStars = 5 - fullStars;
 
         const stars = [];
 
-        // Full stars
         for (let i = 0; i < fullStars; i++) {
           stars.push(
             <svg key={`full-${i}`} className="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20">
@@ -478,21 +476,6 @@ const RideDetails = () => {
           );
         }
 
-        if (halfStar) {
-          stars.push(
-            <svg key="half" className="w-5 h-5 text-yellow-400" viewBox="0 0 20 20">
-              <defs>
-                <linearGradient id="halfGrad">
-                  <stop offset="50%" stopColor="currentColor" />
-                  <stop offset="50%" stopColor="lightgray" />
-                </linearGradient>
-              </defs>
-              <path fill="url(#halfGrad)" d="M10 15l-5.878 3.09L5.64 12.18.763 7.91l6.386-.927L10 1l2.851 5.983 6.386.927-4.877 4.27 1.518 5.91z" />
-            </svg>
-          );
-        }
-
-        // Empty stars
         for (let i = 0; i < emptyStars; i++) {
           stars.push(
             <svg key={`empty-${i}`} className="w-5 h-5 text-gray-300" viewBox="0 0 20 20">
@@ -505,6 +488,7 @@ const RideDetails = () => {
       },
       width: "160px",
     },
+    
 
     {
       id: "is_profile_completed",
@@ -1093,7 +1077,6 @@ const RideDetails = () => {
                       type="number"
                       min="0"
                       max="5"
-                      step="0.1"
                       value={selectedFilter.min}
                       onChange={(e) =>
                         setSelectedFilter((prev) => ({
@@ -1112,7 +1095,7 @@ const RideDetails = () => {
                       type="number"
                       min="0"
                       max="5"
-                      step="0.1"
+                      
                       value={selectedFilter.max}
                       onChange={(e) =>
                         setSelectedFilter((prev) => ({
