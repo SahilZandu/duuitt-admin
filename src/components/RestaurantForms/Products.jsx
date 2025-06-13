@@ -471,14 +471,15 @@ const Products = ({ formData, restaurant_id }) => {
 
             <AddProductModal
                 isOpen={isAddProductModalOpen}
-                onClose={() => {
-                    setIsAddProductModalOpen(false);
-                    setEditProductData(null); // Reset on close
-                }}
+                
                 handleAddProductSubmit={handleAddProductSubmit}
                 restaurant_id={restaurant_id}
                 vendor_id={vendor_id}
-                editData={editProductData} // Pass edit data
+                editData={editProductData} 
+                onClose={() => {
+                    setIsAddProductModalOpen(false);
+                    setEditProductData(null); // Reset on close
+                }}// Pass edit data
                 className="py-1"
             />
 

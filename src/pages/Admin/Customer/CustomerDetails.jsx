@@ -608,8 +608,8 @@ const CustomerDetails = () => {
       <h1 className="text-2xl font-semibold mb-4">{getTitle()}</h1>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-5">
         <StatCard label="All Customers" icon={<Users />} value={customerStats?.total} color="blue" />
-        <StatCard label="Verified Customers" icon={<ShieldCheck />} value={customerStats?.verified} color="blue" />
-        <StatCard className="bg-gray-300" label="Pending Customers" icon={<Clock />} value={customerStats?.unverified} color="brown" />
+        {/* <StatCard label="Verified Customers" icon={<ShieldCheck />} value={customerStats?.verified} color="blue" />
+        <StatCard className="bg-gray-300" label="Pending Customers" icon={<Clock />} value={customerStats?.unverified} color="brown" /> */}
         <StatCard label="Deleted Customers" icon={<UserMinus />} value={customerStats?.deleted} color="red" />
       </div>
       <div className="bg-white shadow-md rounded-lg p-4">
