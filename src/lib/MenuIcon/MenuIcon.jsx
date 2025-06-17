@@ -425,6 +425,32 @@ const MenuIcon = (props) => {
           />
         </svg>
       );
+    case "feedbacks":
+      return (
+        <svg
+          className={props.className}
+          width={props.size ? props.size : "20"}
+          height={props.size ? props.size : "20"}
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          stroke="currentColor"
+        >
+          <path
+            d="M21 11.5C21 16.1944 16.9706 20 12 20C10.7267 20 9.51901 19.7547 8.43126 19.3095L4.5 20.5L5.6905 16.5687C5.24534 15.481 5 14.2733 5 13C5 8.02944 8.80558 4 13.5 4C18.1944 4 22 7.80558 22 12.5"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M14.5 10L12.75 14L11 10L14.5 12H11"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+
     case "testers":
       return (
         <svg

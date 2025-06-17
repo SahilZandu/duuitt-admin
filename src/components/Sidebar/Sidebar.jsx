@@ -36,16 +36,17 @@ const Sidebar = () => {
     { name: "Dashboard", slug: "/dashboard", icon: "home" },
     { name: "Customers", slug: "/customers", icon: "customers" },
     { name: "Riders", slug: "/riders", icon: "riders" },
-    {
-      name: "Restaurents",
-      icon: "mdiFood",
-      submenu: [
-        { name: "Vendors", slug: "/vendors", icon: "vendor-list" },
-        { name: "Requests", slug: "/vendor-requests/all", icon: "vendor-profile" },
-        { name: "Restaurents", slug: "/organization/list", icon: "mdiFood" },
-        { name: "Dish", slug: "/dish/listing", icon: "dish_category" },
-      ],
-    },
+    // {
+    //   name: "Restaurents",
+    //   icon: "mdiFood",
+    //   submenu: [
+    //     { name: "Vendors", slug: "/vendors", icon: "vendor-list" },
+    //     { name: "Requests", slug: "/vendor-requests/all", icon: "vendor-profile" },
+    //     { name: "Restaurents", slug: "/organization/list", icon: "mdiFood" },
+    //     { name: "Dish", slug: "/dish/listing", icon: "dish_category" },
+    //   ],
+    // },
+    { name: "App FeedBacks", slug: "/app-feedbacks", icon: "feedbacks" },
   ]);
 
   // Settings submenu items
