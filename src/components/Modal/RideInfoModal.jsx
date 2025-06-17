@@ -5,7 +5,7 @@ import apiRequest from "../../lib/utils/apiInstance";
 import { toast } from "react-toastify";
 
 const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => {
-  
+
     const [status, setStatus] = useState("pending");
     const [documentData, setDocumentData] = useState({
         profile: null,
@@ -86,6 +86,56 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
         }
         setDocumentData(newData);
     }, [user, docType]);
+    const validateDocumentData = (docType, documentData) => {
+        switch (docType) {
+            case "profile":
+                if (!documentData.profile) return "Profile image is required.";
+                break;
+            case "vehicle_info":
+                if (!documentData.vehicle_info) return "Vehicle info is required.";
+                break;
+            case "vehicle_license":
+                if (!documentData.licenseNumber) return "License number is required.";
+                if (!documentData.expiryDate) return "Expiry date is required.";
+                if (!documentData.imageFront || !documentData.imageBack)
+                    return "Both front and back images of the license are required.";
+                break;
+            case "aadhar":
+                if (!documentData.aadharDetails) return "Aadhar details are required.";
+                if(!documentData.aadharDetails.aadhar_number)return "Aadhar number is not present"
+                if (!documentData.aadharImageFront || !documentData.aadharImageBack)
+                    return "Both front and back Aadhar images are required.";
+                break;
+            case "pan":
+                if (!documentData.panDetails) return "PAN details are required.";
+                if (!documentData.panImageFront || !documentData.panImageBack)
+                    return "Both front and back PAN images are required.";
+                break;
+            case "rc":
+                if (!documentData.rcDetails) return "RC details are required.";
+                if (!documentData.rcImageFront || !documentData.rcImageBack)
+                    return "Both front and back RC images are required.";
+                break;
+            case "vehicle_insurance":
+                if (!documentData.insuranceDetails) return "Insurance details are required.";
+                if (!documentData.insuranceImageFront)
+                    return "Insurance image is required.";
+                break;
+            case "pcc":
+                if (!documentData.pccDetails) return "PCC details are required.";
+                if (!documentData.pccImageFront)
+                    return "PCC image is required.";
+                break;
+            case "bank_detail":
+                if (!documentData.bankDetails) return "Bank details are required.";
+                break;
+            default:
+                break;
+        }
+
+        return null; // No errors
+    };
+
 
     const handleStatusChange = (e) => {
         const newStatus = e.target.value;
@@ -145,14 +195,20 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
     };
 
 
-    console.log(documentData, ' thisis the document data');
+    // console.log(documentData, ' thisis the document data');
     const handleSave = async () => {
+        const errorMessage = validateDocumentData(docType, documentData);
+
+        if (errorMessage) {
+            toast.error(errorMessage);
+            return;
+        }
         const formData = {
             rider_id: userID, // Ensure userID is correct
             key: docType,
             status,
         };
-      
+
         try {
             const response = await apiRequest('POST', '/riders/admin/update-status', formData);
 

@@ -19,6 +19,7 @@ import ViewOrderDetails from "./pages/Admin/Orders/ViewOrderDetails.jsx";
 import Coupons from "./pages/Admin/Offers/Coupons.jsx";
 import RideDetails from "./pages/Admin/Ride/RideDetails.jsx";
 import CustomerDetails from "./pages/Admin/Customer/CustomerDetails.jsx";
+import AdminprofileSettings from "./pages/Admin/Settings/AdminprofileSettings.jsx";
 
 function App() {
   return (
@@ -28,6 +29,8 @@ function App() {
         <Route path="/verify-otp" element={<VerifyOtp />} />
         <Route element={<Layout />}>
           <Route path="dashboard" element={<Dashboard />} />
+          <Route path="settings/profile" element={<AdminprofileSettings />} />
+
           <Route path="/dashboard/profile" element={<UserProfile />} />
           <Route path="vendors" element={<VendorList />} />
           <Route path="vendors/add-vendor" element={<AddVendor />} />

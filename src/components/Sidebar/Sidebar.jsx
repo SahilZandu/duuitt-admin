@@ -42,18 +42,30 @@ const Sidebar = () => {
       submenu: [
         { name: "Vendors", slug: "/vendors", icon: "vendor-list" },
         { name: "Requests", slug: "/vendor-requests/all", icon: "vendor-profile" },
-        // { name: "Coupons", slug: "/offers/list", icon: "coupons" },
-        // { name: "Orders", slug: "/orders/list", icon: "order_listing" },
         { name: "Restaurents", slug: "/organization/list", icon: "mdiFood" },
         { name: "Dish", slug: "/dish/listing", icon: "dish_category" },
-        // { name: "Dish", slug: "/dish/listing", icon: "dish_listing" },
       ],
     },
   ]);
 
+  // Settings submenu items
+  const settingsSubmenu = [
+    { name: "Support Settings", slug: "/settings/profile", icon: "settings" },
+  ];
+
   const toggleSubmenu = (index) => {
     setActiveMenu(activeMenu === index ? null : index);
   };
+
+  // Check if any settings route is active
+  const isSettingsActive = location.pathname.startsWith('/settings');
+
+  // Auto-expand settings submenu if on settings page
+  useEffect(() => {
+    if (isSettingsActive) {
+      setShowSettingsSubmenu(true);
+    }
+  }, [isSettingsActive]);
 
   return (
     <div className="flex flex-col h-screen bg-white">
@@ -90,9 +102,8 @@ const Sidebar = () => {
                   <>
                     <button
                       onClick={() => toggleSubmenu(index)}
-                      className={`flex items-center w-full text-gray-600 rounded-lg hover:text-green-600 hover:bg-green-100 p-2 ${
-                        isMenuActive ? "bg-green-100 text-green-600 font-bold" : "bg-white"
-                      }`}
+                      className={`flex items-center w-full text-gray-600 rounded-lg hover:text-green-600 hover:bg-green-100 p-2 ${isMenuActive ? "bg-green-100 text-green-600 font-bold" : "bg-white"
+                        }`}
                     >
                       <MenuIcon name={menu.icon} size="1.5em" />
                       <span className="ml-3">{menu.name}</span>
@@ -110,11 +121,10 @@ const Sidebar = () => {
                             <li key={subIndex}>
                               <Link
                                 to={sub.slug}
-                                className={`flex items-center p-2 rounded-lg ${
-                                  isSubmenuActive
-                                    ? "bg-green-100 text-green-600 font-bold"
-                                    : "text-gray-600 hover:text-green-600 hover:bg-green-100 bg-white"
-                                }`}
+                                className={`flex items-center p-2 rounded-lg ${isSubmenuActive
+                                  ? "bg-green-100 text-green-600 font-bold"
+                                  : "text-gray-600 hover:text-green-600 hover:bg-green-100 bg-white"
+                                  }`}
                               >
                                 <MenuIcon name={sub.icon} size="1.5em" />
                                 <span className="ml-3">{sub.name}</span>
@@ -128,11 +138,10 @@ const Sidebar = () => {
                 ) : (
                   <Link
                     to={menu.slug}
-                    className={`flex items-center p-2 rounded-lg ${
-                      isMenuActive
-                        ? "bg-green-100 text-green-600 font-bold"
-                        : "text-gray-600 hover:text-green-600 hover:bg-green-100 bg-white"
-                    }`}
+                    className={`flex items-center p-2 rounded-lg ${isMenuActive
+                      ? "bg-green-100 text-green-600 font-bold"
+                      : "text-gray-600 hover:text-green-600 hover:bg-green-100 bg-white"
+                      }`}
                   >
                     <MenuIcon name={menu.icon} size="1.5em" />
                     <span className="ml-3">{menu.name}</span>
@@ -148,7 +157,10 @@ const Sidebar = () => {
       <div className="px-3 py-4 border-t bg-white">
         <button
           onClick={() => setShowSettingsSubmenu(!showSettingsSubmenu)}
-          className="flex items-center w-full text-gray-600 hover:text-green-600 bg-white hover:bg-green-100 p-2 rounded-lg"
+          className={`flex items-center w-full rounded-lg p-2 ${isSettingsActive 
+            ? "bg-green-100 text-green-600 font-bold" 
+            : "text-gray-600 hover:text-green-600 bg-white hover:bg-green-100"
+          }`}
         >
           <MenuIcon name="settings" size="1.5em" />
           <span className="ml-3">Settings</span>
@@ -158,13 +170,31 @@ const Sidebar = () => {
             className="ml-auto"
           />
         </button>
+        
         {showSettingsSubmenu && (
-          <div className="mt-2 ml-6">
+          <div className="mt-2 flex flex-col gap-1">
+            {settingsSubmenu.map((item, index) => {
+              const isActive = location.pathname === item.slug;
+              return (
+                <Link
+                  key={index}
+                  to={item.slug}
+                  className={`flex items-center p-2 rounded-lg ml-6 ${isActive
+                    ? "bg-green-100 text-green-600 font-bold"
+                    : "text-gray-600 hover:text-green-600 hover:bg-green-100 bg-white"
+                  }`}
+                >
+                  <MenuIcon name={item.icon} size="1.2em" />
+                  <span className="ml-3">{item.name}</span>
+                </Link>
+              );
+            })}
+            
             <button
               onClick={handleLogout}
-              className="flex items-center text-gray-600 hover:text-red-600 hover:bg-red-50 p-2 rounded-lg w-full"
+              className="flex items-center text-gray-600 hover:text-red-600 hover:bg-red-50 p-2 rounded-lg ml-6 mt-2"
             >
-              <MenuIcon name="sign-out" />
+              <MenuIcon name="sign-out" size="1.2em" />
               <span className="ml-3">Logout</span>
             </button>
           </div>

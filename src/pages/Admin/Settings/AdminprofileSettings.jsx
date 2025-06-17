@@ -1,0 +1,505 @@
+import React, { useEffect, useState } from 'react';
+import Button from '@/components/Button/Button';
+import { toast } from 'react-toastify';
+import apiRequest from '@/lib/utils/apiInstance';
+import { BeatLoader } from 'react-spinners';
+import { CKEditor } from '@ckeditor/ckeditor5-react';
+import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+
+const AdminprofileSettings = () => {
+    const userTypes = ['customer', 'rider', 'vendor'];
+
+    // Contact form state
+    const [contactFormData, setContactFormData] = useState({
+        email: '',
+        phone: ''
+    });
+    const [contactErrors, setContactErrors] = useState({});
+    const [contactLoading, setContactLoading] = useState(false);
+
+    // Privacy Policy state
+    const [privacyPolicyContent, setPrivacyPolicyContent] = useState({
+        customer: '',
+        rider: '',
+        vendor: '',
+    });
+    const [privacyActiveTab, setPrivacyActiveTab] = useState('customer');
+    const [privacyLoading, setPrivacyLoading] = useState(false);
+
+    const [librariesContent, setLibrariesContent] = useState({
+        customer: '',
+        rider: '',
+        vendor: '',
+    });
+    const [librariesActiveTab, setLibrariesActiveTab] = useState('customer');
+    const [librariesLoading, setLibrariesLoading] = useState(false);
+
+    // Terms and Conditions state
+    const [termsContent, setTermsContent] = useState({
+        customer: '',
+        rider: '',
+        vendor: '',
+    });
+    const [termsActiveTab, setTermsActiveTab] = useState('customer');
+    const [termsLoading, setTermsLoading] = useState(false);
+
+    const [initialLoading, setInitialLoading] = useState(true);
+
+    // Fetch current admin settings on component mount
+    useEffect(() => {
+        fetchAdminSettings();
+    }, []);
+
+    const fetchAdminSettings = async () => {
+        try {
+            setInitialLoading(true);
+
+            // Fetch contact info
+            const response = await apiRequest('GET', '/contact');
+            const adminData = response.data?.data;
+
+            if (adminData) {
+                setContactFormData({
+                    email: adminData.email || '',
+                    phone: adminData.phone?.toString() || '',
+                });
+            }
+
+            // Fetch page content for each user type
+            const fetchPageData = async (type) => {
+                const res = await apiRequest('GET', `/about?type=${type}`);
+                return { type, data: res.data?.data || {} };
+            };
+
+            const results = await Promise.all([
+                fetchPageData('customer'),
+                fetchPageData('rider'),
+                fetchPageData('vendor'),
+            ]);
+
+            // Process results and update state
+            const privacyData = {};
+            const termsData = {};
+            const libraryData = {};
+
+            results.forEach(({ type, data }) => {
+                privacyData[type] = data.privacy_policy || '';
+                termsData[type] = data.terms_and_conditions || '';
+                libraryData[type] = data.open_source_library || '';
+            });
+
+            setPrivacyPolicyContent(privacyData);
+            setTermsContent(termsData);
+            setLibrariesContent(libraryData);
+
+        } catch (error) {
+            console.error('Error fetching admin settings:', error);
+            toast.error('Failed to load admin settings');
+        } finally {
+            setInitialLoading(false);
+        }
+    };
+
+    // Contact form handlers
+    const handleContactInputChange = (e) => {
+        const { name, value } = e.target;
+        setContactFormData(prev => ({ ...prev, [name]: value }));
+        if (contactErrors[name]) setContactErrors(prev => ({ ...prev, [name]: '' }));
+    };
+
+    const validateContactForm = () => {
+        const newErrors = {};
+
+        if (!contactFormData.email.trim()) {
+            newErrors.email = 'Email is required';
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactFormData.email)) {
+            newErrors.email = 'Please enter a valid email address';
+        }
+
+        if (!contactFormData.phone.trim()) {
+            newErrors.phone = 'Contact number is required';
+        } else if (!/^[\d\s\-\+\(\)]{10,}$/.test(contactFormData.phone.replace(/\s/g, ''))) {
+            newErrors.phone = 'Please enter a valid contact number (minimum 10 digits)';
+        }
+
+        setContactErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+    };
+
+    const handleContactSubmit = async (e) => {
+        e.preventDefault();
+
+        if (!validateContactForm()) {
+            toast.error('Please fix the errors before submitting');
+            return;
+        }
+
+        try {
+            setContactLoading(true);
+
+            await apiRequest('POST', '/contact', {
+                email: contactFormData.email.trim(),
+                phone: contactFormData.phone.trim(),
+            });
+
+            toast.success('Contact information updated successfully');
+        } catch (error) {
+            console.error('Error updating contact info:', error);
+            toast.error(error.response?.data?.message || 'Failed to update contact information');
+        } finally {
+            setContactLoading(false);
+        }
+    };
+
+    const handleContactReset = () => {
+        fetchAdminSettings();
+        setContactErrors({});
+    };
+
+    // Privacy Policy handlers
+    const handlePrivacyPolicyChange = (data) => {
+        setPrivacyPolicyContent(prev => ({
+            ...prev,
+            [privacyActiveTab]: data
+        }));
+    };
+
+    const handlePrivacyPolicySubmit = async (e) => {
+        e.preventDefault();
+
+        try {
+            setPrivacyLoading(true);
+
+            const data = {
+                type: privacyActiveTab,
+                privacy_policy: privacyPolicyContent[privacyActiveTab],
+            };
+
+            await apiRequest('POST', '/about', data);
+
+            // await apiRequest('POST', '/about', data);
+            toast.success(`${privacyActiveTab} privacy policy updated successfully`);
+        } catch (error) {
+            console.error('Error updating privacy policy:', error);
+            toast.error(error.response?.data?.message || `Failed to update ${privacyActiveTab} privacy policy`);
+        } finally {
+            setPrivacyLoading(false);
+        }
+    };
+
+    // Terms and Conditions handlers
+    const handleTermsChange = (data) => {
+        setTermsContent(prev => ({
+            ...prev,
+            [termsActiveTab]: data
+        }));
+    };
+
+    const handleTermsSubmit = async (e) => {
+        e.preventDefault();
+
+        try {
+            setTermsLoading(true);
+            const data = {
+                type: termsActiveTab,
+                terms_and_conditions: termsContent[termsActiveTab],
+            };
+
+            await apiRequest('POST', '/about', data);
+            toast.success(`${termsActiveTab} terms and conditions updated successfully`);
+        } catch (error) {
+            console.error('Error updating terms and conditions:', error);
+            toast.error(error.response?.data?.message || `Failed to update ${termsActiveTab} terms and conditions`);
+        } finally {
+            setTermsLoading(false);
+        }
+    };
+
+    if (initialLoading) {
+        return (
+            <div className="flex justify-center items-center min-h-64">
+                <BeatLoader color="#3b82f6" size={12} />
+            </div>
+        );
+    }
+    const handleLibrariesChange = (data) => {
+        setLibrariesContent(prev => ({
+            ...prev,
+            [librariesActiveTab]: data
+        }));
+    };
+
+    const handleLibrariesSubmit = async (e) => {
+        e.preventDefault();
+
+        try {
+            setLibrariesLoading(true);
+
+            const data = {
+                type: librariesActiveTab,
+                open_source_library: librariesContent[librariesActiveTab],
+            };
+
+            await apiRequest('POST', '/about', data);
+            toast.success(`${librariesActiveTab} open source libraries updated successfully`);
+        } catch (error) {
+            console.error('Error updating open source libraries:', error);
+            toast.error(error.response?.data?.message || `Failed to update ${librariesActiveTab} open source libraries`);
+        } finally {
+            setLibrariesLoading(false);
+        }
+    };
+
+    return (
+        <div className="p-6 space-y-8">
+            <h2 className="text-3xl font-bold mb-6">Admin Settings</h2>
+
+            {/* Contact Information Form */}
+            <div className="bg-white p-6 rounded-lg shadow-sm border">
+                <h3 className="text-xl font-semibold mb-4">Support Contact Information</h3>
+                <form onSubmit={handleContactSubmit} className="space-y-4">
+                    <div>
+                        <label className="block text-sm font-medium mb-2">Support Email *</label>
+                        <input
+                            type="email"
+                            name="email"
+                            value={contactFormData.email}
+                            onChange={handleContactInputChange}
+                            className={`w-full px-3 py-2 border rounded-md shadow-sm ${contactErrors.email ? 'border-red-500' : 'border-gray-300'}`}
+                            placeholder="Enter support email"
+                        />
+                        {contactErrors.email && <p className="text-sm text-red-600">{contactErrors.email}</p>}
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium mb-2">Support Phone *</label>
+                        <input
+                            type="tel"
+                            name="phone"
+                            value={contactFormData.phone}
+                            onChange={handleContactInputChange}
+                            className={`w-full px-3 py-2 border rounded-md shadow-sm ${contactErrors.phone ? 'border-red-500' : 'border-gray-300'}`}
+                            placeholder="Enter support number"
+                        />
+                        {contactErrors.phone && <p className="text-sm text-red-600">{contactErrors.phone}</p>}
+                    </div>
+
+                    <div className="flex gap-4 pt-4">
+                        <Button
+                            type="submit"
+                            disabled={contactLoading}
+                            className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-md disabled:opacity-50"
+                        >
+                            {contactLoading ? (
+                                <>
+                                    <BeatLoader color="white" size={8} className="mr-2" />
+                                    Updating...
+                                </>
+                            ) : 'Update Contact Info'}
+                        </Button>
+                        <Button
+                            type="button"
+                            onClick={handleContactReset}
+                            disabled={contactLoading}
+                            className="bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-md disabled:opacity-50"
+                        >
+                            Reset
+                        </Button>
+                    </div>
+                </form>
+            </div>
+
+
+            <div className="bg-white p-6 rounded-lg shadow-sm border">
+                <h3 className="text-xl font-semibold mb-4">Privacy Policy</h3>
+
+
+                <div className="mb-4">
+                    <div className="border-b border-gray-200">
+                        <nav className="-mb-px flex space-x-8">
+                            {userTypes.map((type) => (
+                                <button
+                                    key={type}
+                                    type="button"
+                                    onClick={() => setPrivacyActiveTab(type)}
+                                    className={`py-2 px-1 border-b-2 font-medium text-sm capitalize ${privacyActiveTab === type
+                                        ? 'border-blue-500 text-blue-600'
+                                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                        }`}
+                                >
+                                    {type}
+                                </button>
+                            ))}
+                        </nav>
+                    </div>
+                </div>
+
+                <form onSubmit={handlePrivacyPolicySubmit} className="space-y-4">
+                    <div>
+                        <label className="block text-sm font-medium mb-2">
+                            Privacy Policy for {privacyActiveTab}
+                        </label>
+                        <CKEditor
+                            editor={ClassicEditor}
+                            data={privacyPolicyContent[privacyActiveTab]}
+                            onChange={(event, editor) => {
+                                const data = editor.getData();
+                                handlePrivacyPolicyChange(data);
+                            }}
+                            config={{
+                                toolbar: [
+                                    'heading', '|',
+                                    'bold', 'italic', 'link', 'bulletedList', 'numberedList', '|',
+                                    'outdent', 'indent', '|',
+                                    'blockQuote', 'insertTable', '|',
+                                    'undo', 'redo'
+                                ]
+                            }}
+                        />
+                    </div>
+
+                    <div className="flex gap-4 pt-4">
+                        <Button
+                            type="submit"
+                            disabled={privacyLoading}
+                            className="bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-md disabled:opacity-50"
+                        >
+                            {privacyLoading ? (
+                                <>
+                                    <BeatLoader color="white" size={8} className="mr-2" />
+                                    Updating...
+                                </>
+                            ) : `Update ${privacyActiveTab} Privacy Policy`}
+                        </Button>
+                    </div>
+                </form>
+            </div>
+
+            {/* Terms and Conditions Form */}
+            <div className="bg-white p-6 rounded-lg shadow-sm border">
+                <h3 className="text-xl font-semibold mb-4">Terms and Conditions</h3>
+
+                {/* Terms Tabs */}
+                <div className="mb-4">
+                    <div className="border-b border-gray-200">
+                        <nav className="-mb-px flex space-x-8">
+                            {userTypes.map((type) => (
+                                <button
+                                    key={type}
+                                    type="button"
+                                    onClick={() => setTermsActiveTab(type)}
+                                    className={`py-2 px-1 border-b-2 font-medium text-sm capitalize ${termsActiveTab === type
+                                        ? 'border-purple-500 text-purple-600'
+                                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                        }`}
+                                >
+                                    {type}
+                                </button>
+                            ))}
+                        </nav>
+                    </div>
+                </div>
+
+                <form onSubmit={handleTermsSubmit} className="space-y-4">
+                    <div>
+                        <label className="block text-sm font-medium mb-2">
+                            Terms and Conditions for {termsActiveTab}
+                        </label>
+                        <CKEditor
+                            editor={ClassicEditor}
+                            data={termsContent[termsActiveTab]}
+                            onChange={(event, editor) => {
+                                const data = editor.getData();
+                                handleTermsChange(data);
+                            }}
+                            config={{
+                                toolbar: [
+                                    'heading', '|',
+                                    'bold', 'italic', 'link', 'bulletedList', 'numberedList', '|',
+                                    'outdent', 'indent', '|',
+                                    'blockQuote', 'insertTable', '|',
+                                    'undo', 'redo'
+                                ]
+                            }}
+                        />
+                    </div>
+
+                    <div className="flex gap-4 pt-4">
+                        <Button
+                            type="submit"
+                            disabled={termsLoading}
+                            className="bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-md disabled:opacity-50"
+                        >
+                            {termsLoading ? (
+                                <>
+                                    <BeatLoader color="white" size={8} className="mr-2" />
+                                    Updating...
+                                </>
+                            ) : `Update ${termsActiveTab} Terms & Conditions`}
+                        </Button>
+                    </div>
+                </form>
+            </div>
+            <div className="bg-white p-6 rounded-lg shadow-sm border">
+                <div className="border-b border-gray-200">
+                    <nav className="-mb-px flex space-x-8">
+                        {userTypes.map((type) => (
+                            <button
+                                key={type}
+                                type="button"
+                                onClick={() => setLibrariesActiveTab(type)}
+                                className={`py-2 px-1 border-b-2 font-medium text-sm capitalize ${librariesActiveTab === type
+                                    ? 'border-orange-500 text-orange-600'
+                                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                    }`}
+                            >
+                                {type}
+                            </button>
+                        ))}
+                    </nav>
+                </div>
+                <form onSubmit={handleLibrariesSubmit} className="space-y-4">
+                    <div>
+                        <label className="block text-sm font-medium mb-2">
+                            Open Source Libraries for {librariesActiveTab}
+                        </label>
+                        <CKEditor
+                            editor={ClassicEditor}
+                            data={librariesContent[librariesActiveTab]}
+                            onChange={(event, editor) => {
+                                const data = editor.getData();
+                                handleLibrariesChange(data);
+                            }}
+                            config={{
+                                toolbar: [
+                                    'heading', '|',
+                                    'bold', 'italic', 'link', 'bulletedList', 'numberedList', '|',
+                                    'outdent', 'indent', '|',
+                                    'blockQuote', 'insertTable', '|',
+                                    'undo', 'redo'
+                                ]
+                            }}
+                        />
+                    </div>
+
+                    <div className="flex gap-4 pt-4">
+                        <Button
+                            type="submit"
+                            disabled={librariesLoading}
+                            className="bg-orange-600 hover:bg-orange-700 text-white py-2 px-4 rounded-md disabled:opacity-50"
+                        >
+                            {librariesLoading ? (
+                                <>
+                                    <BeatLoader color="white" size={8} className="mr-2" />
+                                    Updating...
+                                </>
+                            ) : `Update ${librariesActiveTab} Libraries`}
+                        </Button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+};
+
+export default AdminprofileSettings;

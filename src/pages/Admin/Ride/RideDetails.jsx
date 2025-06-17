@@ -992,7 +992,7 @@ const RideDetails = () => {
         <StatCard label="All Riders" icon={<Users />} value={riderStats.total} color="blue" />
         <StatCard label="Online Riders" icon={<UserCheck />} value={riderStats.active} color="green" />
         <StatCard label="Verified Riders" icon={<ShieldCheck />} value={riderStats.verified} color="blue" />
-        <StatCard className="bg-gray-300" label="Pending Riders" icon={<Clock />} value={riderStats.unverified} color="brown" />
+        <StatCard className="bg-gray-300" label="Unverified Riders" icon={<Clock />} value={riderStats.unverified} color="brown" />
         <StatCard label="Deleted Riders" icon={<UserMinus />} value={riderStats.deleted} color="red" />
       </div>
       <div className="bg-white shadow-md rounded-lg p-4 pb-0">
