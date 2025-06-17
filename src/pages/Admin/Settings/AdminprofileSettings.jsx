@@ -143,6 +143,12 @@ const AdminprofileSettings = () => {
             });
 
             toast.success('Contact information updated successfully');
+            
+            // Add a small delay to ensure server has processed the update
+            setTimeout(() => {
+                fetchAdminSettings();
+            }, 500);
+            
         } catch (error) {
             console.error('Error updating contact info:', error);
             toast.error(error.response?.data?.message || 'Failed to update contact information');
@@ -177,8 +183,13 @@ const AdminprofileSettings = () => {
 
             await apiRequest('POST', '/about', data);
 
-            // await apiRequest('POST', '/about', data);
             toast.success(`${privacyActiveTab} privacy policy updated successfully`);
+            
+            // Add a small delay to ensure server has processed the update
+            setTimeout(() => {
+                fetchAdminSettings();
+            }, 500);
+            
         } catch (error) {
             console.error('Error updating privacy policy:', error);
             toast.error(error.response?.data?.message || `Failed to update ${privacyActiveTab} privacy policy`);
@@ -207,6 +218,12 @@ const AdminprofileSettings = () => {
 
             await apiRequest('POST', '/about', data);
             toast.success(`${termsActiveTab} terms and conditions updated successfully`);
+            
+            // Add a small delay to ensure server has processed the update
+            setTimeout(() => {
+                fetchAdminSettings();
+            }, 500);
+            
         } catch (error) {
             console.error('Error updating terms and conditions:', error);
             toast.error(error.response?.data?.message || `Failed to update ${termsActiveTab} terms and conditions`);
@@ -215,13 +232,7 @@ const AdminprofileSettings = () => {
         }
     };
 
-    if (initialLoading) {
-        return (
-            <div className="flex justify-center items-center min-h-64">
-                <BeatLoader color="#3b82f6" size={12} />
-            </div>
-        );
-    }
+    // Libraries handlers
     const handleLibrariesChange = (data) => {
         setLibrariesContent(prev => ({
             ...prev,
@@ -242,6 +253,12 @@ const AdminprofileSettings = () => {
 
             await apiRequest('POST', '/about', data);
             toast.success(`${librariesActiveTab} open source libraries updated successfully`);
+            
+            // Add a small delay to ensure server has processed the update
+            setTimeout(() => {
+                fetchAdminSettings();
+            }, 500);
+            
         } catch (error) {
             console.error('Error updating open source libraries:', error);
             toast.error(error.response?.data?.message || `Failed to update ${librariesActiveTab} open source libraries`);
@@ -249,6 +266,14 @@ const AdminprofileSettings = () => {
             setLibrariesLoading(false);
         }
     };
+
+    if (initialLoading) {
+        return (
+            <div className="flex justify-center items-center min-h-64">
+                <BeatLoader color="#3b82f6" size={12} />
+            </div>
+        );
+    }
 
     return (
         <div className="p-6 space-y-8">
@@ -309,10 +334,9 @@ const AdminprofileSettings = () => {
                 </form>
             </div>
 
-
+            {/* Privacy Policy Form */}
             <div className="bg-white p-6 rounded-lg shadow-sm border">
                 <h3 className="text-xl font-semibold mb-4">Privacy Policy</h3>
-
 
                 <div className="mb-4">
                     <div className="border-b border-gray-200">
@@ -379,7 +403,6 @@ const AdminprofileSettings = () => {
             <div className="bg-white p-6 rounded-lg shadow-sm border">
                 <h3 className="text-xl font-semibold mb-4">Terms and Conditions</h3>
 
-                {/* Terms Tabs */}
                 <div className="mb-4">
                     <div className="border-b border-gray-200">
                         <nav className="-mb-px flex space-x-8">
@@ -440,24 +463,31 @@ const AdminprofileSettings = () => {
                     </div>
                 </form>
             </div>
+
+            {/* Open Source Libraries Form */}
             <div className="bg-white p-6 rounded-lg shadow-sm border">
-                <div className="border-b border-gray-200">
-                    <nav className="-mb-px flex space-x-8">
-                        {userTypes.map((type) => (
-                            <button
-                                key={type}
-                                type="button"
-                                onClick={() => setLibrariesActiveTab(type)}
-                                className={`py-2 px-1 border-b-2 font-medium text-sm capitalize ${librariesActiveTab === type
-                                    ? 'border-orange-500 text-orange-600'
-                                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                                    }`}
-                            >
-                                {type}
-                            </button>
-                        ))}
-                    </nav>
+                <h3 className="text-xl font-semibold mb-4">Open Source Libraries</h3>
+
+                <div className="mb-4">
+                    <div className="border-b border-gray-200">
+                        <nav className="-mb-px flex space-x-8">
+                            {userTypes.map((type) => (
+                                <button
+                                    key={type}
+                                    type="button"
+                                    onClick={() => setLibrariesActiveTab(type)}
+                                    className={`py-2 px-1 border-b-2 font-medium text-sm capitalize ${librariesActiveTab === type
+                                        ? 'border-orange-500 text-orange-600'
+                                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                        }`}
+                                >
+                                    {type}
+                                </button>
+                            ))}
+                        </nav>
+                    </div>
                 </div>
+
                 <form onSubmit={handleLibrariesSubmit} className="space-y-4">
                     <div>
                         <label className="block text-sm font-medium mb-2">
