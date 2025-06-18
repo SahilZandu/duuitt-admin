@@ -71,6 +71,8 @@ const RideDetails = () => {
     gst: true,
     customerName: true,
     customerPhone: true,
+    feedback:true,
+    rating_to_rider:true
   });
   const calculateRiderStats = (riders) => {
     const stats = {
@@ -488,6 +490,7 @@ const RideDetails = () => {
       },
       width: "160px",
     },
+    
     
 
     {
@@ -935,6 +938,52 @@ const RideDetails = () => {
       width: "150px",
     },
     {
+      id: "rating_to_rider",
+      name: "Rating ",
+      cell: (row) => {
+        const rating = parseInt(row.rating_to_rider) || 0;
+        const fullStars = Math.min(rating, 5); // Ensure max 5
+        const emptyStars = 5 - fullStars;
+
+        const stars = [];
+
+        for (let i = 0; i < fullStars; i++) {
+          stars.push(
+            <svg key={`full-${i}`} className="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20">
+              <path d="M10 15l-5.878 3.09L5.64 12.18.763 7.91l6.386-.927L10 1l2.851 5.983 6.386.927-4.877 4.27 1.518 5.91z" />
+            </svg>
+          );
+        }
+
+        for (let i = 0; i < emptyStars; i++) {
+          stars.push(
+            <svg key={`empty-${i}`} className="w-5 h-5 text-gray-300" viewBox="0 0 20 20">
+              <path d="M10 15l-5.878 3.09L5.64 12.18.763 7.91l6.386-.927L10 1l2.851 5.983 6.386.927-4.877 4.27 1.518 5.91z" />
+            </svg>
+          );
+        }
+
+        return <div className="flex">{stars}</div>;
+      },
+      width: "160px",
+    },
+    {
+      id: "feedback",
+      name: "Given Feedback",
+      width: "200px",
+      cell: (row) => (
+        <div className="tooltip-container">
+          <span className="tooltip-text">
+            {row.rider_feedback?.slice(0, 25) || "N/A"}
+            {row.rider_feedback?.length > 25 ? "..." : ""}
+          </span>
+          <span className="tooltip-content">
+            {row.rider_feedback || "N/A"}
+          </span>
+        </div>
+      ),
+    },
+    {
       id: "order_status",
       name: "Status",
       cell: (row) => renderStatus(row.status || "pending"),
@@ -942,6 +991,7 @@ const RideDetails = () => {
       width: "150px",
       center: true,
     },
+    
   ];
   const riderOptions = [
     { value: 'all', label: 'All Riders' },

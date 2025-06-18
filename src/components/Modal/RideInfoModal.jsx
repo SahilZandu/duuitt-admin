@@ -92,7 +92,8 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                 if (!documentData.profile) return "Profile image is required.";
                 break;
             case "vehicle_info":
-                if (!documentData.vehicle_info) return "Vehicle info is required.";
+                console.log(documentData, 'this is the document data');
+                if (!documentData.vehicleDetails) return "Vehicle info is required.";
                 break;
             case "vehicle_license":
                 if (!documentData.licenseNumber) return "License number is required.";
