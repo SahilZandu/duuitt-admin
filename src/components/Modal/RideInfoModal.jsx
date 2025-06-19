@@ -177,13 +177,14 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
 
                     if (!documentData.vehicleDetails?.vehicle_number) {
                         errors.push("Vehicle number is required.");
-                    } else if (
-                        !validationPatterns.vehicleNumber.test(
-                            documentData.vehicleDetails.vehicle_number.replace(/\s+/g, '').toUpperCase()
-                        )
-                    ) {
-                        errors.push("Invalid vehicle number format (e.g., MH12AB1234).");
                     }
+                    // } else if (
+                    //     !validationPatterns.vehicleNumber.test(
+                    //         documentData.vehicleDetails.vehicle_number.replace(/\s+/g, '').toUpperCase()
+                    //     )
+                    // ) {
+                    //     errors.push("Invalid vehicle number format (e.g., MH12AB1234).");
+                    // }
                     break;
 
 
@@ -208,19 +209,20 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                 case "aadhar":
                     if (!documentData.aadharDetails?.aadhar_number) {
                         errors.push("Aadhar number is required.");
-                    } else if (!validationPatterns.aadhar.test(documentData.aadharDetails.aadhar_number.replace(/\s/g, ''))) {
-                        errors.push("Invalid Aadhar number format.");
                     }
+                    // } else if (!validationPatterns.aadhar.test(documentData.aadharDetails.aadhar_number.replace(/\s/g, ''))) {
+                    //     errors.push("Invalid Aadhar number format.");
+                    // }
                     validateFile(documentData.aadharImageFront, "Aadhar front image");
                     validateFile(documentData.aadharImageBack, "Aadhar back image");
 
-                    if (documentData.aadharImageFront instanceof File) {
-                        const text = await extractTextFromImage(documentData.aadharImageFront);
-                        const aadharNo = documentData.aadharDetails.aadhar_number.replace(/\s/g, '');
-                        if (text && !text.replace(/\s/g, '').includes(aadharNo)) {
-                            errors.push("Aadhar number mismatch with image.");
-                        }
-                    }
+                    // if (documentData.aadharImageFront instanceof File) {
+                    //     const text = await extractTextFromImage(documentData.aadharImageFront);
+                    //     const aadharNo = documentData.aadharDetails.aadhar_number.replace(/\s/g, '');
+                    //     if (text && !text.replace(/\s/g, '').includes(aadharNo)) {
+                    //         errors.push("Aadhar number mismatch with image.");
+                    //     }
+                    // }
                     break;
 
                 case "pan":
@@ -228,17 +230,18 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
 
                     if (!documentData.panDetails?.pan_number) {
                         errors.push("PAN number is required.");
-                    } else if (!validationPatterns.pan.test(documentData.panDetails.pan_number)) {
-                        errors.push("Invalid PAN number format.");
                     }
+                    // } else if (!validationPatterns.pan.test(documentData.panDetails.pan_number)) {
+                    //     errors.push("Invalid PAN number format.");
+                    // }
                     validateFile(documentData.panImageFront, "PAN image");
 
-                    if (documentData.panImageFront instanceof File) {
-                        const text = await extractTextFromImage(documentData.panImageFront);
-                        if (text && !text.toUpperCase().includes(documentData.panDetails.pan_number.toUpperCase())) {
-                            errors.push("PAN number mismatch with image.");
-                        }
-                    }
+                    // if (documentData.panImageFront instanceof File) {
+                    //     const text = await extractTextFromImage(documentData.panImageFront);
+                    //     if (text && !text.toUpperCase().includes(documentData.panDetails.pan_number.toUpperCase())) {
+                    //         errors.push("PAN number mismatch with image.");
+                    //     }
+                    // }
                     break;
 
                 case "rc":
@@ -253,13 +256,13 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                     validateFile(documentData.rcImageFront, "RC front image");
                     validateFile(documentData.rcImageBack, "RC back image");
 
-                    if (documentData.rcImageFront instanceof File) {
-                        const text = await extractTextFromImage(documentData.rcImageFront);
-                        const regNum = documentData.rcDetails.registration_number?.replace(/\s/g, '').toUpperCase();
-                        if (text && !text.replace(/\s/g, '').toUpperCase().includes(regNum)) {
-                            errors.push("Registration number mismatch with image.");
-                        }
-                    }
+                    // if (documentData.rcImageFront instanceof File) {
+                    //     const text = await extractTextFromImage(documentData.rcImageFront);
+                    //     const regNum = documentData.rcDetails.registration_number?.replace(/\s/g, '').toUpperCase();
+                    //     if (text && !text.replace(/\s/g, '').toUpperCase().includes(regNum)) {
+                    //         errors.push("Registration number mismatch with image.");
+                    //     }
+                    // }
                     break;
 
                 case "vehicle_insurance":
