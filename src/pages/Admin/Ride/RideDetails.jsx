@@ -689,31 +689,31 @@ const RideDetails = () => {
       width: "180px",
       center: true,
     },
-    {
-      id: "pcc",
-      name: "Police Verification",
-      cell: (row) => {
-        return (
-          <div className="flex items-center gap-2">
-            {row.pcc ? (
-              <>
-                <div>{renderStatus(row.pcc.status)}</div>
-                <Icon
-                  path={mdiPencil}
-                  size={0.8}
-                  className="text-blue-500 cursor-pointer"
-                  onClick={() => openModal(row, row.pcc, "pcc")}
-                />
-              </>
-            ) : (
-              <span className="text-gray-500">Not Uploaded</span>
-            )}
-          </div>
-        );
-      },
-      width: "180px",
-      center: true,
-    },
+    // {
+    //   id: "pcc",
+    //   name: "Police Verification",
+    //   cell: (row) => {
+    //     return (
+    //       <div className="flex items-center gap-2">
+    //         {row.pcc ? (
+    //           <>
+    //             <div>{renderStatus(row.pcc.status)}</div>
+    //             <Icon
+    //               path={mdiPencil}
+    //               size={0.8}
+    //               className="text-blue-500 cursor-pointer"
+    //               onClick={() => openModal(row, row.pcc, "pcc")}
+    //             />
+    //           </>
+    //         ) : (
+    //           <span className="text-gray-500">Not Uploaded</span>
+    //         )}
+    //       </div>
+    //     );
+    //   },
+    //   width: "180px",
+    //   center: true,
+    // },
     {
       id: "bank_detail",
       name: "Bank Details",
