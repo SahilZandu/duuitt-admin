@@ -10,6 +10,7 @@ import Switcher from '@/components/Switcher/Switcher';
 const AppFeedBacks = () => {
   const navigate = useNavigate();
   const [feedbacks, setFeedbacks] = useState([]);
+  const [feedbacksCount, setFeedbacksCount] = useState([]);
   const [filteredFeedbacks, setFilteredFeedbacks] = useState([]);
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState('customer');
@@ -28,6 +29,8 @@ const AppFeedBacks = () => {
       if (response.data) {
         const { data, total } = response.data.data;
         setFeedbacks(data);
+        console.log('thsibis the count of data', response)
+        setFeedbacksCount(response.data.data.total);
         setFilteredFeedbacks(data);
         setTotalRows(total); // total count from server
       } else {
@@ -264,19 +267,19 @@ const AppFeedBacks = () => {
       id: 'customer',
       label: 'Customer Feedbacks',
       icon: mdiAccount,
-      count: activeTab === 'customer' ? feedbacks.length : 0
+      count: activeTab === 'customer' ? feedbacksCount : 0
     },
     {
       id: 'rider',
       label: 'Rider Feedbacks',
       icon: mdiMotorbike,
-      count: activeTab === 'rider' ? feedbacks.length : 0
+      count: activeTab === 'rider' ? feedbacksCount : 0
     },
     {
       id: 'vendor',
       label: 'Vendor Feedbacks',
       icon: mdiStore,
-      count: activeTab === 'vendor' ? feedbacks.length : 0
+      count: activeTab === 'vendor' ? feedbacksCount : 0
     },
   ];
 

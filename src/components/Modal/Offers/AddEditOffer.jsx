@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '@mdi/react';
-import { mdiClose, mdiPlus, mdiTrashCan } from '@mdi/js';
+import { mdiClose, mdiPlus, mdiTrashCan, mdiTag, mdiPercent, mdiCalendar, mdiStore } from '@mdi/js';
+
 import apiRequest from '../../../lib/utils/apiInstance';
 import { toast } from 'react-toastify';
 
@@ -171,304 +172,341 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id,
                     Add Coupon
                 </h2>
 
-                <form onSubmit={handleSubmit}>
-                    <div className="grid md:grid-cols-2 grid-cols-1 gap-5">
-                        <div>
-                            <label className="block py-1 text-sm font-semibold">Name</label>
-                            <input
-                                type="text"
-                                name="title"
-                                value={offerData.title}
-                                onChange={handleChange}
-                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
-                            />
-                            {errors.title && <p className="text-red-500 text-sm">{errors.title}</p>}
-                        </div>
-                        <div>
-                            <label className="block py-1 text-sm font-semibold">Description</label>
-                            <input
-                                type="text"
-                                name="description"
-                                value={offerData.description}
-                                onChange={handleChange}
-                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
-                            />
-                            {errors.description && <p className="text-red-500 text-sm">{errors.description}</p>}
-                        </div>
-                        <div>
-                            <label className="block py-1 text-sm font-semibold">Referral Code</label>
-                            <input
-                                type="text"
-                                name="referral_code"
-                                value={offerData.referral_code}
-                                onChange={handleChange}
-                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
-                            />
-                            {errors.referral_code && <p className="text-red-500 text-sm">{errors.referral_code}</p>}
-                        </div>
-                        <div>
-                            <label className="block py-1 text-sm font-semibold">Discount Type</label>
-                            <select
-                                name="discount_type"
-                                value={offerData.discount_type}
-                                onChange={handleChange}
-                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
-                            >
-                                <option value="">Select Type</option>
-                                <option value="percentage">Percentage</option>
-                                <option value="price">Amount</option>
-                            </select>
-                            {errors.discount_type && <p className="text-red-500 text-sm">{errors.discount_type}</p>}
-                        </div>
-                        <div>
-                            <label className="block py-1 text-sm font-semibold">Discount Value</label>
-                            <input
-                                type="number"
-                                name="discount_price"
-                                value={offerData.discount_price}
-                                onChange={handleChange}
-                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
-                            />
-                            {errors.discount_price && <p className="text-red-500 text-sm">{errors.discount_price}</p>}
-                        </div>
-                        <div>
-                            <label className="block py-1 text-sm font-semibold">Coupon End Date/Time</label>
-                            <input
-                                type="datetime-local"
-                                name="expiresAt"
-                                value={offerData.expiresAt}
-                                onChange={handleChange}
-                                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
-                            />
-                            {errors.expiresAt && <p className="text-red-500 text-sm">{errors.expiresAt}</p>}
-                        </div>
-                        <div className="flex flex-col">
-                            <label
-                                htmlFor="is_vendor_specific"
-                                className="block text-sm font-medium text-gray-700"
-                            >
-                                Is Vendor Specific
-                            </label>
-                            <div className="flex items-center mt-4 gap-[10px]">
-                                <div
-                                    className={`w-16 h-8 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-300 ${offerData.is_vendor_specific ? "bg-green-500" : "bg-gray-300"}`}
-                                    onClick={() => setofferData({ ...offerData, is_vendor_specific: !offerData.is_vendor_specific })}
-                                >
-                                    <div
-                                        className={`w-6 h-6 bg-white rounded-full shadow-md transform duration-300 ${offerData.is_vendor_specific ? "translate-x-8" : "translate-x-0"}`}
-                                    ></div>
+                <form onSubmit={handleSubmit} className="space-y-8">
+                        {/* Basic Information Section */}
+                        <div className="space-y-6">
+                            <div className="flex items-center gap-2 pb-2 border-b border-gray-200">
+                                <Icon path={mdiTag} size={0.8} className="text-blue-600" />
+                                <h3 className="text-lg font-semibold text-gray-800">Basic Information</h3>
+                            </div>
+                            
+                            <div className="grid md:grid-cols-2 gap-6">
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-semibold text-gray-700">Coupon Name</label>
+                                    <input
+                                        type="text"
+                                        name="title"
+                                        value={offerData.title}
+                                        onChange={handleChange}
+                                        placeholder="Enter coupon name..."
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                                    />
+                                    {errors.title && <p className="text-red-500 text-sm flex items-center gap-1">
+                                        <span className="w-1 h-1 bg-red-500 rounded-full"></span>
+                                        {errors.title}
+                                    </p>}
+                                </div>
+
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-semibold text-gray-700">Description</label>
+                                    <input
+                                        type="text"
+                                        name="description"
+                                        value={offerData.description}
+                                        onChange={handleChange}
+                                        placeholder="Brief description of the offer..."
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                                    />
+                                    {errors.description && <p className="text-red-500 text-sm flex items-center gap-1">
+                                        <span className="w-1 h-1 bg-red-500 rounded-full"></span>
+                                        {errors.description}
+                                    </p>}
+                                </div>
+
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-semibold text-gray-700">Referral Code</label>
+                                    <input
+                                        type="text"
+                                        name="referral_code"
+                                        value={offerData.referral_code}
+                                        onChange={handleChange}
+                                        placeholder="e.g., SAVE20NOW"
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 font-mono"
+                                    />
+                                    {errors.referral_code && <p className="text-red-500 text-sm flex items-center gap-1">
+                                        <span className="w-1 h-1 bg-red-500 rounded-full"></span>
+                                        {errors.referral_code}
+                                    </p>}
+                                </div>
+
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-semibold text-gray-700">Expiry Date & Time</label>
+                                    <div className="relative">
+                                        <input
+                                            type="datetime"
+                                            name="expiresAt"
+                                            value={offerData.expiresAt}
+                                            onChange={handleChange}
+                                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                                        />
+                                        <Icon path={mdiCalendar} size={0.8} className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                                    </div>
+                                    {errors.expiresAt && <p className="text-red-500 text-sm flex items-center gap-1">
+                                        <span className="w-1 h-1 bg-red-500 rounded-full"></span>
+                                        {errors.expiresAt}
+                                    </p>}
                                 </div>
                             </div>
                         </div>
-                        {offerData.is_vendor_specific && (
-                            <div>
-                                <label className="block py-1 text-sm font-semibold">Select Vendor</label>
-                                <select
-                                    name="vendor_id"
-                                    value={offerData.vendor_id}
-                                    onChange={handleChange}
-                                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
-                                >
-                                    <option value="">Select Vendor</option>
-                                    {vendorsData.map((vendor) => (
-                                        <option key={vendor._id} value={vendor._id}>
-                                            {vendor.name}
-                                        </option>
+
+                        {/* Discount Settings Section */}
+                        <div className="space-y-6">
+                            <div className="flex items-center gap-2 pb-2 border-b border-gray-200">
+                                <Icon path={mdiPercent} size={0.8} className="text-green-600" />
+                                <h3 className="text-lg font-semibold text-gray-800">Discount Settings</h3>
+                            </div>
+                            
+                            <div className="grid md:grid-cols-2 gap-6">
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-semibold text-gray-700">Discount Type</label>
+                                    <select
+                                        name="discount_type"
+                                        value={offerData.discount_type}
+                                        onChange={handleChange}
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white"
+                                    >
+                                        <option value="">Select discount type</option>
+                                        <option value="percentage">Percentage (%)</option>
+                                        <option value="price">Fixed Amount (₹)</option>
+                                    </select>
+                                    {errors.discount_type && <p className="text-red-500 text-sm flex items-center gap-1">
+                                        <span className="w-1 h-1 bg-red-500 rounded-full"></span>
+                                        {errors.discount_type}
+                                    </p>}
+                                </div>
+
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-semibold text-gray-700">
+                                        Discount Value {offerData.discount_type === 'percentage' ? '(%)' : '(₹)'}
+                                    </label>
+                                    <input
+                                        type="number"
+                                        name="discount_price"
+                                        value={offerData.discount_price}
+                                        onChange={handleChange}
+                                        placeholder={offerData.discount_type === 'percentage' ? '20' : '500'}
+                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                                    />
+                                    {errors.discount_price && <p className="text-red-500 text-sm flex items-center gap-1">
+                                        <span className="w-1 h-1 bg-red-500 rounded-full"></span>
+                                        {errors.discount_price}
+                                    </p>}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Vendor & Status Settings */}
+                        <div className="space-y-6">
+                            <div className="flex items-center gap-2 pb-2 border-b border-gray-200">
+                                <Icon path={mdiStore} size={0.8} className="text-purple-600" />
+                                <h3 className="text-lg font-semibold text-gray-800">Vendor & Status Settings</h3>
+                            </div>
+                            
+                            <div className="grid md:grid-cols-2 gap-6">
+                                <div className="space-y-4">
+                                    <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                        <div>
+                                            <h4 className="font-semibold text-gray-800">Vendor Specific</h4>
+                                            <p className="text-sm text-gray-600">Limit this coupon to a specific vendor</p>
+                                        </div>
+                                        <div
+                                            className={`w-16 h-8 flex items-center rounded-full p-1 cursor-pointer transition-all duration-300 ${
+                                                offerData.is_vendor_specific ? "bg-gradient-to-r from-blue-500 to-purple-500" : "bg-gray-300"
+                                            }`}
+                                            onClick={() => setofferData({ ...offerData, is_vendor_specific: !offerData.is_vendor_specific })}
+                                        >
+                                            <div
+                                                className={`w-6 h-6 bg-white rounded-full shadow-md transform transition-all duration-300 ${
+                                                    offerData.is_vendor_specific ? "translate-x-8" : "translate-x-0"
+                                                }`}
+                                            ></div>
+                                        </div>
+                                    </div>
+
+                                    {offerData.is_vendor_specific && (
+                                        <div className="space-y-2">
+                                            <label className="block text-sm font-semibold text-gray-700">Select Vendor</label>
+                                            <select
+                                                name="vendor_id"
+                                                value={offerData.vendor_id}
+                                                onChange={handleChange}
+                                                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white"
+                                            >
+                                                <option value="">Choose a vendor</option>
+                                                {vendorsData.map((vendor) => (
+                                                    <option key={vendor._id} value={vendor._id}>
+                                                        {vendor.name}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                            {errors.vendor_id && <p className="text-red-500 text-sm flex items-center gap-1">
+                                                <span className="w-1 h-1 bg-red-500 rounded-full"></span>
+                                                {errors.vendor_id}
+                                            </p>}
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                    <div>
+                                        <h4 className="font-semibold text-gray-800">Coupon Status</h4>
+                                        <p className="text-sm text-gray-600">Enable or disable this coupon</p>
+                                    </div>
+                                    <div
+                                        className={`w-16 h-8 flex items-center rounded-full p-1 cursor-pointer transition-all duration-300 ${
+                                            offerData.status ? "bg-gradient-to-r from-green-500 to-emerald-500" : "bg-gray-300"
+                                        }`}
+                                        onClick={() => setofferData({ ...offerData, status: !offerData.status })}
+                                    >
+                                        <div
+                                            className={`w-6 h-6 bg-white rounded-full shadow-md transform transition-all duration-300 ${
+                                                offerData.status ? "translate-x-8" : "translate-x-0"
+                                            }`}
+                                        ></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Usage Conditions Section */}
+                        <div className="space-y-6">
+                            <div className="flex items-center gap-2 pb-2 border-b border-gray-200">
+                                <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
+                                <h3 className="text-lg font-semibold text-gray-800">Usage Conditions</h3>
+                            </div>
+                            
+                            <div className="grid md:grid-cols-2 gap-6">
+                                {/* Checkboxes */}
+                                <div className="space-y-4">
+                                    {[
+                                        { key: 'new_users_only', label: 'New Users Only', desc: 'Only for first-time customers' },
+                                        { key: 'first_order_of_day', label: 'First Order of Day', desc: 'One use per day per user' },
+                                        { key: 'one_time_per_user', label: 'One-Time Use', desc: 'Single use per customer' },
+                                        { key: 'delivery_only', label: 'Delivery Only', desc: 'Valid for delivery orders' },
+                                        { key: 'pickup_only', label: 'Pickup Only', desc: 'Valid for pickup orders' }
+                                    ].map((condition) => (
+                                        <div key={condition.key} className="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors">
+                                            <input
+                                                type="checkbox"
+                                                checked={offerData.usage_conditions[condition.key]}
+                                                onChange={() =>
+                                                    setofferData(prev => ({
+                                                        ...prev,
+                                                        usage_conditions: {
+                                                            ...prev.usage_conditions,
+                                                            [condition.key]: !prev.usage_conditions[condition.key]
+                                                        }
+                                                    }))
+                                                }
+                                                className="mt-1 w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                                            />
+                                            <div>
+                                                <label className="font-medium text-gray-800">{condition.label}</label>
+                                                <p className="text-sm text-gray-600">{condition.desc}</p>
+                                            </div>
+                                        </div>
                                     ))}
-                                </select>
-                                {errors.vendor_id && <p className="text-red-500 text-sm">{errors.vendor_id}</p>}
-                            </div>
-                        )}
-                        <div className="flex flex-col">
-                            <label
-                                htmlFor="status"
-                                className="block text-sm font-medium text-gray-700"
-                            >
-                                Inactive/Active
-                            </label>
-                            <div className="flex items-center mt-4 gap-[10px]">
-                                <div
-                                    className={`w-16 h-8 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-300 ${offerData.status ? "bg-green-500" : "bg-gray-300"}`}
-                                    onClick={() => setofferData({ ...offerData, status: !offerData.status })}
-                                >
-                                    <div
-                                        className={`w-6 h-6 bg-white rounded-full shadow-md transform duration-300 ${offerData.status ? "translate-x-8" : "translate-x-0"}`}
-                                    ></div>
+                                </div>
+
+                                {/* Additional Fields */}
+                                <div className="space-y-4">
+                                    <div className="space-y-2">
+                                        <label className="block text-sm font-semibold text-gray-700">Minimum Order Value (₹)</label>
+                                        <input
+                                            type="number"
+                                            value={offerData.usage_conditions.min_order_value}
+                                            onChange={(e) =>
+                                                setofferData(prev => ({
+                                                    ...prev,
+                                                    usage_conditions: {
+                                                        ...prev.usage_conditions,
+                                                        min_order_value: e.target.value
+                                                    }
+                                                }))
+                                            }
+                                            placeholder="e.g., 500"
+                                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                                        />
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <label className="block text-sm font-semibold text-gray-700">Specific Category</label>
+                                        <select
+                                            value={offerData.usage_conditions.specific_category}
+                                            onChange={(e) =>
+                                                setofferData(prev => ({
+                                                    ...prev,
+                                                    usage_conditions: {
+                                                        ...prev.usage_conditions,
+                                                        specific_category: e.target.value
+                                                    }
+                                                }))
+                                            }
+                                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white"
+                                        >
+                                            <option value="">All categories</option>
+                                            {dishCategories.map((cat) => (
+                                                <option key={cat._id} value={cat._id}>{cat.name}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <label className="block text-sm font-semibold text-gray-700">Valid From</label>
+                                        <input
+                                            type="datetime-local"
+                                            value={offerData.usage_conditions.time_window_start}
+                                            onChange={(e) =>
+                                                setofferData(prev => ({
+                                                    ...prev,
+                                                    usage_conditions: {
+                                                        ...prev.usage_conditions,
+                                                        time_window_start: e.target.value
+                                                    }
+                                                }))
+                                            }
+                                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                                        />
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <label className="block text-sm font-semibold text-gray-700">Valid Until</label>
+                                        <input
+                                            type="datetime-local"
+                                            value={offerData.usage_conditions.time_window_end}
+                                            onChange={(e) =>
+                                                setofferData(prev => ({
+                                                    ...prev,
+                                                    usage_conditions: {
+                                                        ...prev.usage_conditions,
+                                                        time_window_end: e.target.value
+                                                    }
+                                                }))
+                                            }
+                                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                                        />
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <h3 className="text-md font-semibold col-span-2">Coupon Use Conditions</h3>
 
-                    <div className="flex items-center gap-2">
-                        <input
-                            type="checkbox"
-                            checked={offerData.usage_conditions.new_users_only}
-                            onChange={() =>
-                                setofferData(prev => ({
-                                    ...prev,
-                                    usage_conditions: {
-                                        ...prev.usage_conditions,
-                                        new_users_only: !prev.usage_conditions.new_users_only
-                                    }
-                                }))
-                            }
-                        />
-                        <label>New Users Only</label>
-                    </div>
-
-                    <div>
-                        <label className="block py-1 text-sm font-semibold">Min Order Value (₹)</label>
-                        <input
-                            type="number"
-                            value={offerData.usage_conditions.min_order_value}
-                            onChange={(e) =>
-                                setofferData(prev => ({
-                                    ...prev,
-                                    usage_conditions: {
-                                        ...prev.usage_conditions,
-                                        min_order_value: e.target.value
-                                    }
-                                }))
-                            }
-                            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
-                        />
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                        <input
-                            type="checkbox"
-                            checked={offerData.usage_conditions.first_order_of_day}
-                            onChange={() =>
-                                setofferData(prev => ({
-                                    ...prev,
-                                    usage_conditions: {
-                                        ...prev.usage_conditions,
-                                        first_order_of_day: !prev.usage_conditions.first_order_of_day
-                                    }
-                                }))
-                            }
-                        />
-                        <label>First Order of the Day</label>
-                    </div>
-
-                    <div>
-                        <label className="block py-1 text-sm font-semibold">Specific Category</label>
-                        <select
-                            value={offerData.usage_conditions.specific_category}
-                            onChange={(e) =>
-                                setofferData(prev => ({
-                                    ...prev,
-                                    usage_conditions: {
-                                        ...prev.usage_conditions,
-                                        specific_category: e.target.value
-                                    }
-                                }))
-                            }
-                            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
-                        >
-                            <option value="">None</option>
-                            {dishCategories.map((cat) => (
-                                <option key={cat._id} value={cat._id}>{cat.name}</option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                        <input
-                            type="checkbox"
-                            checked={offerData.usage_conditions.one_time_per_user}
-                            onChange={() =>
-                                setofferData(prev => ({
-                                    ...prev,
-                                    usage_conditions: {
-                                        ...prev.usage_conditions,
-                                        one_time_per_user: !prev.usage_conditions.one_time_per_user
-                                    }
-                                }))
-                            }
-                        />
-                        <label>One-Time Use Per User</label>
-                    </div>
-
-                    <div>
-                        <label className="block py-1 text-sm font-semibold">Valid From (Time Window)</label>
-                        <input
-                            type="datetime-local"
-                            value={offerData.usage_conditions.time_window_start}
-                            onChange={(e) =>
-                                setofferData(prev => ({
-                                    ...prev,
-                                    usage_conditions: {
-                                        ...prev.usage_conditions,
-                                        time_window_start: e.target.value
-                                    }
-                                }))
-                            }
-                            className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
-                        />
-                    </div>
-
-                    <div>
-                        <label className="block py-1 text-sm font-semibold">Valid Until</label>
-                        <input
-                            type="datetime-local"
-                            value={offerData.usage_conditions.time_window_end}
-                            onChange={(e) =>
-                                setofferData(prev => ({
-                                    ...prev,
-                                    usage_conditions: {
-                                        ...prev.usage_conditions,
-                                        time_window_end: e.target.value
-                                    }
-                                }))
-                            }
-                            className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
-                        />
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                        <input
-                            type="checkbox"
-                            checked={offerData.usage_conditions.delivery_only}
-                            onChange={() =>
-                                setofferData(prev => ({
-                                    ...prev,
-                                    usage_conditions: {
-                                        ...prev.usage_conditions,
-                                        delivery_only: !prev.usage_conditions.delivery_only
-                                    }
-                                }))
-                            }
-                        />
-                        <label>Delivery Only</label>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                        <input
-                            type="checkbox"
-                            checked={offerData.usage_conditions.pickup_only}
-                            onChange={() =>
-                                setofferData(prev => ({
-                                    ...prev,
-                                    usage_conditions: {
-                                        ...prev.usage_conditions,
-                                        pickup_only: !prev.usage_conditions.pickup_only
-                                    }
-                                }))
-                            }
-                        />
-                        <label>Pickup Only</label>
-                    </div>
-
-
-                    <button
-                        type="submit"
-                        className="mt-6 mb-4 px-4 float-end bg-blue-500 text-white py-2 rounded-md hover:bg-blue-600 transition"
-                    >
-                        {editData ? "Update Coupon" : "Add Coupon"}
-                    </button>
-                </form>
+                        {/* Action Buttons */}
+                        <div className="flex items-center justify-end gap-4 pt-6 border-t border-gray-200">
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all duration-200 font-medium"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                className="px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all duration-200 font-medium shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+                            >
+                                {editData ? "Update Coupon" : "Create Coupon"}
+                            </button>
+                        </div>
+                    </form>
             </div>
         </div>
     );
