@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => {
 
     const [status, setStatus] = useState("pending");
+    const [reason, setReason] = useState("");
     const [validationErrors, setValidationErrors] = useState([]);
     const [isValidating, setIsValidating] = useState(false);
     const [documentData, setDocumentData] = useState({
@@ -72,19 +73,8 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
 
     const extractTextFromImage = async (file) => {
         try {
-
             console.log('OCR extraction needed for:', file.name);
             return "";
-
-            // Example with Tesseract.js (you'd need to install it):
-            // const { createWorker } = require('tesseract.js');
-            // const worker = createWorker();
-            // await worker.load();
-            // await worker.loadLanguage('eng');
-            // await worker.initialize('eng');
-            // const { data: { text } } = await worker.recognize(file);
-            // await worker.terminate();
-            // return text;
         } catch (error) {
             console.error('OCR extraction failed:', error);
             return "";
@@ -100,6 +90,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
         if (!user || !docType) return;
 
         setStatus(user?.[docType]?.status || "pending");
+        setReason(user?.[docType]?.reason || "");
 
         const newData = { ...documentData };
         switch (docType) {
@@ -165,7 +156,6 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
             switch (docType) {
                 case "profile":
                     console.log(documentData, 'this is the data', docType)
-
                     validateFile(documentData.profile, "Profile image");
                     break;
 
@@ -178,15 +168,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                     if (!documentData.vehicleDetails?.vehicle_number) {
                         errors.push("Vehicle number is required.");
                     }
-                    // } else if (
-                    //     !validationPatterns.vehicleNumber.test(
-                    //         documentData.vehicleDetails.vehicle_number.replace(/\s+/g, '').toUpperCase()
-                    //     )
-                    // ) {
-                    //     errors.push("Invalid vehicle number format (e.g., MH12AB1234).");
-                    // }
                     break;
-
 
                 case "vehicle_license":
                     console.log(documentData, 'this is the data', docType)
@@ -210,19 +192,8 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                     if (!documentData.aadharDetails?.aadhar_number) {
                         errors.push("Aadhar number is required.");
                     }
-                    // } else if (!validationPatterns.aadhar.test(documentData.aadharDetails.aadhar_number.replace(/\s/g, ''))) {
-                    //     errors.push("Invalid Aadhar number format.");
-                    // }
                     validateFile(documentData.aadharImageFront, "Aadhar front image");
                     validateFile(documentData.aadharImageBack, "Aadhar back image");
-
-                    // if (documentData.aadharImageFront instanceof File) {
-                    //     const text = await extractTextFromImage(documentData.aadharImageFront);
-                    //     const aadharNo = documentData.aadharDetails.aadhar_number.replace(/\s/g, '');
-                    //     if (text && !text.replace(/\s/g, '').includes(aadharNo)) {
-                    //         errors.push("Aadhar number mismatch with image.");
-                    //     }
-                    // }
                     break;
 
                 case "pan":
@@ -231,17 +202,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                     if (!documentData.panDetails?.pan_number) {
                         errors.push("PAN number is required.");
                     }
-                    // } else if (!validationPatterns.pan.test(documentData.panDetails.pan_number)) {
-                    //     errors.push("Invalid PAN number format.");
-                    // }
                     validateFile(documentData.panImageFront, "PAN image");
-
-                    // if (documentData.panImageFront instanceof File) {
-                    //     const text = await extractTextFromImage(documentData.panImageFront);
-                    //     if (text && !text.toUpperCase().includes(documentData.panDetails.pan_number.toUpperCase())) {
-                    //         errors.push("PAN number mismatch with image.");
-                    //     }
-                    // }
                     break;
 
                 case "rc":
@@ -249,20 +210,8 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                     if (!documentData.rcDetails.expiry_date || !validateDate(documentData.rcDetails.expiry_date, 'expiry')) {
                         errors.push("Valid expiry date is required.");
                     }
-
-                    // if (!documentData.rcDetails?.registration_number) {
-                    //     errors.push("Vehicle registration number is required.");
-                    // }
                     validateFile(documentData.rcImageFront, "RC front image");
                     validateFile(documentData.rcImageBack, "RC back image");
-
-                    // if (documentData.rcImageFront instanceof File) {
-                    //     const text = await extractTextFromImage(documentData.rcImageFront);
-                    //     const regNum = documentData.rcDetails.registration_number?.replace(/\s/g, '').toUpperCase();
-                    //     if (text && !text.replace(/\s/g, '').toUpperCase().includes(regNum)) {
-                    //         errors.push("Registration number mismatch with image.");
-                    //     }
-                    // }
                     break;
 
                 case "vehicle_insurance":
@@ -275,9 +224,6 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                     break;
 
                 case "pcc":
-                    // if (!documentData.pccDetails?.certificate_number) {
-                    //     errors.push("Certificate number is required.");
-                    // }
                     if (!documentData.pccDetails.expiry_date || !validateDate(documentData.pccDetails.expiry_date, 'expiry')) {
                         errors.push("Valid expiry date is required.");
                     }
@@ -292,7 +238,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                         errors.push("IFSC code is required.");
                     }
                     break;
-
+   
                 default:
                     errors.push("Unknown document type.");
             }
@@ -310,6 +256,12 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
     const handleStatusChange = (e) => {
         const newStatus = e.target.value;
         setStatus(newStatus);
+        
+        // Clear reason if status is not declined
+        if (newStatus !== "declined") {
+            setReason("");
+        }
+        
         setDocumentData((prevData) => {
             const newData = { ...prevData };
             switch (docType) {
@@ -364,7 +316,17 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
         });
     };
 
+    const handleReasonChange = (e) => {
+        setReason(e.target.value);
+    };
+
     const handleSave = async () => {
+        // Validate that reason is provided when status is declined
+        if (status === "declined" && !reason.trim()) {
+            toast.error("Please provide a reason for declining the document");
+            return;
+        }
+
         const errorMessage = await validateDocumentData(docType, documentData);
 
         if (errorMessage) {
@@ -376,6 +338,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
             rider_id: userID,
             key: docType,
             status,
+            reason: status === "declined" ? reason : ""
         };
 
         try {
@@ -383,7 +346,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
 
             if (response?.success || response?.statusCode === 200 || response?.status === 201) {
                 toast.success(response?.message || "Status updated successfully");
-                onUpdate(userID, docType, { status });
+                onUpdate(userID, docType, { status, reason: status === "declined" ? reason : "" });
                 onClose();
             } else {
                 toast.error(response?.message || "Failed to update status");
@@ -416,6 +379,25 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                         No Image
                     </div>
                 )}
+            </div>
+        );
+    };
+
+    // Render reason field when status is declined
+    const renderReasonField = () => {
+        if (status !== "declined") return null;
+        
+        return (
+            <div className="col-span-2 mt-4">
+                <label className="block py-1 text-sm font-semibold text-red-600">Reason for Declining *</label>
+                <textarea
+                    className="w-full p-2 border border-red-300 rounded focus:border-red-500 focus:outline-none"
+                    rows="3"
+                    placeholder="Please provide a reason for declining this document..."
+                    value={reason}
+                    onChange={handleReasonChange}
+                    required
+                />
             </div>
         );
     };
@@ -455,7 +437,6 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                                 onChange={handleStatusChange}
                             >
                                 <option value="approved">Approve</option>
-                                <option value="pending">Pending</option>
                                 <option value="declined">Declined</option>
                             </select>
                         </div>
@@ -469,6 +450,8 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                                 disabled
                             />
                         </div>
+
+                        {renderReasonField()}
 
                         <div className="col-span-2">
                             <label className="block font-medium mt-2">Vehicle Type</label>
@@ -510,10 +493,10 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                             <label className="block py-1 text-sm font-semibold">Status</label>
                             <select className="w-full p-2 border rounded" value={documentData.insuranceDetails?.status || "pending"} onChange={handleStatusChange}>
                                 <option value="approved">Approve</option>
-                                <option value="pending">Pending</option>
                                 <option value="declined">Declined</option>
                             </select>
                         </div>
+                        {renderReasonField()}
                         {renderDocumentImage(documentData.insuranceImageFront, "Insurance Document (Front)")}
                     </div>
                 );
@@ -524,7 +507,6 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                             <label className="block py-1 text-sm font-semibold">Status</label>
                             <select className="w-full p-2 border rounded" value={status} onChange={handleStatusChange}>
                                 <option value="approved">Approve</option>
-                                <option value="pending">Pending</option>
                                 <option value="declined">Declined</option>
                             </select>
                         </div>
@@ -546,6 +528,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                                 disabled
                             />
                         </div>
+                        {renderReasonField()}
                         {renderDocumentImage(documentData.imageFront, "DL Front Side")}
                         {renderDocumentImage(documentData.imageBack, "DL Back Side")}
                     </div>
@@ -566,10 +549,10 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                             <label className="block py-1 text-sm font-semibold">Status</label>
                             <select className="w-full p-2 border rounded" value={documentData.aadharDetails?.status || "pending"} onChange={handleStatusChange}>
                                 <option value="approved">Approve</option>
-                                <option value="pending">Pending</option>
                                 <option value="declined">Declined</option>
                             </select>
                         </div>
+                        {renderReasonField()}
                         {renderDocumentImage(documentData.aadharImageFront, "Aadhar Front Side")}
                         {renderDocumentImage(documentData.aadharImageBack, "Aadhar Back Side")}
                     </div>
@@ -590,10 +573,10 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                             <label className="block py-1 text-sm font-semibold">Status</label>
                             <select className="w-full p-2 border rounded" value={documentData.panDetails?.status || "pending"} onChange={handleStatusChange}>
                                 <option value="approved">Approve</option>
-                                <option value="pending">Pending</option>
                                 <option value="declined">Declined</option>
                             </select>
                         </div>
+                        {renderReasonField()}
                         {renderDocumentImage(documentData.panImageFront, "PAN Front Side")}
                         {renderDocumentImage(documentData.panImageBack, "PAN Back Side")}
                     </div>
@@ -614,10 +597,10 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                             <label className="block py-1 text-sm font-semibold">Status</label>
                             <select className="w-full p-2 border rounded" value={documentData.rcDetails?.status || "pending"} onChange={handleStatusChange}>
                                 <option value="approved">Approve</option>
-                                <option value="pending">Pending</option>
                                 <option value="declined">Declined</option>
                             </select>
                         </div>
+                        {renderReasonField()}
                         {renderDocumentImage(documentData.rcImageFront, "RC Front Side")}
                         {renderDocumentImage(documentData.rcImageBack, "RC Back Side")}
                     </div>
@@ -638,10 +621,10 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                             <label className="block py-1 text-sm font-semibold">Status</label>
                             <select className="w-full p-2 border rounded" value={documentData.pccDetails?.status || "pending"} onChange={handleStatusChange}>
                                 <option value="approved">Approve</option>
-                                <option value="pending">Pending</option>
                                 <option value="declined">Declined</option>
                             </select>
                         </div>
+                        {renderReasonField()}
                         {renderDocumentImage(documentData.pccImageFront, "PCC Document")}
                     </div>
                 );
@@ -679,10 +662,10 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                             <label className="block py-1 text-sm font-semibold">Status</label>
                             <select className="w-full p-2 border rounded" value={documentData.bankDetails?.status || "pending"} onChange={handleStatusChange}>
                                 <option value="approved">Approve</option>
-                                <option value="pending">Pending</option>
                                 <option value="declined">Declined</option>
                             </select>
                         </div>
+                        {renderReasonField()}
                     </div>
                 );
             default:
@@ -711,7 +694,6 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                 )}
                 {renderDocumentForm()}
 
-                {/* Conditionally render save/cancel buttons only if not in profile mode */}
                 {docType !== "profile" && (
                     <div className="flex justify-end mt-4">
                         <button className="mr-2 bg-gray-500 text-white py-2 px-4 rounded" onClick={onClose}>Cancel</button>
