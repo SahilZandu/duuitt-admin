@@ -4,7 +4,7 @@ import MenuIcon from "../../lib/MenuIcon/MenuIcon";
 import logo from "@/assets/Images/logo.png";
 import { logOut } from "../../lib/utils/auth";
 
-const Sidebar = () => {
+   const Sidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -36,16 +36,17 @@ const Sidebar = () => {
     { name: "Dashboard", slug: "/dashboard", icon: "home" },
     { name: "Customers", slug: "/customers", icon: "customers" },
     { name: "Riders", slug: "/riders", icon: "riders" },
-    // {
-    //   name: "Restaurents",
-    //   icon: "mdiFood",
-    //   submenu: [
-    //     { name: "Vendors", slug: "/vendors", icon: "vendor-list" },
-    //     { name: "Requests", slug: "/vendor-requests/all", icon: "vendor-profile" },
-    //     { name: "Restaurents", slug: "/organization/list", icon: "mdiFood" },
-    //     { name: "Dish", slug: "/dish/listing", icon: "dish_category" },
-    //   ],
-    // },
+    {
+      name: "Restaurents",
+      icon: "mdiFood",
+      submenu: [
+        { name: "Vendors", slug: "/vendors", icon: "vendor-list" },
+        { name: "Requests", slug: "/vendor-requests/all", icon: "vendor-profile" },
+        { name: "Restaurents", slug: "/organization/list", icon: "mdiFood" },
+        { name: "Dish", slug: "/dish/listing", icon: "dish_category" },
+      ],
+    },
+    { name: "Coupons", slug: "/offers/list", icon: "coupons" },
     { name: "App FeedBacks", slug: "/app-feedbacks", icon: "feedbacks" },
   ]);
 

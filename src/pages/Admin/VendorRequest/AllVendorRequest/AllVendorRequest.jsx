@@ -7,6 +7,8 @@ import Loader from '@/components/Loader/Loader';
 import Icon from '@mdi/react';
 import { mdiPencil, mdiTrashCan, mdiMagnify } from '@mdi/js';
 import { BeatLoader } from 'react-spinners';
+import VendorInfo from '../../../../components/Modal/VendorInfo';
+
 
 const AllVendorRequest = () => {
     const [vendorsData, setVendorsData] = useState([]);
@@ -16,6 +18,11 @@ const AllVendorRequest = () => {
     const [selectedStatus, setSelectedStatus] = useState('');
     const navigate = useNavigate();
     const [loading, setLoading] = useState(true);
+    const [modalData, setModalData] = useState(null);
+
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [userID, setUserID] = useState(null);
+
 
     useEffect(() => {
         fetchRequests();
@@ -26,6 +33,7 @@ const AllVendorRequest = () => {
         try {
             const response = await apiRequest("GET", "/admin/requests/all");
             let fetchedData = response?.data?.data || [];
+            console.log(fetchedData,'this is the request data15165516');
 
             // Add srNo and filter pending requests if needed
             fetchedData = fetchedData.map((item, index) => ({
@@ -101,7 +109,7 @@ const AllVendorRequest = () => {
             name: "Sr. No",
             selector: row => row.srNo,
             sortable: true,
-            width: "120px",
+            width: "100px",
         },
         {
             name: "Vendor Name",
@@ -123,8 +131,35 @@ const AllVendorRequest = () => {
         {
             name: "Status",
             selector: row => row.status ?? 'N/A',
-            cell: row => <span className={`px-2 py-1 rounded ${row.statusClass}`}>{row.status}</span>,
             sortable: true,
+            cell: row => {
+                let bgColor = '';
+                switch (row.status) {
+                    case 'approved':
+                        bgColor = 'bg-green-500';
+                        break;
+                    case 'pending':
+                        bgColor = 'bg-yellow-500';
+                        break;
+                    case 'declined':
+                        bgColor = 'bg-red-500';
+                        break;
+                    default:
+                        bgColor = 'bg-gray-400';
+                }
+    
+                return (
+                    <span className={`px-2 py-1 rounded text-white ${bgColor}`}>
+                        {row.status}
+                    </span>
+                );
+            }
+        },
+        {
+            name: "Reason",
+            selector: row => row.vendor?.[row.type]?.reason ?? '—',
+            sortable: false,
+            width: "250px"
         },
         {
             name: "Date",
@@ -136,16 +171,17 @@ const AllVendorRequest = () => {
             cell: row => (
                 <div className="flex">
                     <div
-                        onClick={() => navigate(`/vendor-requests/edit?editId=${row._id}&requestToUpdate=${encodeURIComponent(row.type)}`)}
+                        onClick={() => openModal(row, row, row?.type)}
                         className="cursor-pointer"
                     >
                         <Icon path={mdiPencil} size={1} color="gray" />
                     </div>
                 </div>
             ),
-            width: "150px"
+            width: "120px"
         },
     ];
+    
 
     if (loading) {
         return (
@@ -154,7 +190,19 @@ const AllVendorRequest = () => {
             </div>
         );
     }
+    const openModal = (row, user, docType) => {
+        setUserID(row._id);
+        setModalData({ user, docType });
+        setIsModalOpen(true);
+    };
 
+    const closeModal = () => {
+        setIsModalOpen(false);
+        setModalData(null);
+    };
+    const onUpdate = ()=>{
+        fetchRequests();
+    }
     return (
         <div className="container-fluid content-inner mt-n4 py-0">
             <div className="page-header flex justify-between items-center">
@@ -266,8 +314,8 @@ const AllVendorRequest = () => {
                                 highlightOnHover
                                 noDataComponent={
                                     <div className="py-4 text-gray-600">
-                                        {hasActiveFilters 
-                                            ? "No requests found matching the selected filters" 
+                                        {hasActiveFilters
+                                            ? "No requests found matching the selected filters"
                                             : "No records available"
                                         }
                                     </div>
@@ -283,6 +331,17 @@ const AllVendorRequest = () => {
                                 }}
                             />
                         </div>
+
+                        {isModalOpen && modalData && (
+                            < VendorInfo
+                                isOpen={isModalOpen}
+                                onClose={closeModal}
+                                user={modalData.user}
+                                docType={modalData.docType}
+                                userID={userID}
+                                onUpdate={onUpdate}
+                            />
+                        )}
                     </div>
                 </div>
             </div>
