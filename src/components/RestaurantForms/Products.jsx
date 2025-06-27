@@ -119,7 +119,7 @@ const Products = ({ formData, restaurant_id }) => {
                 <div className="p-2">
                     {row?.image && (
                         <img
-                            src={`https://duuitt.hashsoft.io/${row.image}`}
+                            src={`https://duuitt.hsdevbox.com/${row.image}`}
                             alt="Dish"
                             crossOrigin="anonymous"
                             className="w-20 h-20 object-cover rounded-md"

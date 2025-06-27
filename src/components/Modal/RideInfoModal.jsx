@@ -83,7 +83,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
 
     const formatImageUrl = (url) => {
         if (!url) return null;
-        return url.startsWith("http") ? url : `https://duuitt.hashsoft.io/${url}`;
+        return url.startsWith("http") ? url : `https://duuitt.hsdevbox.com/${url}`;
     };
 
     useEffect(() => {
