@@ -16,7 +16,7 @@ const VendorInfo = ({ isOpen, onClose, user, docType, userID, onUpdate }) => {
     // Helper function to format image URLs
     const formatImageUrl = (url) => {
         if (!url) return null;
-        return url.startsWith("http") ? url : `https://duuitt.hsdevbox.com/${url}`;
+        return url.startsWith("http") ? url : `https://duuitt.hashsoftware.com//${url}`;
     };
 
     useEffect(() => {

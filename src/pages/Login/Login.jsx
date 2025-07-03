@@ -55,7 +55,7 @@ const Login = () => {
     setIsSubmitting(true);
     try {
       const response = await apiRequest("POST", "/admin/login", formData);
-      // const response = await axios.post("https://duuitt.hsdevbox.com/admin/login", formData);
+      // const response = await axios.post("https://duuitt.hashsoftware.com//admin/login", formData);
       if (response?.data?.statusCode === 200) {
         toast.success(response?.data?.message || "Login successful");
         localStorage.setItem("accessToken", response?.data?.data?.access_token);

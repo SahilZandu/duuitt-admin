@@ -129,7 +129,7 @@ const AddProductModal = ({ isOpen, onClose, handleAddProductSubmit, restaurant_i
 
             // Handle image preview
             if (editData.image) {
-                const baseURL = import.meta.env.VITE_API_BASE_URL || "https://duuitt.hsdevbox.com/";
+                const baseURL = import.meta.env.VITE_API_BASE_URL || "https://duuitt.hashsoftware.com//";
                 const imageUrl = `${baseURL}/${editData.image}`.replace(/([^:]\/)\/+/g, "$1");
                 setSelectedImage(imageUrl);
             }

@@ -19,7 +19,7 @@ const CustomerDetailsModal = ({ isOpen, onClose, data }) => {
           <img
             src={
               profile_pic
-                ? `https://duuitt.hsdevbox.com/${profile_pic}`
+                ? `https://duuitt.hashsoftware.com//${profile_pic}`
                 : "/assets/Images/profile.jpg"
             }
             alt="Customer"
