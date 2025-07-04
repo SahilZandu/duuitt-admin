@@ -19,11 +19,12 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
         referral_code: "",
         discount_type: "",
         discount_price: "",
-        // expiresAt: "",
         is_vendor_specific: false,
         status: false,
         restaurant_id: restaurant_id || "",
         vendor_id: vendor_id || null,
+        max_usage_limit: "",
+        expires_at: "",
         usage_conditions: {
             new_users_only: false,
             min_order_value: "",
@@ -34,8 +35,12 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
             time_window_end: "",
             delivery_only: false,
             pickup_only: false,
+            valid_days: [],
+            valid_from: "",
+            valid_until: "",
         }
     });
+
 
     // Effect to populate form data when editing
     useEffect(() => {
@@ -48,11 +53,12 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
                 referral_code: coupon.referral_code || "",
                 discount_type: coupon.discount_type || "",
                 discount_price: coupon.discount_price || "",
-                // expiresAt: coupon.expiresAt || "",
                 is_vendor_specific: coupon.is_vendor_specific ?? false,
                 status: coupon.status ?? false,
                 restaurant_id: coupon.restaurant_id || restaurant_id || "",
                 vendor_id: coupon.vendor_id || vendor_id || "",
+                max_usage_limit: coupon.max_usage_limit || "",
+                expires_at: coupon.expires_at || "",
                 usage_conditions: {
                     new_users_only: coupon.usage_conditions?.new_users_only ?? false,
                     min_order_value: coupon.usage_conditions?.min_order_value || "",
@@ -63,8 +69,12 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
                     time_window_end: coupon.usage_conditions?.time_window_end || "",
                     delivery_only: coupon.usage_conditions?.delivery_only ?? false,
                     pickup_only: coupon.usage_conditions?.pickup_only ?? false,
+                    valid_days: coupon.usage_conditions?.valid_days || [],
+                    valid_from: coupon.usage_conditions?.valid_from || "",
+                    valid_until: coupon.usage_conditions?.valid_until || "",
                 }
             });
+
         } else {
             // Adding mode - reset form to initial state
             setofferData({
@@ -104,6 +114,13 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
         }));
     }, [restaurant_id, vendor_id])
     */
+    const handleValidDaysChange = (day) => {
+        const days = offerData.usage_conditions.valid_days || [];
+        const updated = days.includes(day)
+            ? days.filter((d) => d !== day)
+            : [...days, day];
+        updateUsageField("valid_days", updated);
+    };
 
     useEffect(() => {
         const fetchData = async () => {
@@ -161,12 +178,33 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
     };
 
     const handleChange = (e) => {
-        const { name, value } = e.target;
+        const { name, value, type } = e.target;
+
         setofferData(prevData => ({
             ...prevData,
-            [name]: value,
+            [name]: type === 'number' ? parseFloat(value) || '' : value,
         }));
     };
+    const toggleCondition = (key) => {
+        setofferData(prevData => ({
+            ...prevData,
+            usage_conditions: {
+                ...prevData.usage_conditions,
+                [key]: !prevData.usage_conditions[key]
+            }
+        }));
+    };
+
+    const updateUsageField = (key, value) => {
+        setofferData(prevData => ({
+            ...prevData,
+            usage_conditions: {
+                ...prevData.usage_conditions,
+                [key]: value
+            }
+        }));
+    };
+
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -209,7 +247,7 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
 
     return (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-[999] px-4">
-            <div className="bg-white p-6 rounded-lg w-full max-w-[767px] relative max-h-[80vh] overflow-y-auto">
+            <div className="bg-white p-6 rounded-lg w-full max-w-[767px] relative max-h-[90vh] overflow-y-auto">
                 <button
                     onClick={onClose}
                     className="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
@@ -218,12 +256,12 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
                 </button>
 
                 <h2 className="text-xl font-semibold mb-4">
-                    {coupon ? 'Edit Coupon' : 'Add Coupon'}
+                    {coupon ? "Edit Coupon" : "Add Coupon"}
                 </h2>
 
                 <form onSubmit={handleSubmit} className="space-y-8">
-                    {/* Basic Information Section */}
-                    <div className="space-y-6">
+                    {/* Basic Information */}
+                    <section className="space-y-6">
                         <div className="flex items-center gap-2 pb-2 border-b border-gray-200">
                             <Icon path={mdiTag} size={0.8} className="text-blue-600" />
                             <h3 className="text-lg font-semibold text-gray-800">Basic Information</h3>
@@ -231,75 +269,43 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
 
                         <div className="grid md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label className="block text-sm font-semibold text-gray-700">Coupon Name</label>
+                                <label className="block text-sm font-semibold">Coupon Name</label>
                                 <input
-                                    type="text"
                                     name="title"
                                     value={offerData.title}
                                     onChange={handleChange}
-                                    placeholder="Enter coupon name..."
-                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                                    placeholder="Enter coupon name"
+                                    className="w-full px-4 py-3 border rounded-lg"
                                 />
-                                {errors.title && <p className="text-red-500 text-sm flex items-center gap-1">
-                                    <span className="w-1 h-1 bg-red-500 rounded-full"></span>
-                                    {errors.title}
-                                </p>}
+                                {errors.title && <p className="text-red-500 text-sm">{errors.title}</p>}
                             </div>
 
                             <div className="space-y-2">
-                                <label className="block text-sm font-semibold text-gray-700">Description</label>
+                                <label className="block text-sm font-semibold">Description</label>
                                 <input
-                                    type="text"
                                     name="description"
                                     value={offerData.description}
                                     onChange={handleChange}
-                                    placeholder="Brief description of the offer..."
-                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                                    placeholder="Brief description"
+                                    className="w-full px-4 py-3 border rounded-lg"
                                 />
-                                {errors.description && <p className="text-red-500 text-sm flex items-center gap-1">
-                                    <span className="w-1 h-1 bg-red-500 rounded-full"></span>
-                                    {errors.description}
-                                </p>}
                             </div>
 
                             <div className="space-y-2">
-                                <label className="block text-sm font-semibold text-gray-700">Referral Code</label>
+                                <label className="block text-sm font-semibold">Referral Code</label>
                                 <input
-                                    type="text"
                                     name="referral_code"
                                     value={offerData.referral_code}
                                     onChange={handleChange}
-                                    placeholder="e.g., SAVE20NOW"
-                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 font-mono"
+                                    placeholder="SAVE20"
+                                    className="w-full px-4 py-3 border rounded-lg font-mono"
                                 />
-                                {errors.referral_code && <p className="text-red-500 text-sm flex items-center gap-1">
-                                    <span className="w-1 h-1 bg-red-500 rounded-full"></span>
-                                    {errors.referral_code}
-                                </p>}
                             </div>
-
-                            {/* <div className="space-y-2">
-                                    <label className="block text-sm font-semibold text-gray-700">Expiry Date & Time</label>
-                                    <div className="relative">
-                                        <input
-                                            type="datetime-local"
-                                            name="expiresAt"
-                                            value={offerData.expiresAt}
-                                            onChange={handleChange}
-                                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                                        />
-                                        <Icon path={mdiCalendar} size={0.8} className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-                                    </div>
-                                    {errors.expiresAt && <p className="text-red-500 text-sm flex items-center gap-1">
-                                        <span className="w-1 h-1 bg-red-500 rounded-full"></span>
-                                        {errors.expiresAt}
-                                    </p>}
-                                </div> */}
                         </div>
-                    </div>
+                    </section>
 
-                    {/* Discount Settings Section */}
-                    <div className="space-y-6">
+                    {/* Discount Settings */}
+                    <section className="space-y-6">
                         <div className="flex items-center gap-2 pb-2 border-b border-gray-200">
                             <Icon path={mdiPercent} size={0.8} className="text-green-600" />
                             <h3 className="text-lg font-semibold text-gray-800">Discount Settings</h3>
@@ -307,253 +313,257 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
 
                         <div className="grid md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label className="block text-sm font-semibold text-gray-700">Discount Type</label>
+                                <label className="block text-sm font-semibold">Discount Type</label>
                                 <select
                                     name="discount_type"
                                     value={offerData.discount_type}
                                     onChange={handleChange}
-                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white"
+                                    className="w-full px-4 py-3 border rounded-lg bg-white"
                                 >
-                                    <option value="">Select discount type</option>
+                                    <option value="">Select</option>
                                     <option value="percentage">Percentage (%)</option>
                                     <option value="price">Fixed Amount (₹)</option>
                                 </select>
-                                {errors.discount_type && <p className="text-red-500 text-sm flex items-center gap-1">
-                                    <span className="w-1 h-1 bg-red-500 rounded-full"></span>
-                                    {errors.discount_type}
-                                </p>}
                             </div>
 
                             <div className="space-y-2">
-                                <label className="block text-sm font-semibold text-gray-700">
-                                    Discount Value {offerData.discount_type === 'percentage' ? '(%)' : '(₹)'}
-                                </label>
+                                <label className="block text-sm font-semibold">Discount Value</label>
                                 <input
                                     type="number"
                                     name="discount_price"
                                     value={offerData.discount_price}
                                     onChange={handleChange}
-                                    placeholder={offerData.discount_type === 'percentage' ? '20' : '500'}
-                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                                    placeholder="20 or 500"
+                                    className="w-full px-4 py-3 border rounded-lg"
                                 />
-                                {errors.discount_price && <p className="text-red-500 text-sm flex items-center gap-1">
-                                    <span className="w-1 h-1 bg-red-500 rounded-full"></span>
-                                    {errors.discount_price}
-                                </p>}
                             </div>
                         </div>
-                    </div>
+                    </section>
 
-                    {/* Vendor & Status Settings */}
-                    <div className="space-y-6">
+                    {/* Vendor Settings */}
+                    <section className="space-y-6">
                         <div className="flex items-center gap-2 pb-2 border-b border-gray-200">
                             <Icon path={mdiStore} size={0.8} className="text-purple-600" />
-                            <h3 className="text-lg font-semibold text-gray-800">Vendor & Status Settings</h3>
+                            <h3 className="text-lg font-semibold text-gray-800">Vendor & Status</h3>
                         </div>
 
                         <div className="grid md:grid-cols-2 gap-6">
                             <div className="space-y-4">
-                                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                {/* Vendor Toggle */}
+                                <div className="flex justify-between bg-gray-50 p-3 rounded">
                                     <div>
                                         <h4 className="font-semibold text-gray-800">Vendor Specific</h4>
-                                        <p className="text-sm text-gray-600">Limit this coupon to a specific vendor</p>
+                                        <p className="text-sm text-gray-600">Limit to specific vendor</p>
                                     </div>
                                     <div
-                                        className={`w-16 h-8 flex items-center rounded-full p-1 cursor-pointer transition-all duration-300 ${offerData.is_vendor_specific ? "bg-gradient-to-r from-blue-500 to-purple-500" : "bg-gray-300"
+                                        className={`w-16 h-8 flex items-center p-1 rounded-full cursor-pointer ${offerData.is_vendor_specific ? "bg-blue-500" : "bg-gray-300"
                                             }`}
-                                        onClick={() => setofferData({ ...offerData, is_vendor_specific: !offerData.is_vendor_specific })}
+                                        onClick={() =>
+                                            setofferData((prev) => ({
+                                                ...prev,
+                                                is_vendor_specific: !prev.is_vendor_specific,
+                                            }))
+                                        }
                                     >
                                         <div
-                                            className={`w-6 h-6 bg-white rounded-full shadow-md transform transition-all duration-300 ${offerData.is_vendor_specific ? "translate-x-8" : "translate-x-0"
+                                            className={`w-6 h-6 bg-white rounded-full transform transition-all duration-300 ${offerData.is_vendor_specific ? "translate-x-8" : "translate-x-0"
                                                 }`}
                                         ></div>
                                     </div>
                                 </div>
 
+                                {/* Vendor Dropdown */}
                                 {offerData.is_vendor_specific && (
-                                    <div className="space-y-2">
-                                        <label className="block text-sm font-semibold text-gray-700">Select Vendor</label>
+                                    <div>
+                                        <label className="block text-sm font-semibold">Select Vendor</label>
                                         <select
                                             name="vendor_id"
                                             value={offerData.vendor_id}
                                             onChange={handleChange}
-                                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white"
+                                            className="w-full px-4 py-3 border rounded-lg bg-white"
                                         >
-                                            <option value="">Choose a vendor</option>
-                                            {vendorsData.map((vendor) => (
-                                                <option key={vendor._id} value={vendor._id}>
-                                                    {vendor.name}
-                                                </option>
+                                            <option value="">Choose</option>
+                                            {vendorsData.map((v) => (
+                                                <option key={v._id} value={v._id}>{v.name}</option>
                                             ))}
                                         </select>
-                                        {errors.vendor_id && <p className="text-red-500 text-sm flex items-center gap-1">
-                                            <span className="w-1 h-1 bg-red-500 rounded-full"></span>
-                                            {errors.vendor_id}
-                                        </p>}
                                     </div>
                                 )}
                             </div>
 
-                            <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                            {/* Coupon Status */}
+                            <div className="flex justify-between bg-gray-50 p-3 rounded">
                                 <div>
-                                    <h4 className="font-semibold text-gray-800">Coupon Status</h4>
-                                    <p className="text-sm text-gray-600">Enable or disable this coupon</p>
+                                    <h4 className="font-semibold">Coupon Status</h4>
+                                    <p className="text-sm text-gray-600">Enable or disable</p>
                                 </div>
                                 <div
-                                    className={`w-16 h-8 flex items-center rounded-full p-1 cursor-pointer transition-all duration-300 ${offerData.status ? "bg-gradient-to-r from-green-500 to-emerald-500" : "bg-gray-300"
+                                    className={`w-16 h-8 flex items-center p-1 rounded-full cursor-pointer ${offerData.status ? "bg-green-500" : "bg-gray-300"
                                         }`}
-                                    onClick={() => setofferData({ ...offerData, status: !offerData.status })}
+                                    onClick={() =>
+                                        setofferData((prev) => ({
+                                            ...prev,
+                                            status: !prev.status,
+                                        }))
+                                    }
                                 >
                                     <div
-                                        className={`w-6 h-6 bg-white rounded-full shadow-md transform transition-all duration-300 ${offerData.status ? "translate-x-8" : "translate-x-0"
+                                        className={`w-6 h-6 bg-white rounded-full transform transition-all duration-300 ${offerData.status ? "translate-x-8" : "translate-x-0"
                                             }`}
                                     ></div>
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </section>
 
-                    {/* Usage Conditions Section */}
-                    <div className="space-y-6">
-                        <div className="flex items-center gap-2 pb-2 border-b border-gray-200">
-                            <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
-                            <h3 className="text-lg font-semibold text-gray-800">Usage Conditions</h3>
+                    {/* Usage Conditions */}
+                    <section className="space-y-6">
+                        <div className="pb-2 border-b border-gray-200 flex items-center gap-2">
+                            <div className="w-2 h-2 bg-orange-500 rounded-full" />
+                            <h3 className="text-lg font-semibold">Usage Conditions</h3>
                         </div>
 
                         <div className="grid md:grid-cols-2 gap-6">
                             {/* Checkboxes */}
                             <div className="space-y-4">
                                 {[
-                                    { key: 'new_users_only', label: 'New Users Only', desc: 'Only for first-time customers' },
-                                    { key: 'first_order_of_day', label: 'First Order of Day', desc: 'One use per day per user' },
-                                    { key: 'one_time_per_user', label: 'One-Time Use', desc: 'Single use per customer' },
-                                    { key: 'delivery_only', label: 'Delivery Only', desc: 'Valid for delivery orders' },
-                                    { key: 'pickup_only', label: 'Pickup Only', desc: 'Valid for pickup orders' }
-                                ].map((condition) => (
-                                    <div key={condition.key} className="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors">
+                                    { key: "new_users_only", label: "New Users Only" },
+                                    { key: "first_order_of_day", label: "First Order of Day" },
+                                    { key: "one_time_per_user", label: "One-Time Use" },
+                                    { key: "delivery_only", label: "Delivery Only" },
+                                    { key: "pickup_only", label: "Pickup Only" }
+                                ].map((c) => (
+                                    <label key={c.key} className="flex items-center gap-3">
                                         <input
                                             type="checkbox"
-                                            checked={offerData.usage_conditions[condition.key]}
-                                            onChange={() =>
-                                                setofferData(prev => ({
-                                                    ...prev,
-                                                    usage_conditions: {
-                                                        ...prev.usage_conditions,
-                                                        [condition.key]: !prev.usage_conditions[condition.key]
-                                                    }
-                                                }))
-                                            }
-                                            className="mt-1 w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                                            checked={offerData.usage_conditions[c.key] || false}
+                                            onChange={() => toggleCondition(c.key)}
+                                            className="w-4 h-4 text-blue-600 border-gray-300"
                                         />
-                                        <div>
-                                            <label className="font-medium text-gray-800">{condition.label}</label>
-                                            <p className="text-sm text-gray-600">{condition.desc}</p>
-                                        </div>
-                                    </div>
+                                        <span>{c.label}</span>
+                                    </label>
                                 ))}
                             </div>
 
-                            {/* Additional Fields */}
+                            {/* Fields */}
                             <div className="space-y-4">
-                                <div className="space-y-2">
-                                    <label className="block text-sm font-semibold text-gray-700">Minimum Order Value (₹)</label>
+                                <div>
+                                    <label className="block text-sm font-semibold">Min Order Value (₹)</label>
                                     <input
                                         type="number"
-                                        value={offerData.usage_conditions.min_order_value}
-                                        onChange={(e) =>
-                                            setofferData(prev => ({
-                                                ...prev,
-                                                usage_conditions: {
-                                                    ...prev.usage_conditions,
-                                                    min_order_value: e.target.value
-                                                }
-                                            }))
-                                        }
-                                        placeholder="e.g., 500"
-                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                                        value={offerData.usage_conditions.min_order_value || ''}
+                                        onChange={(e) => updateUsageField("min_order_value", e.target.value)}
+                                        className="w-full px-4 py-3 border rounded-lg"
                                     />
                                 </div>
 
-                                <div className="space-y-2">
-                                    <label className="block text-sm font-semibold text-gray-700">Specific Category</label>
+                                <div>
+                                    <label className="block text-sm font-semibold">Specific Category</label>
                                     <select
-                                        value={offerData.usage_conditions.specific_category}
-                                        onChange={(e) =>
-                                            setofferData(prev => ({
-                                                ...prev,
-                                                usage_conditions: {
-                                                    ...prev.usage_conditions,
-                                                    specific_category: e.target.value
-                                                }
-                                            }))
-                                        }
-                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white"
+                                        value={offerData.usage_conditions.specific_category || ''}
+                                        onChange={(e) => updateUsageField("specific_category", e.target.value)}
+                                        className="w-full px-4 py-3 border rounded-lg bg-white"
                                     >
-                                        <option value="">All categories</option>
+                                        <option value="">All</option>
                                         {dishCategories.map((cat) => (
                                             <option key={cat._id} value={cat._id}>{cat.name}</option>
                                         ))}
                                     </select>
                                 </div>
 
-                                <div className="space-y-2">
-                                    <label className="block text-sm font-semibold text-gray-700">Valid From</label>
+                                <div>
+                                    <label className="block text-sm font-semibold">Valid Time Start</label>
                                     <input
                                         type="datetime-local"
-                                        value={offerData.usage_conditions.time_window_start}
-                                        onChange={(e) =>
-                                            setofferData(prev => ({
-                                                ...prev,
-                                                usage_conditions: {
-                                                    ...prev.usage_conditions,
-                                                    time_window_start: e.target.value
-                                                }
-                                            }))
-                                        }
-                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                                        value={offerData.usage_conditions.time_window_start || ''}
+                                        onChange={(e) => updateUsageField("time_window_start", e.target.value)}
+                                        className="w-full px-4 py-3 border rounded-lg"
                                     />
                                 </div>
 
-                                <div className="space-y-2">
-                                    <label className="block text-sm font-semibold text-gray-700">Valid Until</label>
+                                <div>
+                                    <label className="block text-sm font-semibold">Valid Time End</label>
                                     <input
                                         type="datetime-local"
-                                        value={offerData.usage_conditions.time_window_end}
-                                        onChange={(e) =>
-                                            setofferData(prev => ({
-                                                ...prev,
-                                                usage_conditions: {
-                                                    ...prev.usage_conditions,
-                                                    time_window_end: e.target.value
-                                                }
-                                            }))
-                                        }
-                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                                        value={offerData.usage_conditions.time_window_end || ''}
+                                        onChange={(e) => updateUsageField("time_window_end", e.target.value)}
+                                        className="w-full px-4 py-3 border rounded-lg"
                                     />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-semibold">Offer Valid From</label>
+                                    <input
+                                        type="date"
+                                        value={offerData.usage_conditions.valid_from?.split("T")[0] || ""}
+                                        onChange={(e) => updateUsageField("valid_from", e.target.value)}
+                                        className="w-full px-4 py-3 border rounded-lg"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-semibold">Offer Valid Until</label>
+                                    <input
+                                        type="date"
+                                        value={offerData.usage_conditions.valid_until?.split("T")[0] || ""}
+                                        onChange={(e) => updateUsageField("valid_until", e.target.value)}
+                                        className="w-full px-4 py-3 border rounded-lg"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-semibold">Valid Days</label>
+                                    <div className="flex flex-wrap gap-2">
+                                        {["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((day) => (
+                                            <label key={day} className="flex items-center gap-2">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={offerData.usage_conditions.valid_days?.includes(day)}
+                                                    onChange={() => handleValidDaysChange(day)}
+                                                    className="w-4 h-4"
+                                                />
+                                                <span>{day}</span>
+                                            </label>
+                                        ))}
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </section>
 
-                    {/* Action Buttons */}
-                    <div className="flex items-center justify-end gap-4 pt-6 border-t border-gray-200">
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all duration-200 font-medium"
-                        >
+                    {/* Usage Limits */}
+                    <section className="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label className="block text-sm font-semibold">Max Usage Limit</label>
+                            <input
+                                type="number"
+                                name="max_usage_limit"
+                                value={offerData.max_usage_limit || ""}
+                                onChange={(e) =>
+                                    setofferData((prev) => ({
+                                        ...prev,
+                                        max_usage_limit: parseInt(e.target.value || "0"),
+                                    }))
+                                }
+                                placeholder="0 = Unlimited"
+                                className="w-full px-4 py-3 border rounded-lg"
+                            />
+                        </div>
+                    </section>
+
+                    {/* Actions */}
+                    <div className="flex justify-end gap-4 pt-6 border-t">
+                        <button type="button" onClick={onClose} className="px-6 py-3 border rounded-lg">
                             Cancel
                         </button>
-                        <button
-                            type="submit"
-                            className="px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all duration-200 font-medium shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
-                        >
+                        <button type="submit" className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
                             {coupon ? "Update Coupon" : "Create Coupon"}
                         </button>
                     </div>
                 </form>
             </div>
         </div>
+
     );
 };
 
