@@ -1,17 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '@mdi/react';
-import { mdiClose, mdiPlus, mdiTrashCan, mdiTag, mdiPercent, mdiCalendar, mdiStore } from '@mdi/js';
+import { mdiClose, mdiTag, mdiPercent, mdiStore } from '@mdi/js';
 
 import apiRequest from '../../../lib/utils/apiInstance';
 import { toast } from 'react-toastify';
 
 const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, vendor_id, coupon }) => {
-    const [selectedImage, setSelectedImage] = useState(null);
     const [dishCategories, setDishCategories] = useState([]);
     const [vendorsData, setVendorsData] = useState([]);
     const [errors, setErrors] = useState({});
-    console.log(coupon, 'this is the coupans data')
 
     const [offerData, setofferData] = useState({
         title: "",
@@ -19,33 +17,29 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
         referral_code: "",
         discount_type: "",
         discount_price: "",
+        type: "admin",
         is_vendor_specific: false,
         status: false,
         restaurant_id: restaurant_id || "",
         vendor_id: vendor_id || null,
         max_usage_limit: "",
-        expires_at: "",
+        // expires_at: "",
         usage_conditions: {
             new_users_only: false,
-            min_order_value: "",
+            min_order_value: 0,
             first_order_of_day: false,
             specific_category: "",
             one_time_per_user: false,
-            time_window_start: "",
-            time_window_end: "",
             delivery_only: false,
             pickup_only: false,
-            valid_days: [],
+            // valid_days: [],
             valid_from: "",
             valid_until: "",
         }
     });
 
-
-    // Effect to populate form data when editing
     useEffect(() => {
         if (coupon) {
-            // Editing mode - populate form with existing coupon data
             setofferData({
                 offer_id: coupon._id,
                 title: coupon.title || "",
@@ -53,37 +47,34 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
                 referral_code: coupon.referral_code || "",
                 discount_type: coupon.discount_type || "",
                 discount_price: coupon.discount_price || "",
+                type: coupon.type || (coupon.is_vendor_specific ? "restaurant" : "admin"),
                 is_vendor_specific: coupon.is_vendor_specific ?? false,
                 status: coupon.status ?? false,
                 restaurant_id: coupon.restaurant_id || restaurant_id || "",
                 vendor_id: coupon.vendor_id || vendor_id || "",
                 max_usage_limit: coupon.max_usage_limit || "",
-                expires_at: coupon.expires_at || "",
+                // expires_at: coupon.expires_at || "",
                 usage_conditions: {
                     new_users_only: coupon.usage_conditions?.new_users_only ?? false,
-                    min_order_value: coupon.usage_conditions?.min_order_value || "",
+                    min_order_value: coupon.usage_conditions?.min_order_value || 0,
                     first_order_of_day: coupon.usage_conditions?.first_order_of_day ?? false,
                     specific_category: coupon.usage_conditions?.specific_category || "",
                     one_time_per_user: coupon.usage_conditions?.one_time_per_user ?? false,
-                    time_window_start: coupon.usage_conditions?.time_window_start || "",
-                    time_window_end: coupon.usage_conditions?.time_window_end || "",
                     delivery_only: coupon.usage_conditions?.delivery_only ?? false,
                     pickup_only: coupon.usage_conditions?.pickup_only ?? false,
-                    valid_days: coupon.usage_conditions?.valid_days || [],
+                    // valid_days: coupon.usage_conditions?.valid_days || [],
                     valid_from: coupon.usage_conditions?.valid_from || "",
                     valid_until: coupon.usage_conditions?.valid_until || "",
                 }
             });
-
         } else {
-            // Adding mode - reset form to initial state
             setofferData({
                 title: "",
                 description: "",
                 referral_code: "",
                 discount_type: "",
                 discount_price: "",
-                // expiresAt: "",
+                type: "admin",
                 is_vendor_specific: false,
                 status: false,
                 restaurant_id: restaurant_id || "",
@@ -94,8 +85,6 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
                     first_order_of_day: false,
                     specific_category: "",
                     one_time_per_user: false,
-                    time_window_start: "",
-                    time_window_end: "",
                     delivery_only: false,
                     pickup_only: false,
                 }
@@ -103,24 +92,12 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
         }
     }, [coupon, restaurant_id, vendor_id]);
 
-    // This useEffect is redundant since we're already setting these in the initial state
-    // and in the editData effect. We can remove it.
-    /*
     useEffect(() => {
-        setofferData((prevData) => ({
+        setofferData(prevData => ({
             ...prevData,
-            restaurant_id,
-            vendor_id
+            type: prevData.is_vendor_specific ? "restaurant" : "admin"
         }));
-    }, [restaurant_id, vendor_id])
-    */
-    const handleValidDaysChange = (day) => {
-        const days = offerData.usage_conditions.valid_days || [];
-        const updated = days.includes(day)
-            ? days.filter((d) => d !== day)
-            : [...days, day];
-        updateUsageField("valid_days", updated);
-    };
+    }, [offerData.is_vendor_specific]);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -148,32 +125,63 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
     }, []);
 
     const validateForm = () => {
-        let newErrors = {};
+        const newErrors = {};
 
-        if (!offerData.title.trim()) newErrors.title = "Title is required";
-        if (!offerData.description.trim()) newErrors.description = "Description is required";
+        if (!offerData.title.trim()) newErrors.title = "Coupon title is required";
+        if (!offerData.description.trim()) newErrors.description = "Coupon description is required";
+
         if (!offerData.referral_code.trim()) {
             newErrors.referral_code = "Referral code is required";
-        } else if (offerData.referral_code.length < 6 || offerData.referral_code.length > 12) {
-            newErrors.referral_code = "Referral code must be between 6 to 12 characters long";
-        } else if (!/[A-Za-z]/.test(offerData.referral_code)) {
-            newErrors.referral_code = "Referral code must contain at least one letter";
-        } else if (!/\d/.test(offerData.referral_code)) {
-        } else if (/\s/.test(offerData.referral_code)) {
-            newErrors.referral_code = "Referral code should not contain spaces";
+        } else {
+            if (offerData.referral_code.length < 6 || offerData.referral_code.length > 12) {
+                newErrors.referral_code = "Referral code must be 6 to 12 characters long";
+            } else if (!/[A-Za-z]/.test(offerData.referral_code)) {
+                newErrors.referral_code = "Referral code must contain at least one letter";
+            } else if (!/\d/.test(offerData.referral_code)) {
+                newErrors.referral_code = "Referral code must contain at least one digit";
+            } else if (/\s/.test(offerData.referral_code)) {
+                newErrors.referral_code = "Referral code should not contain spaces";
+            }
         }
 
-        if (!offerData.discount_type) newErrors.discount_type = "Discount type is required";
-        // if (!offerData.discount_price.trim()) newErrors.discount_price = "Discount value is required";
-        // if (!offerData.expiresAt) newErrors.expiresAt = "Expire is required";
+        if (!offerData.discount_type) {
+            newErrors.discount_type = "Discount type is required";
+        } else if (
+            offerData.discount_type === 'price' &&
+            (!offerData.discount_price || parseFloat(offerData.discount_price) <= 0)
+        ) {
+            newErrors.discount_price = "Discount amount must be greater than 0";
+        } else if (
+            offerData.discount_type === 'percentage' &&
+            (!offerData.discount_price || parseFloat(offerData.discount_price) <= 0 || parseFloat(offerData.discount_price) > 100)
+        ) {
+            newErrors.discount_price = "Discount % must be between 1 and 100";
+        }
 
-        // Add validation for vendor_id when is_vendor_specific is true
         if (offerData.is_vendor_specific && !offerData.vendor_id) {
-            newErrors.vendor_id = "Vendor selection is required";
+            newErrors.vendor_id = "Vendor must be selected when coupon is vendor specific";
+        }
+
+        const minValue = offerData.usage_conditions.min_order_value;
+        if (minValue !== "" && (isNaN(minValue) || parseFloat(minValue) < 0)) {
+            newErrors.min_order_value = "Minimum order value must be a valid positive number";
+        }
+
+        const validFrom = offerData.usage_conditions.valid_from;
+        const validUntil = offerData.usage_conditions.valid_until;
+        if (validFrom && validUntil && new Date(validUntil) < new Date(validFrom)) {
+            newErrors.valid_until = "Valid Until date must be after Valid From";
+        }
+
+        // if (offerData.expires_at && new Date(offerData.expires_at) < new Date()) {
+        //     newErrors.expires_at = "Expiration date must be in the future";
+        // }
+
+        if (offerData.max_usage_limit !== "" && isNaN(offerData.max_usage_limit)) {
+            newErrors.max_usage_limit = "Max usage limit must be a number";
         }
 
         setErrors(newErrors);
-
         return Object.keys(newErrors).length === 0;
     };
 
@@ -185,6 +193,7 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
             [name]: type === 'number' ? parseFloat(value) || '' : value,
         }));
     };
+
     const toggleCondition = (key) => {
         setofferData(prevData => ({
             ...prevData,
@@ -205,17 +214,12 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
         }));
     };
 
-
     const handleSubmit = async (e) => {
         e.preventDefault();
-
-        // if (!validateForm()) {
-        //     toast.error("Please fix the errors before submitting.");
-        //     return;
-        // }
-
-        // Log the final data before submission to verify vendor_id is included
-        console.log("Submitting data:", offerData);
+        const isValid = validateForm(); 
+        if (!isValid) {
+            return; 
+        }
 
         try {
             let response = null;
@@ -225,8 +229,6 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
             } else {
                 response = await apiRequest('POST', '/offers', offerData);
             }
-
-            console.log("API Response:", response);
 
             if (response?.data?.status === 'success' || response?.data?.statusCode === 200) {
                 toast.success(response.data.message ?? "Offer updated successfully!");
@@ -239,9 +241,6 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
             toast.error('Something went wrong, please try again later.');
         }
     };
-
-
-
 
     if (!isOpen) return null;
 
@@ -289,6 +288,7 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
                                     placeholder="Brief description"
                                     className="w-full px-4 py-3 border rounded-lg"
                                 />
+                                {errors.description && <p className="text-red-500 text-sm">{errors.description}</p>}
                             </div>
 
                             <div className="space-y-2">
@@ -300,6 +300,22 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
                                     placeholder="SAVE20"
                                     className="w-full px-4 py-3 border rounded-lg font-mono"
                                 />
+                                {errors.referral_code && <p className="text-red-500 text-sm">{errors.referral_code}</p>}
+                            </div>
+
+                            <div className="space-y-2">
+                                <label className="block text-sm font-semibold">Coupon Type</label>
+                                <input
+                                    name="type"
+                                    value={offerData.type}
+                                    readOnly
+                                    className="w-full px-4 py-3 border rounded-lg bg-gray-100 cursor-not-allowed"
+                                    placeholder="Auto-assigned based on vendor specific setting"
+                                />
+                                <p className="text-xs text-gray-500">
+                                    {offerData.is_vendor_specific ? 'Restaurant-specific coupon' : 'Admin-level coupon'}
+                                </p>
+                                {errors.type && <p className="text-red-500 text-sm">{errors.type}</p>}
                             </div>
                         </div>
                     </section>
@@ -324,6 +340,7 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
                                     <option value="percentage">Percentage (%)</option>
                                     <option value="price">Fixed Amount (₹)</option>
                                 </select>
+                                {errors.discount_type && <p className="text-red-500 text-sm">{errors.discount_type}</p>}
                             </div>
 
                             <div className="space-y-2">
@@ -333,9 +350,10 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
                                     name="discount_price"
                                     value={offerData.discount_price}
                                     onChange={handleChange}
-                                    placeholder="20 or 500"
+                                    placeholder="Enter price"
                                     className="w-full px-4 py-3 border rounded-lg"
                                 />
+                                {errors.discount_price && <p className="text-red-500 text-sm">{errors.discount_price}</p>}
                             </div>
                         </div>
                     </section>
@@ -349,7 +367,6 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
 
                         <div className="grid md:grid-cols-2 gap-6">
                             <div className="space-y-4">
-                                {/* Vendor Toggle */}
                                 <div className="flex justify-between bg-gray-50 p-3 rounded">
                                     <div>
                                         <h4 className="font-semibold text-gray-800">Vendor Specific</h4>
@@ -372,7 +389,6 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
                                     </div>
                                 </div>
 
-                                {/* Vendor Dropdown */}
                                 {offerData.is_vendor_specific && (
                                     <div>
                                         <label className="block text-sm font-semibold">Select Vendor</label>
@@ -387,11 +403,11 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
                                                 <option key={v._id} value={v._id}>{v.name}</option>
                                             ))}
                                         </select>
+                                        {errors.vendor_id && <p className="text-red-500 text-sm">{errors.vendor_id}</p>}
                                     </div>
                                 )}
                             </div>
 
-                            {/* Coupon Status */}
                             <div className="flex justify-between bg-gray-50 p-3 rounded">
                                 <div>
                                     <h4 className="font-semibold">Coupon Status</h4>
@@ -424,7 +440,6 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
                         </div>
 
                         <div className="grid md:grid-cols-2 gap-6">
-                            {/* Checkboxes */}
                             <div className="space-y-4">
                                 {[
                                     { key: "new_users_only", label: "New Users Only" },
@@ -445,19 +460,21 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
                                 ))}
                             </div>
 
-                            {/* Fields */}
-                            <div className="space-y-4">
-                                <div>
+                            <div className="grid md:grid-cols-2 gap-6">
+                                <div className="space-y-2">
                                     <label className="block text-sm font-semibold">Min Order Value (₹)</label>
                                     <input
                                         type="number"
-                                        value={offerData.usage_conditions.min_order_value || ''}
+                                        value={offerData.usage_conditions.min_order_value || 0}
                                         onChange={(e) => updateUsageField("min_order_value", e.target.value)}
                                         className="w-full px-4 py-3 border rounded-lg"
                                     />
+                                    {errors.min_order_value && (
+                                        <p className="text-red-500 text-sm">{errors.min_order_value}</p>
+                                    )}
                                 </div>
 
-                                <div>
+                                <div className="space-y-2">
                                     <label className="block text-sm font-semibold">Specific Category</label>
                                     <select
                                         value={offerData.usage_conditions.specific_category || ''}
@@ -471,27 +488,7 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
                                     </select>
                                 </div>
 
-                                <div>
-                                    <label className="block text-sm font-semibold">Valid Time Start</label>
-                                    <input
-                                        type="datetime-local"
-                                        value={offerData.usage_conditions.time_window_start || ''}
-                                        onChange={(e) => updateUsageField("time_window_start", e.target.value)}
-                                        className="w-full px-4 py-3 border rounded-lg"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-semibold">Valid Time End</label>
-                                    <input
-                                        type="datetime-local"
-                                        value={offerData.usage_conditions.time_window_end || ''}
-                                        onChange={(e) => updateUsageField("time_window_end", e.target.value)}
-                                        className="w-full px-4 py-3 border rounded-lg"
-                                    />
-                                </div>
-
-                                <div>
+                                <div className="space-y-2">
                                     <label className="block text-sm font-semibold">Offer Valid From</label>
                                     <input
                                         type="date"
@@ -501,7 +498,7 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
                                     />
                                 </div>
 
-                                <div>
+                                <div className="space-y-2">
                                     <label className="block text-sm font-semibold">Offer Valid Until</label>
                                     <input
                                         type="date"
@@ -509,23 +506,9 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
                                         onChange={(e) => updateUsageField("valid_until", e.target.value)}
                                         className="w-full px-4 py-3 border rounded-lg"
                                     />
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-semibold">Valid Days</label>
-                                    <div className="flex flex-wrap gap-2">
-                                        {["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((day) => (
-                                            <label key={day} className="flex items-center gap-2">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={offerData.usage_conditions.valid_days?.includes(day)}
-                                                    onChange={() => handleValidDaysChange(day)}
-                                                    className="w-4 h-4"
-                                                />
-                                                <span>{day}</span>
-                                            </label>
-                                        ))}
-                                    </div>
+                                    {errors.valid_until && (
+                                        <p className="text-red-500 text-sm">{errors.valid_until}</p>
+                                    )}
                                 </div>
                             </div>
                         </div>
@@ -563,7 +546,6 @@ const AddEditOffer = ({ isOpen, onClose, handleAddProductSubmit, restaurant_id, 
                 </form>
             </div>
         </div>
-
     );
 };
 
