@@ -21,6 +21,7 @@ import RideDetails from "./pages/Admin/Ride/RideDetails.jsx";
 import CustomerDetails from "./pages/Admin/Customer/CustomerDetails.jsx";
 import AdminprofileSettings from "./pages/Admin/Settings/AdminprofileSettings.jsx";
 import AppFeedBacks from "./pages/Admin/Feedback/AppFeedBacks.jsx";
+import BannerList from "./pages/Admin/banner/BannerList.jsx";
 
 function App() {
   return (
@@ -56,6 +57,7 @@ function App() {
           <Route path="/offers/list" element={<Coupons />} />
           <Route path="/riders" element={<RideDetails />} />
           <Route path="/customers" element={<CustomerDetails />} />
+          <Route path="/banner/list" element={<BannerList />} />
           <Route path="/app-feedbacks" element={<AppFeedBacks />} />
 
         </Route>
