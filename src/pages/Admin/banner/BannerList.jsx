@@ -43,7 +43,7 @@ const BannerList = () => {
     if (!bannerToDelete) return;
     setActionLoading(true);
     try {
-      const response = await apiRequest('DELETE', `/banner/${bannerToDelete._id}`);
+      const response = await apiRequest('DELETE', `admin/banner/${bannerToDelete._id}`);
       if (response?.data?.status === 'success') {
         toast.success('Banner deleted successfully');
         fetchBanners();
@@ -64,11 +64,11 @@ const BannerList = () => {
       name: 'Sr No',
       selector: (row, index) => index + 1,
     },
-    {
-      name: 'Restaurant Name',
-      selector: (row) => row.restaurant_id?.name || 'N/A',
-      sortable: true,
-    },
+    // {
+    //   name: 'Restaurant Name',
+    //   selector: (row) => row.restaurant_id?.name || 'N/A',
+    //   sortable: true,
+    // },
     // {
     //   name: 'Phone',
     //   selector: (row) => row.restaurant_id?.phone || 'N/A',

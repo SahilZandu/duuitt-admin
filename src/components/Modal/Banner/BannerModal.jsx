@@ -1,32 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import Icon from '@mdi/react';
 import { mdiClose } from '@mdi/js';
 import Button from '@/components/Button/Button';
 import apiRequest from '@/lib/utils/apiInstance';
 
 const BannerModal = ({ isOpen, onClose, onSubmit }) => {
-    const [restaurantId, setRestaurantId] = useState('');
     const [title, setTitle] = useState('');
     const [files, setFiles] = useState([]);
     const [imagePreviews, setImagePreviews] = useState([]);
     const [loading, setLoading] = useState(false);
-    const [restaurants, setRestaurants] = useState([]);
-
-    // Fetch restaurants on open
-    useEffect(() => {
-        if (isOpen) {
-            fetchRestaurants();
-        }
-    }, [isOpen]);
-
-    const fetchRestaurants = async () => {
-        try {
-            const response = await apiRequest('POST', '/restaurant/all');
-            setRestaurants(response?.data?.data || []);
-        } catch (err) {
-            console.error('Failed to fetch restaurants', err);
-        }
-    };
 
     const handleFileChange = (e) => {
         const selectedFiles = Array.from(e.target.files);
@@ -36,18 +18,16 @@ const BannerModal = ({ isOpen, onClose, onSubmit }) => {
     };
 
     const handleSubmit = async () => {
-        if (!restaurantId || !title || files.length === 0) return;
+        if (!title || files.length === 0) return;
 
         setLoading(true);
         const formData = new FormData();
-        formData.append('restaurant_id', restaurantId);
         formData.append('title', title);
         files.forEach((file) => formData.append('banner_images', file));
 
         try {
             await onSubmit(formData);
             onClose();
-            setRestaurantId('');
             setTitle('');
             setFiles([]);
             setImagePreviews([]);
@@ -59,7 +39,6 @@ const BannerModal = ({ isOpen, onClose, onSubmit }) => {
     };
 
     if (!isOpen) return null;
-
 
     return (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-[999] px-4">
@@ -74,39 +53,6 @@ const BannerModal = ({ isOpen, onClose, onSubmit }) => {
 
                 <h2 className="text-xl font-semibold mb-4">Add New Banner</h2>
 
-                <div className="mb-4">
-                    <label className="block text-sm font-medium mb-1">Select Restaurant</label>
-                    <div className="relative">
-                        <select
-                            value={restaurantId}
-                            onChange={(e) => setRestaurantId(e.target.value)}
-                            className="w-full border border-gray-300 px-3 py-2 rounded mt-1 appearance-none h-[40px] overflow-y-auto"
-                            size={1} // Force dropdown style
-                        >
-                            <option value="">-- Select Restaurant --</option>
-                            {restaurants.map((restaurant) => (
-                                <option key={restaurant._id} value={restaurant._id}>
-                                    {restaurant.name}
-                                </option>
-                            ))}
-                        </select>
-                        {/* Optional: add down arrow */}
-                        <div className="absolute inset-y-0 right-2 flex items-center pointer-events-none">
-                            <svg
-                                className="w-4 h-4 text-gray-500"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                            >
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </div>
-                    </div>
-                </div>
-
-
-
-                {/* Title */}
                 <div className="mb-4">
                     <label className="block text-sm font-medium">Title</label>
                     <input

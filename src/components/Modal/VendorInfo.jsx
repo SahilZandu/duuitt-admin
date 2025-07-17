@@ -28,7 +28,7 @@ const VendorInfo = ({ isOpen, onClose, user, docType, userID, onUpdate }) => {
 
 
         const newData = {};
-        
+
         // Handle different document types based on your data structure
         switch (docType) {
             case "profile":
@@ -52,7 +52,7 @@ const VendorInfo = ({ isOpen, onClose, user, docType, userID, onUpdate }) => {
             default:
                 break;
         }
-        
+
         setDocumentData(newData);
     }, [user, docType]);
 
@@ -111,7 +111,7 @@ const VendorInfo = ({ isOpen, onClose, user, docType, userID, onUpdate }) => {
     const handleStatusChange = (e) => {
         const newStatus = e.target.value;
         setStatus(newStatus);
-        
+
         // Clear reason if status is not declined
         if (newStatus !== "declined") {
             setReason("");
@@ -124,58 +124,58 @@ const VendorInfo = ({ isOpen, onClose, user, docType, userID, onUpdate }) => {
 
     const handleSave = async () => {
         if (status === "declined" && !reason.trim()) {
-          toast.error("Please provide a reason for declining the document");
-          return;
+            toast.error("Please provide a reason for declining the document");
+            return;
         }
-      
+
         const errorMessage = await validateDocumentData(docType, documentData);
         if (errorMessage) {
-          return toast.error(errorMessage); // don't proceed further
+            return toast.error(errorMessage); // don't proceed further
         }
-      
+
         const payload = {
-          vendor_id: user.vendor_id || userID,
-          request_id: user._id,
-          status,
-          type: docType,
-          reason: status === "declined" ? reason : "",
+            vendor_id: user.vendor_id || userID,
+            request_id: user._id,
+            status,
+            type: docType,
+            reason: status === "declined" ? reason : "",
         };
-      
+
         try {
-          const response = await apiRequest("POST", "/admin/requests/update", payload);
-      
-          if (
-            response?.success ||
-            response?.statusCode === 200 ||
-            response?.status === 201
-          ) {
-            toast.success(
-              response?.data?.message ||
-                response?.message ||
-                "Status updated successfully"
-            );
-      
-            if (onUpdate) {
-              await onUpdate(userID, docType, {
-                status,
-                reason: status === "declined" ? reason : "",
-              });
+            const response = await apiRequest("POST", "/admin/requests/update", payload);
+
+            if (
+                response?.success ||
+                response?.statusCode === 200 ||
+                response?.status === 201
+            ) {
+                toast.success(
+                    response?.data?.message ||
+                    response?.message ||
+                    "Status updated successfully"
+                );
+
+                if (onUpdate) {
+                    await onUpdate(userID, docType, {
+                        status,
+                        reason: status === "declined" ? reason : "",
+                    });
+                }
+
+                onClose(); // ✅ move this after onUpdate
+            } else {
+                toast.error(
+                    response?.data?.message ||
+                    response?.message ||
+                    "Failed to update status"
+                );
             }
-      
-            onClose(); // ✅ move this after onUpdate
-          } else {
-            toast.error(
-              response?.data?.message ||
-                response?.message ||
-                "Failed to update status"
-            );
-          }
         } catch (error) {
-          console.error("Error updating vendor data:", error);
-          toast.error("Failed to update vendor data. Please try again.");
+            console.error("Error updating vendor data:", error);
+            toast.error("Failed to update vendor data. Please try again.");
         }
-      };
-      
+    };
+
 
     if (!isOpen) return null;
 
@@ -205,7 +205,7 @@ const VendorInfo = ({ isOpen, onClose, user, docType, userID, onUpdate }) => {
     // Render reason field when status is declined
     const renderReasonField = () => {
         if (status !== "declined") return null;
-        
+
         return (
             <div className="col-span-2 mt-4">
                 <label className="block py-1 text-sm font-semibold text-red-600">Reason for Declining *</label>
@@ -262,6 +262,7 @@ const VendorInfo = ({ isOpen, onClose, user, docType, userID, onUpdate }) => {
                             <label className="block py-1 text-sm font-semibold">Status</label>
                             <select className="w-full p-2 border rounded" value={status} onChange={handleStatusChange}>
                                 {/* <option value="pending">Pending</option> */}
+                                <option value="">Select Status</option>
                                 <option value="approved">Approved</option>
                                 <option value="declined">Declined</option>
                             </select>
@@ -305,6 +306,7 @@ const VendorInfo = ({ isOpen, onClose, user, docType, userID, onUpdate }) => {
                             <label className="block py-1 text-sm font-semibold">Status</label>
                             <select className="w-full p-2 border rounded" value={status} onChange={handleStatusChange}>
                                 {/* <option value="pending">Pending</option> */}
+                                <option value="">Select Status</option>
                                 <option value="approved">Approved</option>
                                 <option value="declined">Declined</option>
                             </select>
@@ -338,6 +340,7 @@ const VendorInfo = ({ isOpen, onClose, user, docType, userID, onUpdate }) => {
                             <label className="block py-1 text-sm font-semibold">Status</label>
                             <select className="w-full p-2 border rounded" value={status} onChange={handleStatusChange}>
                                 {/* <option value="pending">Pending</option> */}
+                                <option value="">Select Status</option>
                                 <option value="approved">Approved</option>
                                 <option value="declined">Declined</option>
                             </select>
@@ -373,6 +376,7 @@ const VendorInfo = ({ isOpen, onClose, user, docType, userID, onUpdate }) => {
                             <label className="block py-1 text-sm font-semibold">Status</label>
                             <select className="w-full p-2 border rounded" value={status} onChange={handleStatusChange}>
                                 {/* <option value="pending">Pending</option> */}
+                                <option value="">Select Status</option>
                                 <option value="approved">Approved</option>
                                 <option value="declined">Declined</option>
                             </select>
@@ -398,7 +402,7 @@ const VendorInfo = ({ isOpen, onClose, user, docType, userID, onUpdate }) => {
                     <Icon path={mdiClose} size={1} />
                 </button>
                 <h2 className="text-xl font-semibold mb-4 capitalize">{docType.replace(/_/g, " ")}</h2>
-                
+
                 {validationErrors.length > 0 && (
                     <div className="text-red-600 text-sm mt-2">
                         <ul className="list-disc list-inside">
@@ -408,7 +412,7 @@ const VendorInfo = ({ isOpen, onClose, user, docType, userID, onUpdate }) => {
                         </ul>
                     </div>
                 )}
-                
+
                 {renderDocumentForm()}
 
                 {docType !== "profile" && (
@@ -416,9 +420,9 @@ const VendorInfo = ({ isOpen, onClose, user, docType, userID, onUpdate }) => {
                         <button className="mr-2 bg-gray-500 text-white py-2 px-4 rounded" onClick={onClose}>
                             Cancel
                         </button>
-                        <button 
-                            className="bg-green-500 text-white py-2 px-4 rounded" 
-                            onClick={handleSave} 
+                        <button
+                            className="bg-green-500 text-white py-2 px-4 rounded"
+                            onClick={handleSave}
                             disabled={isValidating}
                         >
                             {isValidating ? "Validating..." : "Save"}

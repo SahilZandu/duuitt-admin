@@ -238,7 +238,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                         errors.push("IFSC code is required.");
                     }
                     break;
-   
+
                 default:
                     errors.push("Unknown document type.");
             }
@@ -256,12 +256,12 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
     const handleStatusChange = (e) => {
         const newStatus = e.target.value;
         setStatus(newStatus);
-        
+
         // Clear reason if status is not declined
         if (newStatus !== "declined") {
             setReason("");
         }
-        
+
         setDocumentData((prevData) => {
             const newData = { ...prevData };
             switch (docType) {
@@ -386,7 +386,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
     // Render reason field when status is declined
     const renderReasonField = () => {
         if (status !== "declined") return null;
-        
+
         return (
             <div className="col-span-2 mt-4">
                 <label className="block py-1 text-sm font-semibold text-red-600">Reason for Declining *</label>
@@ -436,6 +436,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                                 value={documentData.vehicleDetails?.status || "pending"}
                                 onChange={handleStatusChange}
                             >
+                                <option value="">Select Status</option>
                                 <option value="approved">Approve</option>
                                 <option value="declined">Declined</option>
                             </select>
@@ -492,6 +493,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                         <div>
                             <label className="block py-1 text-sm font-semibold">Status</label>
                             <select className="w-full p-2 border rounded" value={documentData.insuranceDetails?.status || "pending"} onChange={handleStatusChange}>
+                                <option value="">Select Status</option>
                                 <option value="approved">Approve</option>
                                 <option value="declined">Declined</option>
                             </select>
@@ -506,6 +508,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                         <div>
                             <label className="block py-1 text-sm font-semibold">Status</label>
                             <select className="w-full p-2 border rounded" value={status} onChange={handleStatusChange}>
+                                <option value="">Select Status</option>
                                 <option value="approved">Approve</option>
                                 <option value="declined">Declined</option>
                             </select>
@@ -548,6 +551,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                         <div>
                             <label className="block py-1 text-sm font-semibold">Status</label>
                             <select className="w-full p-2 border rounded" value={documentData.aadharDetails?.status || "pending"} onChange={handleStatusChange}>
+                                <option value="">Select Status</option>
                                 <option value="approved">Approve</option>
                                 <option value="declined">Declined</option>
                             </select>
@@ -572,6 +576,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                         <div>
                             <label className="block py-1 text-sm font-semibold">Status</label>
                             <select className="w-full p-2 border rounded" value={documentData.panDetails?.status || "pending"} onChange={handleStatusChange}>
+                                <option value="">Select Status</option>
                                 <option value="approved">Approve</option>
                                 <option value="declined">Declined</option>
                             </select>
@@ -596,6 +601,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                         <div>
                             <label className="block py-1 text-sm font-semibold">Status</label>
                             <select className="w-full p-2 border rounded" value={documentData.rcDetails?.status || "pending"} onChange={handleStatusChange}>
+                                <option value="">Select Status</option>
                                 <option value="approved">Approve</option>
                                 <option value="declined">Declined</option>
                             </select>
@@ -620,6 +626,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                         <div>
                             <label className="block py-1 text-sm font-semibold">Status</label>
                             <select className="w-full p-2 border rounded" value={documentData.pccDetails?.status || "pending"} onChange={handleStatusChange}>
+                                <option value="">Select Status</option>
                                 <option value="approved">Approve</option>
                                 <option value="declined">Declined</option>
                             </select>
@@ -661,6 +668,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                         <div>
                             <label className="block py-1 text-sm font-semibold">Status</label>
                             <select className="w-full p-2 border rounded" value={documentData.bankDetails?.status || "pending"} onChange={handleStatusChange}>
+                                <option value="">Select Status</option>
                                 <option value="approved">Approve</option>
                                 <option value="declined">Declined</option>
                             </select>
