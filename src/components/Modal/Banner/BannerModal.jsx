@@ -9,6 +9,8 @@ const BannerModal = ({ isOpen, onClose, onSubmit }) => {
     const [files, setFiles] = useState([]);
     const [imagePreviews, setImagePreviews] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [expireAt, setExpireAt] = useState('');
+
 
     const handleFileChange = (e) => {
         const selectedFiles = Array.from(e.target.files);
@@ -23,6 +25,7 @@ const BannerModal = ({ isOpen, onClose, onSubmit }) => {
         setLoading(true);
         const formData = new FormData();
         formData.append('title', title);
+        if (expireAt) formData.append('expireAt', expireAt); 
         files.forEach((file) => formData.append('banner_images', file));
 
         try {
@@ -31,6 +34,8 @@ const BannerModal = ({ isOpen, onClose, onSubmit }) => {
             setTitle('');
             setFiles([]);
             setImagePreviews([]);
+            setExpireAt('');
+
         } catch (err) {
             console.error(err);
         } finally {
@@ -61,6 +66,15 @@ const BannerModal = ({ isOpen, onClose, onSubmit }) => {
                         onChange={(e) => setTitle(e.target.value)}
                         className="w-full border border-gray-300 px-3 py-2 rounded mt-1"
                         placeholder="Enter banner title"
+                    />
+                </div>
+                <div className="mb-4">
+                    <label className="block text-sm font-medium">Expire At</label>
+                    <input
+                        type="datetime-local"
+                        value={expireAt}
+                        onChange={(e) => setExpireAt(e.target.value)}
+                        className="w-full border border-gray-300 px-3 py-2 rounded mt-1"
                     />
                 </div>
 

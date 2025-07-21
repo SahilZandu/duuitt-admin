@@ -118,6 +118,12 @@ const BannerList = () => {
       width: '160px',
     },
     {
+      name: 'Expires At',
+      selector: (row) => OrderDateFormat(row.expireAt),
+      sortable: true,
+      width: '160px',
+    },
+    {
       name: 'Actions',
       cell: (row) => (
         <div className="flex gap-2">
