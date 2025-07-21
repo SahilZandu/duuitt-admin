@@ -76,6 +76,7 @@ const EditRestaurantDetail = () => {
                     bankAccountNumber: bankDetails.account_number || '',
                     bankIfsc: bankDetails.ifsc_code || '',
                     gst_percentage: restaurant.gst_percentage || '',
+                    admin_commission: restaurant.admin_commission || '',
                     restaurant_charge: restaurant.restaurant_charge || '',
                     timings: restaurant.timings || { is_all_day: false, all_days: {}, specified: [] },
                 };
