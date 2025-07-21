@@ -39,6 +39,7 @@ const EditRestaurantDetail = () => {
         veg_non_veg: '',
         gst_percentage: 0,
         is_online: false,
+        admin_commission:0,
         location: {
             coordinates: [0, 0],
             type: "Point",
