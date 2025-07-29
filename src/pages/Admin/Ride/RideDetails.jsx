@@ -71,8 +71,8 @@ const RideDetails = () => {
     gst: true,
     customerName: true,
     customerPhone: true,
-    feedback:true,
-    rating_to_rider:true
+    feedback: true,
+    rating_to_rider: true
   });
   const calculateRiderStats = (riders) => {
     const stats = {
@@ -490,8 +490,8 @@ const RideDetails = () => {
       },
       width: "160px",
     },
-    
-    
+
+
 
     {
       id: "is_profile_completed",
@@ -910,9 +910,13 @@ const RideDetails = () => {
     {
       id: "distance",
       name: "Distance",
-      selector: (row) => `${row.distance?.toFixed(2)} km`,
+      selector: (row) => {
+        const dist = parseFloat(row.distance);
+        return isNaN(dist) ? "—" : `${dist.toFixed(2)} km`;
+      },
       width: "150px",
     },
+    
     {
       id: "amount",
       name: "Amount",
@@ -991,7 +995,7 @@ const RideDetails = () => {
       width: "150px",
       center: true,
     },
-    
+
   ];
   const riderOptions = [
     { value: 'all', label: 'All Riders' },
@@ -1145,7 +1149,7 @@ const RideDetails = () => {
                       type="number"
                       min="0"
                       max="5"
-                      
+
                       value={selectedFilter.max}
                       onChange={(e) =>
                         setSelectedFilter((prev) => ({

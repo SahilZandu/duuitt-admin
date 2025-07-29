@@ -605,10 +605,14 @@ const CustomerDetails = () => {
     {
       id: "distanceFee",
       name: "Distance Fee",
-      selector: (row) => `₹${row.billing_detail?.distance_fee?.toFixed(2) || "0.00"}`,
+      selector: (row) => {
+        const fee = parseFloat(row.billing_detail?.distance_fee);
+        return `₹${isNaN(fee) ? "0.00" : fee.toFixed(2)}`;
+      },
       sortable: true,
       width: "140px",
     },
+    
     {
       id: "platformFee",
       name: "Platform Fee",
