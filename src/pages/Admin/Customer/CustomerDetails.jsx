@@ -482,18 +482,19 @@ const CustomerDetails = () => {
       id: "rider_name",
       name: "Rider",
       cell: (row) => {
+        const rider = Array.isArray(row?.rider) ? row.rider[0] : null;
+    
         return (
           <div>
-            <div className="font-medium">{row?.rider?.name || "N/A"}</div>
-            <div className="text-sm text-gray-500">
-              {row?.rider?.phone || "-"}
-            </div>
+            <div className="font-medium">{rider?.name || "N/A"}</div>
+            <div className="text-sm text-gray-500">{rider?.phone || "-"}</div>
           </div>
         );
       },
       width: "220px",
       sortable: true,
     },
+    
     {
       id: "order_type",
       name: "Order Type",
