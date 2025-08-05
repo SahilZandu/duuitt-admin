@@ -8,6 +8,7 @@ import { Bell, User, Truck, Store, CircleDollarSign, LucideIndianRupee, ListOrde
 import StatCard from "../../../components/StateCard/StatCard";
 import Select from 'react-select';
 import BlockSuspendModal from "../../../components/Modal/BlockSuspendModal";
+import { toast } from "react-toastify";
 
 const RideDetails = () => {
   const [users, setUsers] = useState([]);
@@ -498,7 +499,13 @@ const RideDetails = () => {
       id: "account_status",
       name: "Account Status",
       cell: (row) => {
-        const handleClick = () => handleBlockVendor(row); // Trigger modal open
+        const handleClick = () => {
+          if (!row?.is_profile_completed) {
+            toast.error("User profile is not completed or activated.");
+            return;
+          }
+          handleBlockVendor(row); // call the modal open function
+        };
 
         if (row.is_blocked) {
           return (
@@ -531,6 +538,7 @@ const RideDetails = () => {
       },
       width: "160px",
     },
+
 
     {
       id: "reason",
@@ -750,7 +758,7 @@ const RideDetails = () => {
       width: "180px",
       center: true,
     },
-   
+
     {
       id: "bank_detail",
       name: "Bank Details",

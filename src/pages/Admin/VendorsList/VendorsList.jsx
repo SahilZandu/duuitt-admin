@@ -200,32 +200,44 @@ const VendorList = () => {
         },
         {
             name: "Actions",
-            cell: (row) => (
-                <div className="flex gap-3">
-                    <div
-                        onClick={() => navigate(`/vendors/add-vendor?edit=true&&editId=${row.id}`)}
-                        className="cursor-pointer"
-                    >
-                        <Icon path={mdiPencil} size={1} color="green" />
-                    </div>
-                    <div
-                        onClick={() => handleDeleteVendorModal(row.id)}
-                        className="cursor-pointer"
-                    >
-                        <Icon path={mdiTrashCan} size={1} color="red" />
-                    </div>
-                    <div onClick={() => handleBlockVendor(row)} className="cursor-pointer">
-                        <Icon
-                            path={mdiBlockHelper}
-                            size={1}
-                            color="#f59e0b"
-                            title="Block Vendor" // ✅ Move title here
-                        />
-                    </div>
+            cell: (row) => {
+                const handleBlockClick = () => {
+                    if (!row?.is_kyc_completed) {
+                        toast.error("User profile is not completed or activated.");
+                        return;
+                    }
+                    handleBlockVendor(row); // only runs if profile is completed
+                };
 
-                </div>
-            ),
-        },
+                return (
+                    <div className="flex gap-3">
+                        <div
+                            onClick={() =>
+                                navigate(`/vendors/add-vendor?edit=true&&editId=${row.id}`)
+                            }
+                            className="cursor-pointer"
+                        >
+                            <Icon path={mdiPencil} size={1} color="green" />
+                        </div>
+                        <div
+                            onClick={() => handleDeleteVendorModal(row.id)}
+                            className="cursor-pointer"
+                        >
+                            <Icon path={mdiTrashCan} size={1} color="red" />
+                        </div>
+                        <div onClick={handleBlockClick} className="cursor-pointer">
+                            <Icon
+                                path={mdiBlockHelper}
+                                size={1}
+                                color="#f59e0b"
+                                title="Block Vendor"
+                            />
+                        </div>
+                    </div>
+                );
+            },
+        }
+
     ];
 
     if (loading) {
@@ -348,7 +360,7 @@ const VendorList = () => {
                     isOpen={blockVendorModalOpen}
                     onClose={() => {
                         setBlockVendorModalOpen(false);
-                        fetchVendorListing(); 
+                        fetchVendorListing();
                     }}
                     entityId={currentVendorId}
                     entityType="vendor"
