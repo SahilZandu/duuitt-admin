@@ -155,12 +155,12 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
         try {
             switch (docType) {
                 case "profile":
-                    console.log(documentData, 'this is the data', docType)
+                    
                     validateFile(documentData.profile, "Profile image");
                     break;
 
                 case "vehicle_info":
-                    console.log(documentData, 'this is the data', docType)
+                    
                     if (!documentData.vehicleDetails?.vehicle_type) {
                         errors.push("Vehicle type is required.");
                     }
@@ -171,7 +171,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                     break;
 
                 case "vehicle_license":
-                    console.log(documentData, 'this is the data', docType)
+                    
 
                     if (!documentData.licenseNumber) errors.push("License number is required.");
                     if (!documentData.expiryDate || !validateDate(documentData.expiryDate, 'expiry')) {
@@ -197,7 +197,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                     break;
 
                 case "pan":
-                    console.log(documentData, 'this is the data', docType)
+                    
 
                     if (!documentData.panDetails?.pan_number) {
                         errors.push("PAN number is required.");
@@ -206,7 +206,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                     break;
 
                 case "rc":
-                    console.log(documentData, 'this is the data', docType)
+                    
                     if (!documentData.rcDetails.expiry_date || !validateDate(documentData.rcDetails.expiry_date, 'expiry')) {
                         errors.push("Valid expiry date is required.");
                     }
@@ -215,7 +215,7 @@ const RideInfoModal = ({ isOpen, onClose, user, docType, userID, onUpdate }) => 
                     break;
 
                 case "vehicle_insurance":
-                    console.log(documentData, 'this is the data', docType)
+                    
 
                     if (!documentData.insuranceDetails.expiry_date || !validateDate(documentData.insuranceDetails.expiry_date, 'expiry')) {
                         errors.push("Valid expiry date is required.");

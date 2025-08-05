@@ -7,6 +7,7 @@ import { mdiPencil, mdiTrashCan, mdiEyeOff, mdiTune } from "@mdi/js";
 import { Bell, User, Truck, Store, CircleDollarSign, LucideIndianRupee, ListOrderedIcon, UsersRound, ShoppingCartIcon, TruckIcon, Trash2, Users, UserCheck, ShieldCheck, Clock, UserMinus } from 'lucide-react';
 import StatCard from "../../../components/StateCard/StatCard";
 import Select from 'react-select';
+import BlockSuspendModal from "../../../components/Modal/BlockSuspendModal";
 
 const RideDetails = () => {
   const [users, setUsers] = useState([]);
@@ -19,6 +20,10 @@ const RideDetails = () => {
   const [perPage, setPerPage] = useState(10);
   const [modalData, setModalData] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [blockUserModalOpen, setBlockUserModalOpen] = useState(false);
+  const [existingData, setExistingData] = useState([]);
+
+
   const [userID, setUserID] = useState(null);
   const [isColumnSelectorOpen, setIsColumnSelectorOpen] = useState(false);
   const [selectedRider, setSelectedRider] = useState("all");
@@ -72,7 +77,9 @@ const RideDetails = () => {
     customerName: true,
     customerPhone: true,
     feedback: true,
-    rating_to_rider: true
+    rating_to_rider: true,
+    reason: true,
+    account_status: true
   });
   const calculateRiderStats = (riders) => {
     const stats = {
@@ -240,7 +247,6 @@ const RideDetails = () => {
           setTotalRows(rider ? 1 : 0);
         } else {
           const all = Object.values(riderData);
-          console.log(all, ' this is the user documnets')
           setUsers(all);
           setTotalRows(all.length);
         }
@@ -269,7 +275,6 @@ const RideDetails = () => {
             setAllOrders(orders);
             setTotalRows(orders.length);
           } else if (selectedDataType === "payments") {
-            console.log(orders, 'these are the order daata');
             // Use billing details since payment is null
             const payments = orders.map((order) => ({
               orderId: order._id,
@@ -302,7 +307,6 @@ const RideDetails = () => {
         }
       }
     } catch (err) {
-      console.error(`Error fetching ${selectedDataType}:`, err);
       setError(`Failed to fetch ${selectedDataType.replace("_", " ")}.`);
       setUsers([]);
       setTotalRows(0);
@@ -490,6 +494,59 @@ const RideDetails = () => {
       },
       width: "160px",
     },
+    {
+      id: "account_status",
+      name: "Account Status",
+      cell: (row) => {
+        const handleClick = () => handleBlockVendor(row); // Trigger modal open
+
+        if (row.is_blocked) {
+          return (
+            <span
+              onClick={handleClick}
+              className="text-red-500 font-semibold cursor-pointer"
+            >
+              Blocked
+            </span>
+          );
+        } else if (row.is_suspended) {
+          return (
+            <span
+              onClick={handleClick}
+              className="text-yellow-500 font-semibold cursor-pointer"
+            >
+              Suspended
+            </span>
+          );
+        } else {
+          return (
+            <span
+              onClick={handleClick}
+              className="text-green-500 font-semibold cursor-pointer"
+            >
+              Active
+            </span>
+          );
+        }
+      },
+      width: "160px",
+    },
+
+    {
+      id: "reason",
+      name: "Reason",
+      cell: (row) => {
+        let reason = "-";
+        if (row.is_blocked) reason = row?.blocked_reason || "No reason provided";
+        else if (row.is_suspended) reason = row?.suspended_reason || "No reason provided";
+
+        return reason.length > 15 ? (
+          <span title={reason}>{reason.slice(0, 15)}...</span>
+        ) : (
+          <span>{reason}</span>
+        );
+      }
+    },
 
 
 
@@ -536,6 +593,11 @@ const RideDetails = () => {
 
 
   ];
+  const handleBlockVendor = (row) => {
+    setUserID(row._id);
+    setExistingData(row)
+    setBlockUserModalOpen(true);
+  };
 
   const documentColumns = [
     {
@@ -592,7 +654,6 @@ const RideDetails = () => {
       id: "vehicle_license",
       name: "Driving License",
       cell: (row) => {
-        console.log(row, 'this is the data for vehicle_license');
         return (
           <div className="flex items-center gap-2">
             {row.vehicle_license ? (
@@ -689,31 +750,7 @@ const RideDetails = () => {
       width: "180px",
       center: true,
     },
-    // {
-    //   id: "pcc",
-    //   name: "Police Verification",
-    //   cell: (row) => {
-    //     return (
-    //       <div className="flex items-center gap-2">
-    //         {row.pcc ? (
-    //           <>
-    //             <div>{renderStatus(row.pcc.status)}</div>
-    //             <Icon
-    //               path={mdiPencil}
-    //               size={0.8}
-    //               className="text-blue-500 cursor-pointer"
-    //               onClick={() => openModal(row, row.pcc, "pcc")}
-    //             />
-    //           </>
-    //         ) : (
-    //           <span className="text-gray-500">Not Uploaded</span>
-    //         )}
-    //       </div>
-    //     );
-    //   },
-    //   width: "180px",
-    //   center: true,
-    // },
+   
     {
       id: "bank_detail",
       name: "Bank Details",
@@ -741,98 +778,6 @@ const RideDetails = () => {
     },
   ];
 
-
-
-  // const paymentColumns = [
-  //   {
-  //     id: "paymentId",
-  //     name: "Order ID",
-  //     cell: (row) => (
-  //       <div className="tooltip-container">
-  //         <span className="tooltip-text">
-  //           {row._id?.slice(0, 10) || "N/A"}
-  //           {row._id?.length > 10 ? "..." : ""}
-  //         </span>
-  //         <span className="tooltip-content">{row._id || "N/A"}</span>
-  //       </div>
-  //     ),
-  //     sortable: true,
-  //     width: "180px",
-  //   },
-  //   {
-  //     id: "customerName",
-  //     name: "Customer",
-  //     cell: (row) => (
-  //       <div>
-  //         <div className="font-medium">{row.customerName || "N/A"}</div>
-  //         <div className="text-sm text-gray-500">
-  //           {row.customerPhone || "-"}
-  //         </div>
-  //       </div>
-  //     ),
-  //     width: "200px",
-  //   },
-  //   {
-  //     id: "payment_amount",
-  //     name: "Amount",
-  //     selector: (row) => `₹${row.amount?.toFixed(2) || "0.00"}`,
-  //     sortable: true,
-  //     width: "150px",
-  //   },
-  //   {
-  //     id: "deliveryFee",
-  //     name: "Delivery Fee",
-  //     selector: (row) => `₹${row.deliveryFee?.toFixed(2) || "0.00"}`,
-  //     sortable: true,
-  //     width: "150px",
-  //   },
-  //   {
-  //     id: "distanceFee",
-  //     name: "Distance Fee",
-  //     selector: (row) => `₹${row.distanceFee?.toFixed(2) || "0.00"}`,
-  //     sortable: true,
-  //     width: "150px",
-  //   },
-  //   {
-  //     id: "platformFee",
-  //     name: "Platform Fee",
-  //     selector: (row) => `₹${row.platformFee?.toFixed(2) || "0.00"}`,
-  //     sortable: true,
-  //     width: "150px",
-  //   },
-  //   {
-  //     id: "gst",
-  //     name: "GST",
-  //     selector: (row) => `₹${row.gst?.toFixed(2) || "0.00"}`,
-  //     sortable: true,
-  //     width: "150px",
-  //   },
-  //   {
-  //     id: "status",
-  //     name: "Status",
-  //     cell: (row) => renderStatus(row.status || "pending"),
-  //     sortable: true,
-  //     width: "150px",
-  //     center: true,
-  //   },
-  //   {
-  //     id: "paymentMode",
-  //     name: "Payment Method",
-  //     selector: (row) =>
-  //       row.paymentMode
-  //         ? row.paymentMode.charAt(0).toUpperCase() + row.paymentMode.slice(1)
-  //         : "N/A",
-  //     width: "150px",
-  //   },
-  //   {
-  //     id: "date",
-  //     name: "Date",
-  //     selector: (row) =>
-  //       new Date(row.created_at || row.date).toLocaleDateString(),
-  //     sortable: true,
-  //     width: "150px",
-  //   },
-  // ];
 
   const orderColumns = [
     {
@@ -916,7 +861,7 @@ const RideDetails = () => {
       },
       width: "150px",
     },
-    
+
     {
       id: "amount",
       name: "Amount",
@@ -1317,6 +1262,19 @@ const RideDetails = () => {
           docType={modalData.docType}
           userID={userID}
           onUpdate={onUpdate}
+        />
+      )}
+
+      {blockUserModalOpen && (
+        <BlockSuspendModal
+          isOpen={blockUserModalOpen}
+          onClose={() => {
+            setBlockUserModalOpen(false);
+            fetchAllRiders();
+          }}
+          entityId={userID}
+          entityType="rider"
+          existingData={existingData}
         />
       )}
     </div>

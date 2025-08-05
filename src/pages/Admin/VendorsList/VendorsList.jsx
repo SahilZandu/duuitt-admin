@@ -5,22 +5,26 @@ import DataTable from 'react-data-table-component';
 import { toast } from 'react-toastify';
 import DeleteModal from '../../../components/DeleteModal/DeleteModal';
 import apiRequest from '@/lib/utils/apiInstance';
-import { mdiPencil, mdiTrashCan, mdiMagnify } from '@mdi/js';
+import { mdiPencil, mdiTrashCan, mdiMagnify, mdiBlockHelper } from '@mdi/js';
 import Icon from '@mdi/react';
 import { BeatLoader } from 'react-spinners';
 import Switcher from '@/components/Switcher/Switcher';
+import BlockSuspendModal from '../../../components/Modal/BlockSuspendModal';
 
 const VendorList = () => {
     const [vendorsData, setVendorsData] = useState([]);
     const [loading, setLoading] = useState(true);
     const [actionLoading, setActionLoading] = useState(false);
     const [searchText, setSearchText] = useState('');
-    
+    const [existingData, setExistingData] = useState([]);
+
     // Delete Vendor Modal State
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
     const [currentVendorId, setCurrentVendorId] = useState(null);
-    
+
     // Status Change Modal State
+
+    const [blockVendorModalOpen, setBlockVendorModalOpen] = useState(false);
     const [statusModalOpen, setStatusModalOpen] = useState(false);
     const [statusVendorId, setStatusVendorId] = useState(null);
     const [newStatus, setNewStatus] = useState(null);
@@ -44,6 +48,11 @@ const VendorList = () => {
                 phone: vendor.phone || "-",
                 restaurant_name: vendor.restaurant?.[0]?.name || "-",
                 is_active: vendor.is_active,
+                is_blocked: vendor.is_blocked,
+                blocked_reason: vendor.blocked_reason || "-",
+                is_suspended: vendor.is_suspended,
+                suspended_reason: vendor.suspended_reason || "-",
+
             }));
             setVendorsData(formattedData);
         } catch (error) {
@@ -56,7 +65,7 @@ const VendorList = () => {
     // Filter vendors based on search text
     const filteredVendors = useMemo(() => {
         if (!searchText) return vendorsData;
-        
+
         return vendorsData.filter((vendor) => {
             const searchLower = searchText.toLowerCase();
             return (
@@ -154,6 +163,33 @@ const VendorList = () => {
             selector: (row) => row.restaurant_name,
         },
         {
+            name: "Account Status",
+            cell: (row) => {
+                if (row.is_blocked) {
+
+                    return <span className="text-red-500 font-semibold">Blocked</span>;
+                } else if (row.is_suspended) {
+                    return <span className="text-yellow-500 font-semibold">Suspended</span>;
+                } else {
+                    return <span className="text-green-500 font-semibold">Active</span>;
+                }
+            }
+        },
+        {
+            name: "Reason",
+            cell: (row) => {
+                let reason = "-";
+                if (row.is_blocked) reason = row?.blocked_reason || "No reason provided";
+                else if (row.is_suspended) reason = row?.suspended_reason || "No reason provided";
+
+                return reason.length > 15 ? (
+                    <span title={reason}>{reason.slice(0, 15)}...</span>
+                ) : (
+                    <span>{reason}</span>
+                );
+            }
+        },
+        {
             name: "Status",
             cell: (row) => (
                 <Switcher
@@ -178,6 +214,15 @@ const VendorList = () => {
                     >
                         <Icon path={mdiTrashCan} size={1} color="red" />
                     </div>
+                    <div onClick={() => handleBlockVendor(row)} className="cursor-pointer">
+                        <Icon
+                            path={mdiBlockHelper}
+                            size={1}
+                            color="#f59e0b"
+                            title="Block Vendor" // ✅ Move title here
+                        />
+                    </div>
+
                 </div>
             ),
         },
@@ -190,7 +235,11 @@ const VendorList = () => {
             </div>
         );
     }
-
+    const handleBlockVendor = (row) => {
+        setCurrentVendorId(row.id);
+        setExistingData(row)
+        setBlockVendorModalOpen(true);
+    };
     return (
         <>
             <div className="page">
@@ -294,6 +343,20 @@ const VendorList = () => {
                 message={`Are you sure you want to ${newStatus ? "activate" : "deactivate"} this vendor?`}
                 onDelete={confirmStatusChange}
             />
+            {blockVendorModalOpen && (
+                <BlockSuspendModal
+                    isOpen={blockVendorModalOpen}
+                    onClose={() => {
+                        setBlockVendorModalOpen(false);
+                        fetchVendorListing(); 
+                    }}
+                    entityId={currentVendorId}
+                    entityType="vendor"
+                    existingData={existingData}
+                />
+            )}
+
+
         </>
     );
 };

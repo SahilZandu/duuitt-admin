@@ -111,7 +111,7 @@ const AddVendor = () => {
 
                 console.log(response, 'Fetched vendor response');
 
-                const vendorData = response?.data?.data?.[0]; // Safely access the first element
+                const vendorData = response?.data?.data; // Safely access the first element
                 if (!vendorData) {
                     console.error("No vendor data found");
                     return;

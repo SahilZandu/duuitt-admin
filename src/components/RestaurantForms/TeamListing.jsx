@@ -51,7 +51,6 @@ const TeamListing = ({ restaurant_id }) => {
             setFilteredData(filteredResults);
         }
     }, [searchValue, teamData]);
-    console.log(teamData, 'this is the data for team')
     const columns = [
         {
             name: 'Sr. No',
