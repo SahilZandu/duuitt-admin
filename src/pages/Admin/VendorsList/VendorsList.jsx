@@ -202,10 +202,10 @@ const VendorList = () => {
             name: "Actions",
             cell: (row) => {
                 const handleBlockClick = () => {
-                    if (!row?.is_kyc_completed) {
-                        toast.error("User profile is not completed or activated.");
-                        return;
-                    }
+                    // if (!row?.is_kyc_completed) {
+                    //     toast.error("User profile is not completed or activated.");
+                    //     return;
+                    // }
                     handleBlockVendor(row); // only runs if profile is completed
                 };
 

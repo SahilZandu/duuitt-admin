@@ -13,6 +13,8 @@ const OrganizationListing = () => {
     const [organizations, setOrganizations] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [searchText, setSearchText] = useState('');
+    const [filteredOrganizations, setFilteredOrganizations] = useState([]);
     const navigate = useNavigate();
 
     // Confirmation modal states
@@ -31,6 +33,7 @@ const OrganizationListing = () => {
         try {
             const response = await apiRequest('POST', '/restaurant/all');
             setOrganizations(response.data.data || []);
+            console.log(organizations);
         } catch (err) {
             console.error(err);
             setError('Failed to fetch organizations. Please try again.');
@@ -94,6 +97,27 @@ const OrganizationListing = () => {
             prev.map((org) => (org._id === id ? { ...org, remark: newRemark } : org))
         );
     };
+    useEffect(() => {
+        let filtered = organizations;
+
+        // Search by name or contact
+        if (searchText) {
+            const lowerSearch = searchText.toLowerCase();
+            filtered = filtered.filter(
+                (org) =>
+                    org.name?.toLowerCase().includes(lowerSearch) ||
+                    org.phone?.toString().includes(lowerSearch)
+            );
+        }
+
+        // Filter by status
+        if (tempStatus !== null && tempStatus !== '') {
+            filtered = filtered.filter((org) => String(org.is_online) === tempStatus);
+        }
+
+        setFilteredOrganizations(filtered);
+    }, [organizations, searchText, tempStatus]);
+
 
     const columns = [
         {
@@ -114,17 +138,17 @@ const OrganizationListing = () => {
             name: 'Vendor Name',
             selector: (row) => row?.vendor?.name,
         },
-        {
-            name: 'Enter Remark',
-            cell: (row) => (
-                <input
-                    value={row.remark ?? ''}
-                    onChange={(e) => handleRemarkChange(row._id, e.target.value)}
-                    className="w-full p-2 border rounded"
-                    placeholder="Enter remark"
-                />
-            ),
-        },
+        // {
+        //     name: 'Enter Remark',
+        //     cell: (row) => (
+        //         <input
+        //             value={row.remark ?? ''}
+        //             onChange={(e) => handleRemarkChange(row._id, e.target.value)}
+        //             className="w-full p-2 border rounded"
+        //             placeholder="Enter remark"
+        //         />
+        //     ),
+        // },
         {
             name: 'Restaurant Status',
             cell: (row) => (
@@ -166,13 +190,35 @@ const OrganizationListing = () => {
     return (
         <div className="page">
             <div className="page-header mb-7 flex flex-wrap justify-between items-center">
-                <h1 className="text-2xl font-semibold">Organization Listing</h1>
+                <h1 className="text-2xl font-semibold">Restaurents</h1>
             </div>
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 p-4">
+                {/* Search */}
+                <input
+                    type="text"
+                    placeholder="Search by name or contact..."
+                    value={searchText}
+                    onChange={(e) => setSearchText(e.target.value)}
+                    className="border rounded p-2 w-full md:w-1/3"
+                />
+
+                {/* Example filter: Online/Offline */}
+                <select
+                    onChange={(e) => setTempStatus(e.target.value)}
+                    value={tempStatus ?? ''}
+                    className="border rounded p-2 w-full md:w-1/4"
+                >
+                    <option value="">All Status</option>
+                    <option value="true">Online</option>
+                    <option value="false">Offline</option>
+                </select>
+            </div>
+
 
             <div className="bg-white shadow-md rounded-lg overflow-hidden">
                 <DataTable
                     columns={columns}
-                    data={organizations}
+                    data={filteredOrganizations}
                     progressPending={loading}
                     pagination
                     paginationPerPage={25}

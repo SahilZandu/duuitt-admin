@@ -5,15 +5,12 @@ import apiRequest from "../../lib/utils/apiInstance";
 import { toast } from "react-toastify";
 
 const VendorInfo = ({ isOpen, onClose, user, docType, userID, onUpdate }) => {
+    const baseURL = import.meta.env.VITE_BACKEND_BASE_URL;
     const [status, setStatus] = useState("pending");
     const [reason, setReason] = useState("");
     const [validationErrors, setValidationErrors] = useState([]);
     const [isValidating, setIsValidating] = useState(false);
     const [documentData, setDocumentData] = useState({});
-
-    console.log(docType, user, 'hello vikcy');
-
-    // Helper function to format image URLs
     const formatImageUrl = (url) => {
         if (!url) return null;
         return url.startsWith("http") ? url : `https://duuitt.hashsoftware.com//${url}`;
@@ -25,6 +22,7 @@ const VendorInfo = ({ isOpen, onClose, user, docType, userID, onUpdate }) => {
         // Set status and reason from the main document
         setStatus(user.status || "pending");
         setReason(user.vendor?.[docType]?.reason || "");
+        console.log(user, ' hi ginny')
 
 
         const newData = {};
@@ -48,6 +46,10 @@ const VendorInfo = ({ isOpen, onClose, user, docType, userID, onUpdate }) => {
             case "gstn_detail":
                 newData.gstnDetails = user.vendor?.gstn_detail || {};
                 newData.gstnImage = formatImageUrl(user.vendor?.gstn_detail?.image);
+                break;
+            case "restaurant_profile":
+                newData.restaurent_details = user.request || {};
+
                 break;
             default:
                 break;
@@ -384,6 +386,123 @@ const VendorInfo = ({ isOpen, onClose, user, docType, userID, onUpdate }) => {
                         <div></div>
                         {renderReasonField()}
                         {renderDocumentImage(documentData.gstnImage, "GSTN Certificate")}
+                    </div>
+                );
+            case "restaurant_profile":
+                return (
+                    <div className="grid md:grid-cols-2 grid-cols-1 gap-5 mt-4">
+
+                        <div>
+                            <label className="block font-medium mt-2">Name</label>
+                            <input type="text" className="w-full p-2 border rounded bg-gray-100" value={documentData.restaurent_details?.name || ""} disabled />
+                        </div>
+                        <div>
+                            <label className="block font-medium mt-2">About</label>
+                            <textarea className="w-full p-2 border rounded bg-gray-100" value={documentData.restaurent_details?.about || ""} disabled />
+                        </div>
+                        <div>
+                            <label className="block font-medium mt-2">Address</label>
+                            <textarea className="w-full p-2 border rounded bg-gray-100" value={documentData.restaurent_details?.address || ""} disabled />
+                        </div>
+                        <div>
+                            <label className="block font-medium mt-2">Landmark</label>
+                            <input type="text" className="w-full p-2 border rounded bg-gray-100" value={documentData.restaurent_details?.landmark || ""} disabled />
+                        </div>
+                        <div>
+                            <label className="block font-medium mt-2">Phone</label>
+                            <input type="text" className="w-full p-2 border rounded bg-gray-100" value={documentData.restaurent_details?.phone || ""} disabled />
+                        </div>
+                        <div>
+                            <label className="block font-medium mt-2">Email</label>
+                            <input type="email" className="w-full p-2 border rounded bg-gray-100" value={documentData.restaurent_details?.email || ""} disabled />
+                        </div>
+                        <div>
+                            <label className="block font-medium mt-2">Date of Founding</label>
+                            <input type="date" className="w-full p-2 border rounded bg-gray-100" value={documentData.restaurent_details?.date_of_founding || ""} disabled />
+                        </div>
+                        <div>
+                            <label className="block font-medium mt-2">Veg / Non-Veg</label>
+                            <input type="text" className="w-full p-2 border rounded bg-gray-100" value={documentData.restaurent_details?.veg_non_veg || ""} disabled />
+                        </div>
+                        <div>
+                            <label className="block font-medium mt-2">Minimum Order Value</label>
+                            <input type="number" className="w-full p-2 border rounded bg-gray-100" value={documentData.restaurent_details?.minimum_order_value || ""} disabled />
+                        </div>
+                        <div>
+                            <label className="block font-medium mt-2">Preparation Time (minutes)</label>
+                            <input type="number" className="w-full p-2 border rounded bg-gray-100" value={documentData.restaurent_details?.minimum_order_preparation_time || ""} disabled />
+                        </div>
+                        <div>
+                            <label className="block font-medium mt-2">Online Status</label>
+                            <input type="text" className="w-full p-2 border rounded bg-gray-100" value={documentData.restaurent_details?.is_online ? "Online" : "Offline"} disabled />
+                        </div>
+                        <div>
+                            <label className="block font-medium mt-2">GST %</label>
+                            <input type="number" className="w-full p-2 border rounded bg-gray-100" value={documentData.restaurent_details?.gst_percentage || ""} disabled />
+                        </div>
+                        <div>
+                            <label className="block font-medium mt-2">Restaurant Charge %</label>
+                            <input type="number" className="w-full p-2 border rounded bg-gray-100" value={documentData.restaurent_details?.restaurant_charge || ""} disabled />
+                        </div>
+                        <div>
+                            <label className="block font-medium mt-2">Reason to Offline</label>
+                            <textarea className="w-full p-2 border rounded bg-gray-100" value={documentData.restaurent_details?.reason_to_offline || ""} disabled />
+                        </div>
+
+                        {/* Coordinates */}
+                        <div>
+                            <label className="block font-medium mt-2">Coordinates</label>
+                            <input
+                                type="text"
+                                className="w-full p-2 border rounded bg-gray-100"
+                                value={documentData.restaurent_details?.location?.coordinates?.join(", ") || ""}
+                                disabled
+                            />
+                        </div>
+
+                        {/* Status */}
+                        <div>
+                            <label className="block py-1 text-sm font-semibold">Status</label>
+                            <select className="w-full p-2 border rounded" value={status} onChange={handleStatusChange}>
+                                <option value="">Select Status</option>
+                                <option value="approved">Approved</option>
+                                <option value="declined">Declined</option>
+                            </select>
+                        </div>
+                        <div></div>
+
+                        {/* Reason + GSTN Image */}
+                        {renderReasonField()}
+                        {/* {renderDocumentImage(documentData.restaurent_details.assets, "Banner")} */}
+
+                        {/* Banner Image */}
+                        <div className="md:col-span-2">
+                            <label className="block font-medium mt-2">Banner</label>
+                            <img
+                                src={`${baseURL}${documentData.restaurent_details?.banner}`}
+                                crossOrigin="annonymous"
+                                alt="Restaurant Banner"
+                                className="max-w-full h-auto rounded border"
+                            />
+                        </div>
+
+                        {/* Assets Images */}
+                        {documentData.restaurent_details?.assets && documentData.restaurent_details?.assets.length > 0 && (
+                            <div className="md:col-span-2">
+                                <label className="block font-medium mt-2">Assets</label>
+                                <div className="flex flex-wrap gap-4 mt-2">
+                                    {documentData.restaurent_details?.assets.map((asset, index) => (
+                                        <img
+                                            key={index}
+                                            src={`${baseURL}${asset}`}
+                                            alt={`Asset ${index + 1}`}
+                                            crossOrigin="annonymous"
+                                            className="w-32 h-32 object-cover rounded border"
+                                        />
+                                    ))}
+                                </div>
+                            </div>
+                        )}
                     </div>
                 );
 
