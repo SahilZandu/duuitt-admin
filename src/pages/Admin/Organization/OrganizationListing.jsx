@@ -136,7 +136,7 @@ const OrganizationListing = () => {
         },
         {
             name: 'Vendor Name',
-            selector: (row) => row?.vendor?.name,
+            selector: (row) => row?.vendor_id?.name,
         },
         // {
         //     name: 'Enter Remark',
