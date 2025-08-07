@@ -33,7 +33,7 @@ const AllVendorRequest = () => {
         try {
             const response = await apiRequest("GET", "/admin/requests/all");
             let fetchedData = response?.data?.data || [];
-            console.log(fetchedData,'this is the request data15165516');
+            console.log(fetchedData, 'this is the request data15165516');
 
             // Add srNo and filter pending requests if needed
             fetchedData = fetchedData.map((item, index) => ({
@@ -147,7 +147,7 @@ const AllVendorRequest = () => {
                     default:
                         bgColor = 'bg-gray-400';
                 }
-    
+
                 return (
                     <span className={`px-2 py-1 rounded text-white ${bgColor}`}>
                         {row.status}
@@ -157,10 +157,22 @@ const AllVendorRequest = () => {
         },
         {
             name: "Reason",
-            selector: row => row.vendor?.[row.type]?.reason ?? '—',
+            selector: row => row.vendor?.[row.type]?.reason ?? row.reason ?? '—',
             sortable: false,
-            width: "250px"
+            width: "250px",
+            cell: row => {
+                const reason = row.vendor?.[row.type]?.reason ?? row.reason ?? '—';
+                const showTooltip = reason.length > 15;
+                return showTooltip ? (
+                    <span title={reason}>
+                        {reason.slice(0, 15)}...
+                    </span>
+                ) : (
+                    <span>{reason}</span>
+                );
+            }
         },
+
         {
             name: "Date",
             selector: row => new Date(row.createdAt).toLocaleDateString(),
@@ -181,7 +193,7 @@ const AllVendorRequest = () => {
             width: "120px"
         },
     ];
-    
+
 
     if (loading) {
         return (
@@ -200,7 +212,7 @@ const AllVendorRequest = () => {
         setIsModalOpen(false);
         setModalData(null);
     };
-    const onUpdate = ()=>{
+    const onUpdate = () => {
         fetchRequests();
     }
     return (
