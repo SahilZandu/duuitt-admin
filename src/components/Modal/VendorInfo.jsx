@@ -140,6 +140,7 @@ const VendorInfo = ({ isOpen, onClose, user, docType, userID, onUpdate }) => {
             request_id: user._id,
             status,
             type: docType,
+            restaurant_id:localStorage.getItem('restaurant_id'),
             reason: status === "declined" ? reason : "",
         };
 
