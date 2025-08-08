@@ -4,9 +4,26 @@ import RideInfoModal from "../../../components/Modal/RideInfoModal";
 import apiRequest from "../../../lib/utils/apiInstance";
 import Icon from "@mdi/react";
 import { mdiPencil, mdiTrashCan, mdiEyeOff, mdiTune } from "@mdi/js";
-import { Bell, User, Truck, Store, CircleDollarSign, LucideIndianRupee, ListOrderedIcon, UsersRound, ShoppingCartIcon, TruckIcon, Trash2, Users, UserCheck, ShieldCheck, Clock, UserMinus } from 'lucide-react';
+import {
+  Bell,
+  User,
+  Truck,
+  Store,
+  CircleDollarSign,
+  LucideIndianRupee,
+  ListOrderedIcon,
+  UsersRound,
+  ShoppingCartIcon,
+  TruckIcon,
+  Trash2,
+  Users,
+  UserCheck,
+  ShieldCheck,
+  Clock,
+  UserMinus,
+} from "lucide-react";
 import StatCard from "../../../components/StateCard/StatCard";
-import Select from 'react-select';
+import Select from "react-select";
 import BlockSuspendModal from "../../../components/Modal/BlockSuspendModal";
 import { toast } from "react-toastify";
 
@@ -24,7 +41,6 @@ const RideDetails = () => {
   const [blockUserModalOpen, setBlockUserModalOpen] = useState(false);
   const [existingData, setExistingData] = useState([]);
 
-
   const [userID, setUserID] = useState(null);
   const [isColumnSelectorOpen, setIsColumnSelectorOpen] = useState(false);
   const [selectedRider, setSelectedRider] = useState("all");
@@ -40,7 +56,7 @@ const RideDetails = () => {
     verified: 0,
     unverified: 0,
     deleted: 0,
-    is_online: 0
+    is_online: 0,
   });
   const [visibleColumns, setVisibleColumns] = useState({
     user: true,
@@ -80,7 +96,7 @@ const RideDetails = () => {
     feedback: true,
     rating_to_rider: true,
     reason: true,
-    account_status: true
+    account_status: true,
   });
   const calculateRiderStats = (riders) => {
     const stats = {
@@ -89,10 +105,10 @@ const RideDetails = () => {
       verified: 0,
       unverified: 0,
       deleted: 0,
-      is_online: 0
+      is_online: 0,
     };
 
-    riders.forEach(rider => {
+    riders.forEach((rider) => {
       if (rider.is_deleted) {
         stats.deleted++;
       } else if (rider.is_profile_completed) {
@@ -109,8 +125,8 @@ const RideDetails = () => {
     return stats;
   };
   const applyFilter = (filter, riders) => {
-    if (typeof filter === 'object' && filter.type === 'rating') {
-      return riders.filter(rider => {
+    if (typeof filter === "object" && filter.type === "rating") {
+      return riders.filter((rider) => {
         const rating = rider.average_rating || 0;
         return rating >= filter.min && rating <= filter.max;
       });
@@ -118,14 +134,14 @@ const RideDetails = () => {
 
     switch (filter) {
       case "verified":
-        return riders.filter(rider => rider.is_profile_completed);
+        return riders.filter((rider) => rider.is_profile_completed);
       case "unverified":
-        return riders.filter(rider => !rider.is_profile_completed);
+        return riders.filter((rider) => !rider.is_profile_completed);
       case "deleted":
-        return riders.filter(rider => rider.is_deleted);
+        return riders.filter((rider) => rider.is_deleted);
       case "online":
         return riders.filter(
-          rider =>
+          (rider) =>
             rider.status === "available" ||
             (rider.is_online && rider.is_profile_completed)
         );
@@ -134,7 +150,6 @@ const RideDetails = () => {
     }
   };
 
-
   const fetchAllRiders = async () => {
     try {
       setLoading(true);
@@ -142,7 +157,7 @@ const RideDetails = () => {
       if (response.data && response.data.data) {
         const riders = response.data.data.riders || [];
         setAllFetchedRiders(riders);
-        setAllRiders(applyFilter(selectedFilter, riders))
+        setAllRiders(applyFilter(selectedFilter, riders));
 
         const riderDataMap = {};
         riders.forEach((rider) => {
@@ -218,12 +233,11 @@ const RideDetails = () => {
   useEffect(() => {
     if (allFetchedRiders.length > 0) {
       const filtered = applyFilter(selectedFilter, allFetchedRiders);
-      setAllRiders(filtered);       // for rider dropdown
-      setUsers(filtered);           // for table data
-      setSelectedRider("all");      // reset selected rider
+      setAllRiders(filtered); // for rider dropdown
+      setUsers(filtered); // for table data
+      setSelectedRider("all"); // reset selected rider
     }
   }, [selectedFilter]);
-
 
   useEffect(() => {
     if (selectedDataType === "orders" && allOrders.length > 0) {
@@ -330,7 +344,10 @@ const RideDetails = () => {
   const handleRiderChange = (value) => {
     setSelectedRider(value);
     setPage(1); // Reset to first page when changing rider
-    if (value === "all" && (selectedDataType === "orders" || selectedDataType === "payments")) {
+    if (
+      value === "all" &&
+      (selectedDataType === "orders" || selectedDataType === "payments")
+    ) {
       setSelectedDataType("rider_documents");
     }
   };
@@ -351,7 +368,6 @@ const RideDetails = () => {
     setPage(1); // Reset to first page
   };
 
-
   const renderStatus = (status) => {
     const statusClasses = {
       approved: "bg-green-500 text-white",
@@ -370,8 +386,9 @@ const RideDetails = () => {
 
     return (
       <span
-        className={`px-3 py-1 rounded-md text-sm font-medium cursor-pointer ${statusClasses[status?.toLowerCase()] || "bg-gray-300 text-black"
-          }`}
+        className={`px-3 py-1 rounded-md text-sm font-medium cursor-pointer ${
+          statusClasses[status?.toLowerCase()] || "bg-gray-300 text-black"
+        }`}
       >
         {formattedStatus}
       </span>
@@ -395,9 +412,9 @@ const RideDetails = () => {
       prevUsers.map((user) =>
         user._id === riderId
           ? {
-            ...user,
-            [docType]: { ...user[docType], ...updatedData },
-          }
+              ...user,
+              [docType]: { ...user[docType], ...updatedData },
+            }
           : user
       )
     );
@@ -477,7 +494,11 @@ const RideDetails = () => {
 
         for (let i = 0; i < fullStars; i++) {
           stars.push(
-            <svg key={`full-${i}`} className="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20">
+            <svg
+              key={`full-${i}`}
+              className="w-5 h-5 text-yellow-400 fill-current"
+              viewBox="0 0 20 20"
+            >
               <path d="M10 15l-5.878 3.09L5.64 12.18.763 7.91l6.386-.927L10 1l2.851 5.983 6.386.927-4.877 4.27 1.518 5.91z" />
             </svg>
           );
@@ -485,7 +506,11 @@ const RideDetails = () => {
 
         for (let i = 0; i < emptyStars; i++) {
           stars.push(
-            <svg key={`empty-${i}`} className="w-5 h-5 text-gray-300" viewBox="0 0 20 20">
+            <svg
+              key={`empty-${i}`}
+              className="w-5 h-5 text-gray-300"
+              viewBox="0 0 20 20"
+            >
               <path d="M10 15l-5.878 3.09L5.64 12.18.763 7.91l6.386-.927L10 1l2.851 5.983 6.386.927-4.877 4.27 1.518 5.91z" />
             </svg>
           );
@@ -539,24 +564,23 @@ const RideDetails = () => {
       width: "160px",
     },
 
-
     {
       id: "reason",
       name: "Reason",
       cell: (row) => {
         let reason = "-";
-        if (row.is_blocked) reason = row?.blocked_reason || "No reason provided";
-        else if (row.is_suspended) reason = row?.suspended_reason || "No reason provided";
+        if (row.is_blocked)
+          reason = row?.blocked_reason || "No reason provided";
+        else if (row.is_suspended)
+          reason = row?.suspended_reason || "No reason provided";
 
         return reason.length > 15 ? (
           <span title={reason}>{reason.slice(0, 15)}...</span>
         ) : (
           <span>{reason}</span>
         );
-      }
+      },
     },
-
-
 
     {
       id: "is_profile_completed",
@@ -596,14 +620,11 @@ const RideDetails = () => {
         );
       },
       width: "170px",
-    }
-
-
-
+    },
   ];
   const handleBlockVendor = (row) => {
     setUserID(row._id);
-    setExistingData(row)
+    setExistingData(row);
     setBlockUserModalOpen(true);
   };
 
@@ -646,7 +667,9 @@ const RideDetails = () => {
                   path={mdiPencil}
                   size={0.8}
                   className="text-blue-500 cursor-pointer"
-                  onClick={() => openModal(row, row.vehicle_info, "vehicle_info")}
+                  onClick={() =>
+                    openModal(row, row.vehicle_info, "vehicle_info")
+                  }
                 />
               </>
             ) : (
@@ -671,7 +694,9 @@ const RideDetails = () => {
                   path={mdiPencil}
                   size={0.8}
                   className="text-blue-500 cursor-pointer"
-                  onClick={() => openModal(row, row.vehicle_license, "vehicle_license")}
+                  onClick={() =>
+                    openModal(row, row.vehicle_license, "vehicle_license")
+                  }
                 />
               </>
             ) : (
@@ -696,7 +721,9 @@ const RideDetails = () => {
                   path={mdiPencil}
                   size={0.8}
                   className="text-blue-500 cursor-pointer"
-                  onClick={() => openModal(row, row.vehicle_insurance, "vehicle_insurance")}
+                  onClick={() =>
+                    openModal(row, row.vehicle_insurance, "vehicle_insurance")
+                  }
                 />
               </>
             ) : (
@@ -785,7 +812,6 @@ const RideDetails = () => {
       center: true,
     },
   ];
-
 
   const orderColumns = [
     {
@@ -906,7 +932,11 @@ const RideDetails = () => {
 
         for (let i = 0; i < fullStars; i++) {
           stars.push(
-            <svg key={`full-${i}`} className="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20">
+            <svg
+              key={`full-${i}`}
+              className="w-5 h-5 text-yellow-400 fill-current"
+              viewBox="0 0 20 20"
+            >
               <path d="M10 15l-5.878 3.09L5.64 12.18.763 7.91l6.386-.927L10 1l2.851 5.983 6.386.927-4.877 4.27 1.518 5.91z" />
             </svg>
           );
@@ -914,7 +944,11 @@ const RideDetails = () => {
 
         for (let i = 0; i < emptyStars; i++) {
           stars.push(
-            <svg key={`empty-${i}`} className="w-5 h-5 text-gray-300" viewBox="0 0 20 20">
+            <svg
+              key={`empty-${i}`}
+              className="w-5 h-5 text-gray-300"
+              viewBox="0 0 20 20"
+            >
               <path d="M10 15l-5.878 3.09L5.64 12.18.763 7.91l6.386-.927L10 1l2.851 5.983 6.386.927-4.877 4.27 1.518 5.91z" />
             </svg>
           );
@@ -934,9 +968,7 @@ const RideDetails = () => {
             {row.rider_feedback?.slice(0, 25) || "N/A"}
             {row.rider_feedback?.length > 25 ? "..." : ""}
           </span>
-          <span className="tooltip-content">
-            {row.rider_feedback || "N/A"}
-          </span>
+          <span className="tooltip-content">{row.rider_feedback || "N/A"}</span>
         </div>
       ),
     },
@@ -948,10 +980,9 @@ const RideDetails = () => {
       width: "150px",
       center: true,
     },
-
   ];
   const riderOptions = [
-    { value: 'all', label: 'All Riders' },
+    { value: "all", label: "All Riders" },
     ...allRiders.map((rider) => ({
       value: rider._id,
       label: `${rider.name} (${rider.phone})`,
@@ -996,11 +1027,37 @@ const RideDetails = () => {
     <div className="p-3">
       <h1 className="text-3xl font-semibold mb-4 text-black">{getTitle()}</h1>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-5">
-        <StatCard label="All Riders" icon={<Users />} value={riderStats.total} color="blue" />
-        <StatCard label="Online Riders" icon={<UserCheck />} value={riderStats.active} color="green" />
-        <StatCard label="Verified Riders" icon={<ShieldCheck />} value={riderStats.verified} color="blue" />
-        <StatCard className="bg-gray-300" label="Unverified Riders" icon={<Clock />} value={riderStats.unverified} color="brown" />
-        <StatCard label="Deleted Riders" icon={<UserMinus />} value={riderStats.deleted} color="red" />
+        <StatCard
+          label="All Riders"
+          icon={<Users />}
+          value={riderStats.total}
+          color="blue"
+        />
+        <StatCard
+          label="Online Riders"
+          icon={<UserCheck />}
+          value={riderStats.active}
+          color="green"
+        />
+        <StatCard
+          label="Verified Riders"
+          icon={<ShieldCheck />}
+          value={riderStats.verified}
+          color="blue"
+        />
+        <StatCard
+          className="bg-gray-300"
+          label="Unverified Riders"
+          icon={<Clock />}
+          value={riderStats.unverified}
+          color="brown"
+        />
+        <StatCard
+          label="Deleted Riders"
+          icon={<UserMinus />}
+          value={riderStats.deleted}
+          color="red"
+        />
       </div>
       <div className="bg-white shadow-md rounded-lg p-4 pb-0">
         {/* Filter Controls - Rider selection first */}
@@ -1013,15 +1070,17 @@ const RideDetails = () => {
               <Select
                 options={riderOptions}
                 value={riderOptions.find((opt) => opt.value === selectedRider)}
-                onChange={(selectedOption) => handleRiderChange(selectedOption.value)}
+                onChange={(selectedOption) =>
+                  handleRiderChange(selectedOption.value)
+                }
                 className="text-sm"
                 classNamePrefix="react-select"
                 styles={{
                   control: (base) => ({
                     ...base,
-                    borderColor: '#D1D5DB',
-                    boxShadow: 'none',
-                    '&:hover': { borderColor: '#10B981' }, // green-500
+                    borderColor: "#D1D5DB",
+                    boxShadow: "none",
+                    "&:hover": { borderColor: "#10B981" }, // green-500
                   }),
                   menu: (base) => ({
                     ...base,
@@ -1056,11 +1115,15 @@ const RideDetails = () => {
                   Filter by
                 </label>
                 <select
-                  value={typeof selectedFilter === 'string' ? selectedFilter : 'rating'}
+                  value={
+                    typeof selectedFilter === "string"
+                      ? selectedFilter
+                      : "rating"
+                  }
                   onChange={(e) => {
                     const value = e.target.value;
-                    if (value === 'rating') {
-                      setSelectedFilter({ type: 'rating', min: 0, max: 5 }); // Default range
+                    if (value === "rating") {
+                      setSelectedFilter({ type: "rating", min: 0, max: 5 }); // Default range
                     } else {
                       setSelectedFilter(value);
                     }
@@ -1075,46 +1138,47 @@ const RideDetails = () => {
                   <option value="deleted">Deleted</option>
                 </select>
               </div>
-              {typeof selectedFilter === 'object' && selectedFilter.type === 'rating' && (
-                <div className="flex items-center gap-2 ml-4">
-                  <div class="flex flex-col">
-
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Min Rating</label>
-                    <input
-                      type="number"
-                      min="0"
-                      max="5"
-                      value={selectedFilter.min}
-                      onChange={(e) =>
-                        setSelectedFilter((prev) => ({
-                          ...prev,
-                          min: parseFloat(e.target.value),
-                        }))
-                      }
-                      className="px-4 py-2 border rounded-md shadow-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500 w-20"
-                    />
+              {typeof selectedFilter === "object" &&
+                selectedFilter.type === "rating" && (
+                  <div className="flex items-center gap-2 ml-4">
+                    <div class="flex flex-col">
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Min Rating
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        max="5"
+                        value={selectedFilter.min}
+                        onChange={(e) =>
+                          setSelectedFilter((prev) => ({
+                            ...prev,
+                            min: parseFloat(e.target.value),
+                          }))
+                        }
+                        className="px-4 py-2 border rounded-md shadow-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500 w-20"
+                      />
+                    </div>
+                    <div class="flex flex-col">
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Max Rating
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        max="5"
+                        value={selectedFilter.max}
+                        onChange={(e) =>
+                          setSelectedFilter((prev) => ({
+                            ...prev,
+                            max: parseFloat(e.target.value),
+                          }))
+                        }
+                        className="px-4 py-2 border rounded-md shadow-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500 w-20"
+                      />
+                    </div>
                   </div>
-                  <div class="flex flex-col">
-
-
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Max Rating</label>
-                    <input
-                      type="number"
-                      min="0"
-                      max="5"
-
-                      value={selectedFilter.max}
-                      onChange={(e) =>
-                        setSelectedFilter((prev) => ({
-                          ...prev,
-                          max: parseFloat(e.target.value),
-                        }))
-                      }
-                      className="px-4 py-2 border rounded-md shadow-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500 w-20"
-                    />
-                  </div>
-                </div>
-              )}
+                )}
             </div>
           </div>
           <div className="flex justify-between items-center mb-4">
@@ -1122,14 +1186,26 @@ const RideDetails = () => {
               <div className="relative">
                 <input
                   type="text"
-                  placeholder={`Search ${selectedDataType === "rider_documents" ? "riders" : "orders"}...`}
+                  placeholder={`Search ${
+                    selectedDataType === "rider_documents" ? "riders" : "orders"
+                  }...`}
                   value={searchTerm}
                   onChange={(e) => handleSearch(e.target.value)}
                   className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
                 />
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  <svg
+                    className="h-5 w-5 text-gray-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                    />
                   </svg>
                 </div>
                 {searchTerm && (
@@ -1137,8 +1213,18 @@ const RideDetails = () => {
                     onClick={() => handleSearch("")}
                     className="absolute inset-y-0 right-0 pr-3 flex items-center"
                   >
-                    <svg className="h-5 w-5 text-gray-400 hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                    <svg
+                      className="h-5 w-5 text-gray-400 hover:text-gray-600"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M6 18L18 6M6 6l12 12"
+                      />
                     </svg>
                   </button>
                 )}
@@ -1179,7 +1265,9 @@ const RideDetails = () => {
                     onClick={() =>
                       setVisibleColumns((prev) => {
                         const newState = { ...prev };
-                        getColumns().forEach((col) => (newState[col.id] = true));
+                        getColumns().forEach(
+                          (col) => (newState[col.id] = true)
+                        );
                         return newState;
                       })
                     }
@@ -1191,7 +1279,9 @@ const RideDetails = () => {
                     onClick={() =>
                       setVisibleColumns((prev) => {
                         const newState = { ...prev };
-                        getColumns().forEach((col) => (newState[col.id] = false));
+                        getColumns().forEach(
+                          (col) => (newState[col.id] = false)
+                        );
                         return newState;
                       })
                     }
@@ -1210,9 +1300,6 @@ const RideDetails = () => {
           </div>
         </div>
 
-
-
-
         {error && (
           <div className="bg-red-100 text-red-700 p-3 rounded mb-4">
             {error}
@@ -1224,17 +1311,23 @@ const RideDetails = () => {
           data={searchTerm.trim() ? filteredUsers : users}
           pagination
           progressPending={loading}
-          paginationTotalRows={searchTerm.trim() ? filteredUsers.length : totalRows}
+          paginationTotalRows={
+            searchTerm.trim() ? filteredUsers.length : totalRows
+          }
           paginationPerPage={perPage}
           paginationServer={!searchTerm.trim()}
           paginationServerOptions={{
             persistSelectedOnPageChange: true,
           }}
           onChangePage={searchTerm.trim() ? undefined : handlePageChange}
-          onChangeRowsPerPage={searchTerm.trim() ? undefined : handlePerRowsChange}
+          onChangeRowsPerPage={
+            searchTerm.trim() ? undefined : handlePerRowsChange
+          }
           noDataComponent={
             <div className="py-4 text-gray-600">
-              {searchTerm.trim() ? `No results found for "${searchTerm}"` : "No data found"}
+              {searchTerm.trim()
+                ? `No results found for "${searchTerm}"`
+                : "No data found"}
             </div>
           }
           customStyles={{
@@ -1287,9 +1380,6 @@ const RideDetails = () => {
       )}
     </div>
   );
-
 };
-
-
 
 export default RideDetails;
