@@ -4,13 +4,17 @@ import MenuIcon from "../../lib/MenuIcon/MenuIcon";
 import logo from "@/assets/Images/logo.png";
 import { logOut } from "../../lib/utils/auth";
 
-   const Sidebar = () => {
+const Sidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
   const [activeMenu, setActiveMenu] = useState(null);
   const [showSettingsSubmenu, setShowSettingsSubmenu] = useState(false);
-  const [user, setUser] = useState({ name: "Admin", avatar: "https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg" });
+  const [user, setUser] = useState({
+    name: "Admin",
+    avatar:
+      "https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg",
+  });
 
   const handleLogout = () => {
     logOut(navigate);
@@ -27,7 +31,7 @@ import { logOut } from "../../lib/utils/auth";
     if (storedUser) {
       setUser({
         name: storedUser.name || "John Doe",
-        avatar: storedUser.avatar || "/path/to/default-avatar.png"
+        avatar: storedUser.avatar || "/path/to/default-avatar.png",
       });
     }
   }, [navigate]);
@@ -41,14 +45,23 @@ import { logOut } from "../../lib/utils/auth";
       icon: "mdiFood",
       submenu: [
         { name: "Vendors", slug: "/vendors", icon: "vendor-list" },
-        { name: "Requests", slug: "/vendor-requests/all", icon: "vendor-profile" },
+        {
+          name: "Requests",
+          slug: "/vendor-requests/all",
+          icon: "vendor-profile",
+        },
         { name: "Restaurents", slug: "/organization/list", icon: "mdiFood" },
         { name: "Dish", slug: "/dish/listing", icon: "dish_category" },
       ],
     },
-    { name: "Banners", slug: "/banner/list", icon: "image" }, 
+    { name: "Banners", slug: "/banner/list", icon: "image" },
     { name: "Coupons", slug: "/offers/list", icon: "coupons" },
     { name: "App FeedBacks", slug: "/app-feedbacks", icon: "feedbacks" },
+    {
+      name: "Delivery Rate",
+      slug: "/food/delivery-rate",
+      icon: "map-pin",
+    },
   ]);
 
   // Settings submenu items
@@ -61,7 +74,7 @@ import { logOut } from "../../lib/utils/auth";
   };
 
   // Check if any settings route is active
-  const isSettingsActive = location.pathname.startsWith('/settings');
+  const isSettingsActive = location.pathname.startsWith("/settings");
 
   // Auto-expand settings submenu if on settings page
   useEffect(() => {
@@ -89,7 +102,9 @@ import { logOut } from "../../lib/utils/auth";
               className="w-full h-full object-cover"
             />
           </div>
-          <span className="mt-2 text-gray-800 font-semibold text-sm">{user.name}</span>
+          <span className="mt-2 text-gray-800 font-semibold text-sm">
+            {user.name}
+          </span>
         </div>
       </div>
 
@@ -105,13 +120,18 @@ import { logOut } from "../../lib/utils/auth";
                   <>
                     <button
                       onClick={() => toggleSubmenu(index)}
-                      className={`flex items-center w-full text-gray-600 rounded-lg hover:text-green-600 hover:bg-green-100 p-2 ${isMenuActive ? "bg-green-100 text-green-600 font-bold" : "bg-white"
-                        }`}
+                      className={`flex items-center w-full text-gray-600 rounded-lg hover:text-green-600 hover:bg-green-100 p-2 ${
+                        isMenuActive
+                          ? "bg-green-100 text-green-600 font-bold"
+                          : "bg-white"
+                      }`}
                     >
                       <MenuIcon name={menu.icon} size="1.5em" />
                       <span className="ml-3">{menu.name}</span>
                       <MenuIcon
-                        name={activeMenu === index ? "dropdown" : "dropdown-close"}
+                        name={
+                          activeMenu === index ? "dropdown" : "dropdown-close"
+                        }
                         size="1.5em"
                         className="ml-auto"
                       />
@@ -119,15 +139,18 @@ import { logOut } from "../../lib/utils/auth";
                     {activeMenu === index && (
                       <ul className="pl-0 mt-2 flex flex-col gap-2">
                         {menu.submenu.map((sub, subIndex) => {
-                          const isSubmenuActive = location.pathname.startsWith(sub.slug);
+                          const isSubmenuActive = location.pathname.startsWith(
+                            sub.slug
+                          );
                           return (
                             <li key={subIndex}>
                               <Link
                                 to={sub.slug}
-                                className={`flex items-center p-2 rounded-lg ${isSubmenuActive
-                                  ? "bg-green-100 text-green-600 font-bold"
-                                  : "text-gray-600 hover:text-green-600 hover:bg-green-100 bg-white"
-                                  }`}
+                                className={`flex items-center p-2 rounded-lg ${
+                                  isSubmenuActive
+                                    ? "bg-green-100 text-green-600 font-bold"
+                                    : "text-gray-600 hover:text-green-600 hover:bg-green-100 bg-white"
+                                }`}
                               >
                                 <MenuIcon name={sub.icon} size="1.5em" />
                                 <span className="ml-3">{sub.name}</span>
@@ -141,10 +164,11 @@ import { logOut } from "../../lib/utils/auth";
                 ) : (
                   <Link
                     to={menu.slug}
-                    className={`flex items-center p-2 rounded-lg ${isMenuActive
-                      ? "bg-green-100 text-green-600 font-bold"
-                      : "text-gray-600 hover:text-green-600 hover:bg-green-100 bg-white"
-                      }`}
+                    className={`flex items-center p-2 rounded-lg ${
+                      isMenuActive
+                        ? "bg-green-100 text-green-600 font-bold"
+                        : "text-gray-600 hover:text-green-600 hover:bg-green-100 bg-white"
+                    }`}
                   >
                     <MenuIcon name={menu.icon} size="1.5em" />
                     <span className="ml-3">{menu.name}</span>
@@ -160,9 +184,10 @@ import { logOut } from "../../lib/utils/auth";
       <div className="px-3 py-4 border-t bg-white">
         <button
           onClick={() => setShowSettingsSubmenu(!showSettingsSubmenu)}
-          className={`flex items-center w-full rounded-lg p-2 ${isSettingsActive 
-            ? "bg-green-100 text-green-600 font-bold" 
-            : "text-gray-600 hover:text-green-600 bg-white hover:bg-green-100"
+          className={`flex items-center w-full rounded-lg p-2 ${
+            isSettingsActive
+              ? "bg-green-100 text-green-600 font-bold"
+              : "text-gray-600 hover:text-green-600 bg-white hover:bg-green-100"
           }`}
         >
           <MenuIcon name="settings" size="1.5em" />
@@ -173,7 +198,7 @@ import { logOut } from "../../lib/utils/auth";
             className="ml-auto"
           />
         </button>
-        
+
         {showSettingsSubmenu && (
           <div className="mt-2 flex flex-col gap-1">
             {settingsSubmenu.map((item, index) => {
@@ -182,9 +207,10 @@ import { logOut } from "../../lib/utils/auth";
                 <Link
                   key={index}
                   to={item.slug}
-                  className={`flex items-center p-2 rounded-lg ml-6 ${isActive
-                    ? "bg-green-100 text-green-600 font-bold"
-                    : "text-gray-600 hover:text-green-600 hover:bg-green-100 bg-white"
+                  className={`flex items-center p-2 rounded-lg ml-6 ${
+                    isActive
+                      ? "bg-green-100 text-green-600 font-bold"
+                      : "text-gray-600 hover:text-green-600 hover:bg-green-100 bg-white"
                   }`}
                 >
                   <MenuIcon name={item.icon} size="1.2em" />
@@ -192,7 +218,7 @@ import { logOut } from "../../lib/utils/auth";
                 </Link>
               );
             })}
-            
+
             <button
               onClick={handleLogout}
               className="flex items-center text-gray-600 hover:text-red-600 hover:bg-red-50 p-2 rounded-lg ml-6 mt-2"

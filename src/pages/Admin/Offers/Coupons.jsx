@@ -3,7 +3,12 @@ import { useNavigate } from "react-router-dom";
 import apiRequest from "../../../lib/utils/apiInstance";
 import DataTable from "react-data-table-component";
 import Icon from "@mdi/react";
-import { mdiPencil, mdiTrashCan } from "@mdi/js";
+import {
+  mdiFileDocumentEditOutline,
+  mdiPencil,
+  mdiSquareEditOutline,
+  mdiTrashCan,
+} from "@mdi/js";
 import { toast } from "react-toastify";
 import Button from "@/components/Button/Button";
 import AddEditOffer from "../../../components/Modal/Offers/AddEditOffer";
@@ -176,6 +181,13 @@ const Coupons = () => {
             title="Delete Coupon"
           >
             <Icon path={mdiTrashCan} size={0.8} color="red" />
+          </div>
+          <div
+            onClick={() => navigate(`/offers/vendor-wise?OfferId=${row._id}`)}
+            className="cursor-pointer"
+            title="Edit Vendor Offer"
+          >
+            <Icon path={mdiFileDocumentEditOutline} size={1} color="green" />
           </div>
         </div>
       ),

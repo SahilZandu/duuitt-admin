@@ -22,6 +22,9 @@ import CustomerDetails from "./pages/Admin/Customer/CustomerDetails.jsx";
 import AdminprofileSettings from "./pages/Admin/Settings/AdminprofileSettings.jsx";
 import AppFeedBacks from "./pages/Admin/Feedback/AppFeedBacks.jsx";
 import BannerList from "./pages/Admin/banner/BannerList.jsx";
+import RiderDistanceRateKmList from "./pages/Admin/RiderDistance/RiderDistanceRateKmList.jsx";
+import VendorWiseRequest from "./pages/Admin/VendorsList/VendorWiseRequest.jsx";
+import EditVendorOffer from "./components/Modal/Offers/EditVendorOffer.jsx";
 
 function App() {
   return (
@@ -36,6 +39,10 @@ function App() {
           <Route path="/dashboard/profile" element={<UserProfile />} />
           <Route path="vendors" element={<VendorList />} />
           <Route path="vendors/add-vendor" element={<AddVendor />} />
+          <Route
+            path="vendors/vendor-wise-requests-list"
+            element={<VendorWiseRequest />}
+          />
           <Route path="vendor-requests/all" element={<AllVendorRequest />} />
           <Route
             path="vendor-requests/edit"
@@ -55,11 +62,15 @@ function App() {
             element={<ViewOrderDetails />}
           />
           <Route path="/offers/list" element={<Coupons />} />
+          <Route path="/offers/vendor-wise" element={<EditVendorOffer />} />
           <Route path="/riders" element={<RideDetails />} />
           <Route path="/customers" element={<CustomerDetails />} />
           <Route path="/banner/list" element={<BannerList />} />
           <Route path="/app-feedbacks" element={<AppFeedBacks />} />
-
+          <Route
+            path="/food/delivery-rate"
+            element={<RiderDistanceRateKmList />}
+          />
         </Route>
 
         <Route path="*" element={<NotFound />} />
