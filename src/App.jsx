@@ -25,6 +25,7 @@ import BannerList from "./pages/Admin/banner/BannerList.jsx";
 import RiderDistanceRateKmList from "./pages/Admin/RiderDistance/RiderDistanceRateKmList.jsx";
 import VendorWiseRequest from "./pages/Admin/VendorsList/VendorWiseRequest.jsx";
 import EditVendorOffer from "./components/Modal/Offers/EditVendorOffer.jsx";
+import RiderParcelFoodFee from "./pages/PlateFormFee/RiderParcelFoodFee.jsx";
 
 function App() {
   return (
@@ -70,6 +71,11 @@ function App() {
           <Route
             path="/food/delivery-rate"
             element={<RiderDistanceRateKmList />}
+          />
+
+          <Route
+            path="/plateFormFeeSettings/rider-parcel-food"
+            element={<RiderParcelFoodFee />}
           />
         </Route>
 

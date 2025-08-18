@@ -62,6 +62,11 @@ const Sidebar = () => {
       slug: "/food/delivery-rate",
       icon: "map-pin",
     },
+    {
+      name: "PlatFormFee Settings",
+      icon: "plate-form-fee-settings",
+      slug: "/plateFormFeeSettings/rider-parcel-food",
+    },
   ]);
 
   // Settings submenu items
