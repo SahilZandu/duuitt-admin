@@ -64,8 +64,13 @@ const Sidebar = () => {
     },
     {
       name: "PlatFormFee Settings",
-      icon: "plate-form-fee-settings",
+      icon: "settings-cog",
       slug: "/plateFormFeeSettings/rider-parcel-food",
+    },
+    {
+      name: "Weekly Rider Bill",
+      slug: "/riders/weekly-bill",
+      icon: "file-text", // 📄 Invoice/document icon
     },
   ]);
 

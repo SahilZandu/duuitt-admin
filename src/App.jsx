@@ -26,6 +26,7 @@ import RiderDistanceRateKmList from "./pages/Admin/RiderDistance/RiderDistanceRa
 import VendorWiseRequest from "./pages/Admin/VendorsList/VendorWiseRequest.jsx";
 import EditVendorOffer from "./components/Modal/Offers/EditVendorOffer.jsx";
 import RiderParcelFoodFee from "./pages/PlateFormFee/RiderParcelFoodFee.jsx";
+import GenerateWeeklyRiderBill from "./pages/WeeklyRiderBill/GenerateWeeklyRiderBill.jsx";
 
 function App() {
   return (
@@ -77,8 +78,11 @@ function App() {
             path="/plateFormFeeSettings/rider-parcel-food"
             element={<RiderParcelFoodFee />}
           />
+          <Route
+            path="/riders/weekly-bill"
+            element={<GenerateWeeklyRiderBill />}
+          />
         </Route>
-
         <Route path="*" element={<NotFound />} />
       </Routes>
     </div>

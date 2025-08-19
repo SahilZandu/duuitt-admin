@@ -1,0 +1,598 @@
+import React, { useState } from "react";
+import apiRequest from "../../lib/utils/apiInstance";
+
+function GenerateWeeklyRiderBill() {
+  const [week, setWeek] = useState(null);
+  const [range, setRange] = useState(null);
+  const [invoice, setInvoice] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [selectedRider, setSelectedRider] = useState(null);
+
+  const [creditPage, setCreditPage] = useState(1);
+  const [debitPage, setDebitPage] = useState(1);
+  const [orderPage, setOrderPage] = useState(1);
+  const [creditSearch, setCreditSearch] = useState("");
+  const [debitSearch, setDebitSearch] = useState("");
+  const [orderSearch, setOrderSearch] = useState("");
+
+  const [selectedRidersIds, setSelectedRidersIds] = useState([]);
+  const [selectAll, setSelectAll] = useState(false);
+
+  const rowsPerPage = 10;
+
+  // Helper functions for date calculations
+  const getWeekNumber = (date) => {
+    const currentDate = new Date(date);
+    const firstJan = new Date(currentDate.getFullYear(), 0, 1);
+    const days = Math.floor((currentDate - firstJan) / (24 * 60 * 60 * 1000));
+    return Math.ceil((days + firstJan.getDay() + 1) / 7);
+  };
+
+  const getMonday = (date) => {
+    const d = new Date(date);
+    const day = d.getDay();
+    const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+    return new Date(d.setDate(diff));
+  };
+
+  const getSunday = (monday) => {
+    const d = new Date(monday);
+    d.setDate(d.getDate() + 6);
+    return d;
+  };
+
+  // Fetch invoice data for selected week
+  const handleDateChange = async (e) => {
+    const selectedDate = new Date(e.target.value);
+    const weekNumber = getWeekNumber(selectedDate);
+    setWeek(weekNumber);
+
+    const monday = getMonday(selectedDate);
+    const sunday = getSunday(monday);
+
+    const from = new Date(monday);
+    from.setHours(0, 0, 0, 0);
+    const to = new Date(sunday);
+    to.setHours(23, 59, 59, 999);
+
+    setRange({ from: from.toISOString(), to: to.toISOString() });
+
+    setLoading(true);
+    try {
+      const response = await apiRequest(
+        "post",
+        "/orders/get-week-wise-earning-invoice",
+        {
+          week: weekNumber.toString(),
+          from: from.toISOString(),
+          to: to.toISOString(),
+        }
+      );
+      setInvoice(response.data.data || []);
+      setSelectedRidersIds([]);
+      setSelectAll(false);
+    } catch (error) {
+      console.error("Error fetching invoice:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Modal open
+  const handleView = (rider) => {
+    setSelectedRider(rider);
+    setShowModal(true);
+    setCreditPage(1);
+    setDebitPage(1);
+    setOrderPage(1);
+    setCreditSearch("");
+    setDebitSearch("");
+    setOrderSearch("");
+  };
+
+  const closeModal = () => {
+    setShowModal(false);
+    setSelectedRider(null);
+  };
+
+  const paginate = (array, page, perPage) => {
+    const start = (page - 1) * perPage;
+    return array?.slice(start, start + perPage) || [];
+  };
+
+  const filterData = (array, search) => {
+    if (!array) return [];
+    if (!search) return array;
+    return array.filter(
+      (item) =>
+        item.payment_id?.toLowerCase().includes(search.toLowerCase()) ||
+        item.reason?.toLowerCase().includes(search.toLowerCase()) ||
+        item.status?.toLowerCase().includes(search.toLowerCase()) ||
+        item.order_id?.toLowerCase().includes(search.toLowerCase())
+    );
+  };
+
+  const handleSelectRider = (id) => {
+    setSelectedRidersIds((prev) =>
+      prev.includes(id) ? prev.filter((rid) => rid !== id) : [...prev, id]
+    );
+  };
+
+  const handleSelectAll = () => {
+    if (selectAll) {
+      setSelectedRidersIds([]);
+    } else {
+      setSelectedRidersIds(invoice.map((rider) => rider.rider_id));
+    }
+    setSelectAll(!selectAll);
+  };
+
+  const sendMail = async () => {
+    if (!week || selectedRidersIds.length === 0) {
+      alert("Please select at least one rider and a week.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await apiRequest(
+        "post",
+        "/orders/send-mail-week-wise-rider-earning-pdf",
+        {
+          week: week.toString(),
+          rider_ids: selectedRidersIds,
+        }
+      );
+      alert("Mail sent successfully!");
+    } catch (error) {
+      console.error("Error sending mail:", error);
+      alert("Failed to send mail.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="p-6 max-w-[95%] mx-auto">
+      <h1 className="text-3xl font-bold text-green-700 mb-6">
+        Weekly Rider Bill
+      </h1>
+
+      {/* Date Picker */}
+      <div className="mb-6 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <label className="font-medium">Select a Date:</label>
+        <input
+          type="date"
+          className="border p-2 rounded shadow-sm"
+          onChange={handleDateChange}
+        />
+        {range && (
+          <span className="text-gray-700 font-medium">
+            Week Range:{" "}
+            <strong>{new Date(range.from).toLocaleDateString()}</strong> →{" "}
+            <strong>{new Date(range.to).toLocaleDateString()}</strong>
+          </span>
+        )}
+      </div>
+
+      {/* Loading Spinner */}
+      {loading && (
+        <div className="flex justify-center items-center my-6 gap-3">
+          <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-green-600"></div>
+          <span className="text-green-600 font-medium">Loading...</span>
+        </div>
+      )}
+
+      {/* Invoice Table */}
+      {!loading && invoice.length > 0 && (
+        <div className="overflow-x-auto bg-white shadow-md rounded-lg border border-gray-200">
+          <table className="table-auto w-full border-collapse">
+            <thead className="bg-green-100 text-gray-700">
+              <tr>
+                <th className="border px-4 py-2">
+                  <input
+                    type="checkbox"
+                    checked={selectAll}
+                    onChange={handleSelectAll}
+                  />
+                </th>
+                <th className="border px-4 py-2">S.No</th>
+                <th className="border px-4 py-2">Rider Name</th>
+                <th className="border px-4 py-2">Total Earnings</th>
+                <th className="border px-4 py-2">Rider Earnings</th>
+                <th className="border px-4 py-2">Rider Debit</th>
+                <th className="border px-4 py-2">Total Orders</th>
+                <th className="border px-4 py-2">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {invoice.map((row, index) => (
+                <tr
+                  key={row.rider_id}
+                  className="text-center hover:bg-green-50 transition"
+                >
+                  <td className="border px-4 py-2">
+                    <input
+                      type="checkbox"
+                      checked={selectedRidersIds.includes(row.rider_id)}
+                      onChange={() => handleSelectRider(row.rider_id)}
+                    />
+                  </td>
+                  <td className="border px-4 py-2">{index + 1}</td>
+                  <td className="border px-4 py-2">{row.rider_name}</td>
+                  <td className="border px-4 py-2">
+                    {row.totalEarnings.toFixed(2)}
+                  </td>
+                  <td className="border px-4 py-2">
+                    {row.totalRiderEarnings.toFixed(2)}
+                  </td>
+                  <td className="border px-4 py-2">
+                    {row.totalRiderDebit.toFixed(2)}
+                  </td>
+                  <td className="border px-4 py-2">{row.totalOrders}</td>
+                  <td className="border px-4 py-2">
+                    <button
+                      onClick={() => handleView(row)}
+                      className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded shadow-sm"
+                    >
+                      View
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="mt-4 flex justify-end">
+            <button
+              onClick={sendMail}
+              className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded shadow"
+            >
+              Send Mail PDF
+            </button>
+          </div>
+        </div>
+      )}
+
+      {!loading && invoice.length === 0 && week && (
+        <p className="text-center text-gray-500 mt-6">
+          No data found for this week.
+        </p>
+      )}
+
+      {/* Rider Modal */}
+      {showModal && selectedRider && (
+        <div className="bg-black bg-opacity-50 flex justify-center items-start pt-16 z-50">
+          <div className="bg-white p-6 w-full max-w-7xl rounded-lg shadow-lg overflow-y-auto max-h-[90vh]">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-2xl font-bold">
+                {selectedRider.rider_name} - Week {selectedRider.week}
+              </h2>
+              <button
+                onClick={closeModal}
+                className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded"
+              >
+                Close
+              </button>
+            </div>
+
+            {/* Rider Summary Card */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+              <div className="bg-green-50 p-4 rounded shadow text-center">
+                <h3 className="font-medium">Total Earnings</h3>
+                <p className="text-lg font-bold">
+                  {selectedRider.totalEarnings.toFixed(2)}
+                </p>
+              </div>
+              <div className="bg-green-50 p-4 rounded shadow text-center">
+                <h3 className="font-medium">Rider Earnings</h3>
+                <p className="text-lg font-bold">
+                  {selectedRider.totalRiderEarnings.toFixed(2)}
+                </p>
+              </div>
+              <div className="bg-green-50 p-4 rounded shadow text-center">
+                <h3 className="font-medium">Rider Debit</h3>
+                <p className="text-lg font-bold">
+                  {selectedRider.totalRiderDebit.toFixed(2)}
+                </p>
+              </div>
+              <div className="bg-green-50 p-4 rounded shadow text-center">
+                <h3 className="font-medium">Total Orders</h3>
+                <p className="text-lg font-bold">{selectedRider.totalOrders}</p>
+              </div>
+            </div>
+
+            {/* Orders Table */}
+            <div className="overflow-x-auto mb-6">
+              <h3 className="text-xl font-semibold mb-2">Orders</h3>
+              <input
+                type="text"
+                placeholder="Search Orders..."
+                className="border px-2 py-1 mb-2 w-full rounded"
+                value={orderSearch}
+                onChange={(e) => {
+                  setOrderSearch(e.target.value);
+                  setOrderPage(1);
+                }}
+              />
+              {filterData(selectedRider.orders, orderSearch).length > 0 ? (
+                <>
+                  <table className="table-auto w-full border border-gray-200">
+                    <thead className="bg-gray-100">
+                      <tr>
+                        <th className="border px-2 py-1">S.No</th>
+                        <th className="border px-2 py-1">Order ID</th>
+                        <th className="border px-2 py-1">Total Amount</th>
+                        <th className="border px-2 py-1">Delivery Fee</th>
+                        <th className="border px-2 py-1">Distance Fee</th>
+                        <th className="border px-2 py-1">GST</th>
+                        <th className="border px-2 py-1">Platform Fee</th>
+                        <th className="border px-2 py-1">Payment Mode</th>
+                        <th className="border px-2 py-1">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {paginate(
+                        filterData(selectedRider.orders, orderSearch),
+                        orderPage,
+                        rowsPerPage
+                      ).map((order, idx) => (
+                        <tr
+                          key={order._id}
+                          className="text-center hover:bg-gray-50"
+                        >
+                          <td className="border px-2 py-1">
+                            {(orderPage - 1) * rowsPerPage + idx + 1}
+                          </td>
+                          <td className="border px-2 py-1">{order.order_id}</td>
+                          <td className="border px-2 py-1">
+                            {order.total_amount.toFixed(2)}
+                          </td>
+                          <td className="border px-2 py-1">
+                            {order.billing_detail.delivery_fee.toFixed(2)}
+                          </td>
+                          <td className="border px-2 py-1">
+                            {order.billing_detail.distance_fee.toFixed(2)}
+                          </td>
+                          <td className="border px-2 py-1">
+                            {order.billing_detail.gst_fee.toFixed(2)}
+                          </td>
+                          <td className="border px-2 py-1">
+                            {order.billing_detail.platform_fee.toFixed(2)}
+                          </td>
+                          <td className="border px-2 py-1">
+                            {order.payment_mode}
+                          </td>
+                          <td className="border px-2 py-1">{order.status}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+
+                  {/* Pagination */}
+                  <div className="flex justify-center mt-2 gap-2">
+                    {Array.from({
+                      length: Math.ceil(
+                        filterData(selectedRider.orders, orderSearch).length /
+                          rowsPerPage
+                      ),
+                    }).map((_, i) => (
+                      <button
+                        key={i}
+                        onClick={() => setOrderPage(i + 1)}
+                        className={`px-3 py-1 rounded ${
+                          orderPage === i + 1
+                            ? "bg-green-500 text-white"
+                            : "bg-gray-200"
+                        }`}
+                      >
+                        {i + 1}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <p className="text-center text-gray-500">No orders found.</p>
+              )}
+            </div>
+
+            {/* Credit & Debit Tables */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Credit */}
+              <div className="overflow-x-auto">
+                <h3 className="text-xl font-semibold mb-2">
+                  Weekly Credit Earnings
+                </h3>
+                <input
+                  type="text"
+                  placeholder="Search..."
+                  className="border px-2 py-1 mb-2 w-full rounded"
+                  value={creditSearch}
+                  onChange={(e) => {
+                    setCreditSearch(e.target.value);
+                    setCreditPage(1);
+                  }}
+                />
+                {filterData(selectedRider.weeklyCreditEarning, creditSearch)
+                  .length > 0 ? (
+                  <>
+                    <table className="table-auto w-full border border-gray-200">
+                      <thead className="bg-gray-100">
+                        <tr>
+                          <th className="border px-2 py-1">S.No</th>
+                          <th className="border px-2 py-1">Amount</th>
+                          {/* <th className="border px-2 py-1">Payment ID</th> */}
+                          <th className="border px-2 py-1">Reason</th>
+                          <th className="border px-2 py-1">Status</th>
+                          <th className="border px-2 py-1">Date</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {paginate(
+                          filterData(
+                            selectedRider.weeklyCreditEarning,
+                            creditSearch
+                          ),
+                          creditPage,
+                          rowsPerPage
+                        ).map((credit, idx) => (
+                          <tr
+                            key={credit.payment_id}
+                            className="text-center hover:bg-gray-50"
+                          >
+                            <td className="border px-2 py-1">
+                              {(creditPage - 1) * rowsPerPage + idx + 1}
+                            </td>
+                            <td className="border px-2 py-1">
+                              {credit.amount.toFixed(2)}
+                            </td>
+                            {/* <td className="border px-2 py-1">
+                              {credit.payment_id}
+                            </td> */}
+                            <td className="border px-2 py-1">
+                              {credit.reason}
+                            </td>
+                            <td className="border px-2 py-1">
+                              {credit.status}
+                            </td>
+                            <td className="border px-2 py-1">
+                              {new Date(credit.created_at).toLocaleString()}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+
+                    {/* Pagination Controls */}
+                    <div className="flex justify-center mt-2 gap-2">
+                      {Array.from({
+                        length: Math.ceil(
+                          filterData(
+                            selectedRider.weeklyCreditEarning,
+                            creditSearch
+                          ).length / rowsPerPage
+                        ),
+                      }).map((_, i) => (
+                        <button
+                          key={i}
+                          onClick={() => setCreditPage(i + 1)}
+                          className={`px-3 py-1 rounded ${
+                            creditPage === i + 1
+                              ? "bg-green-500 text-white"
+                              : "bg-gray-200"
+                          }`}
+                        >
+                          {i + 1}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-center text-gray-500">
+                    No credit earnings found.
+                  </p>
+                )}
+              </div>
+
+              {/* Debit */}
+              <div className="overflow-x-auto">
+                <h3 className="text-xl font-semibold mb-2">
+                  Weekly Debit Earnings
+                </h3>
+                <input
+                  type="text"
+                  placeholder="Search..."
+                  className="border px-2 py-1 mb-2 w-full rounded"
+                  value={debitSearch}
+                  onChange={(e) => {
+                    setDebitSearch(e.target.value);
+                    setDebitPage(1);
+                  }}
+                />
+                {filterData(selectedRider.weeklyDebitEarning, debitSearch)
+                  .length > 0 ? (
+                  <>
+                    <table className="table-auto w-full border border-gray-200">
+                      <thead className="bg-gray-100">
+                        <tr>
+                          <th className="border px-2 py-1">S.No</th>
+                          <th className="border px-2 py-1">Amount</th>
+                          {/* <th className="border px-2 py-1">Payment ID</th> */}
+                          <th className="border px-2 py-1">Reason</th>
+                          <th className="border px-2 py-1">Status</th>
+                          <th className="border px-2 py-1">Date</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {paginate(
+                          filterData(
+                            selectedRider.weeklyDebitEarning,
+                            debitSearch
+                          ),
+                          debitPage,
+                          rowsPerPage
+                        ).map((debit, idx) => (
+                          <tr
+                            key={debit.payment_id}
+                            className="text-center hover:bg-gray-50"
+                          >
+                            <td className="border px-2 py-1">
+                              {(debitPage - 1) * rowsPerPage + idx + 1}
+                            </td>
+                            <td className="border px-2 py-1">
+                              {debit.amount.toFixed(2)}
+                            </td>
+                            {/* <td className="border px-2 py-1">
+                              {debit.payment_id}
+                            </td> */}
+                            <td className="border px-2 py-1">{debit.reason}</td>
+                            <td className="border px-2 py-1">{debit.status}</td>
+                            <td className="border px-2 py-1">
+                              {new Date(
+                                debit.timestamp || debit.created_at
+                              ).toLocaleString()}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+
+                    {/* Pagination Controls */}
+                    <div className="flex justify-center mt-2 gap-2">
+                      {Array.from({
+                        length: Math.ceil(
+                          filterData(
+                            selectedRider.weeklyDebitEarning,
+                            debitSearch
+                          ).length / rowsPerPage
+                        ),
+                      }).map((_, i) => (
+                        <button
+                          key={i}
+                          onClick={() => setDebitPage(i + 1)}
+                          className={`px-3 py-1 rounded ${
+                            debitPage === i + 1
+                              ? "bg-green-500 text-white"
+                              : "bg-gray-200"
+                          }`}
+                        >
+                          {i + 1}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-center text-gray-500">
+                    No debit earnings found.
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default GenerateWeeklyRiderBill;
