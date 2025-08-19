@@ -1,7 +1,10 @@
 import React, { useState } from "react";
 import apiRequest from "../../lib/utils/apiInstance";
+import { toast } from "react-toastify";
 
+/* ================= START: GenerateWeeklyRiderBill Component ================= */
 function GenerateWeeklyRiderBill() {
+  // ====================== State Variables ======================
   const [week, setWeek] = useState(null);
   const [range, setRange] = useState(null);
   const [invoice, setInvoice] = useState([]);
@@ -21,7 +24,7 @@ function GenerateWeeklyRiderBill() {
 
   const rowsPerPage = 10;
 
-  // Helper functions for date calculations
+  // ====================== Helper Functions ======================
   const getWeekNumber = (date) => {
     const currentDate = new Date(date);
     const firstJan = new Date(currentDate.getFullYear(), 0, 1);
@@ -40,60 +43,6 @@ function GenerateWeeklyRiderBill() {
     const d = new Date(monday);
     d.setDate(d.getDate() + 6);
     return d;
-  };
-
-  // Fetch invoice data for selected week
-  const handleDateChange = async (e) => {
-    const selectedDate = new Date(e.target.value);
-    const weekNumber = getWeekNumber(selectedDate);
-    setWeek(weekNumber);
-
-    const monday = getMonday(selectedDate);
-    const sunday = getSunday(monday);
-
-    const from = new Date(monday);
-    from.setHours(0, 0, 0, 0);
-    const to = new Date(sunday);
-    to.setHours(23, 59, 59, 999);
-
-    setRange({ from: from.toISOString(), to: to.toISOString() });
-
-    setLoading(true);
-    try {
-      const response = await apiRequest(
-        "post",
-        "/orders/get-week-wise-earning-invoice",
-        {
-          week: weekNumber.toString(),
-          from: from.toISOString(),
-          to: to.toISOString(),
-        }
-      );
-      setInvoice(response.data.data || []);
-      setSelectedRidersIds([]);
-      setSelectAll(false);
-    } catch (error) {
-      console.error("Error fetching invoice:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Modal open
-  const handleView = (rider) => {
-    setSelectedRider(rider);
-    setShowModal(true);
-    setCreditPage(1);
-    setDebitPage(1);
-    setOrderPage(1);
-    setCreditSearch("");
-    setDebitSearch("");
-    setOrderSearch("");
-  };
-
-  const closeModal = () => {
-    setShowModal(false);
-    setSelectedRider(null);
   };
 
   const paginate = (array, page, perPage) => {
@@ -128,11 +77,72 @@ function GenerateWeeklyRiderBill() {
     setSelectAll(!selectAll);
   };
 
+  // ====================== Fetch Invoice for Selected Date ======================
+  const handleDateChange = async (e) => {
+    const selectedDate = new Date(e.target.value);
+    const weekNumber = getWeekNumber(selectedDate);
+    setWeek(weekNumber);
+
+    const monday = getMonday(selectedDate);
+    const sunday = getSunday(monday);
+
+    const from = new Date(monday);
+    from.setHours(0, 0, 0, 0);
+    const to = new Date(sunday);
+    to.setHours(23, 59, 59, 999);
+
+    setRange({ from: from.toISOString(), to: to.toISOString() });
+
+    // If modal is open, close it automatically when changing date
+    if (showModal) closeModal();
+
+    setLoading(true);
+    try {
+      const response = await apiRequest(
+        "post",
+        "/orders/get-week-wise-earning-invoice",
+        {
+          week: weekNumber.toString(),
+          from: from.toISOString(),
+          to: to.toISOString(),
+        }
+      );
+      setInvoice(response.data.data || []);
+      setSelectedRidersIds([]);
+      setSelectAll(false);
+    } catch (error) {
+      console.error("Error fetching invoice:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ====================== Modal Handlers ======================
+  const handleView = (rider) => {
+    setSelectedRider(rider);
+    setShowModal(true);
+    setCreditPage(1);
+    setDebitPage(1);
+    setOrderPage(1);
+    setCreditSearch("");
+    setDebitSearch("");
+    setOrderSearch("");
+  };
+
+  const closeModal = () => {
+    setShowModal(false);
+    setSelectedRider(null);
+  };
+
+  // ====================== Send Mail Handler ======================
   const sendMail = async () => {
     if (!week || selectedRidersIds.length === 0) {
       alert("Please select at least one rider and a week.");
       return;
     }
+
+    // Close modal automatically if open
+    if (showModal) closeModal();
 
     setLoading(true);
     try {
@@ -144,22 +154,23 @@ function GenerateWeeklyRiderBill() {
           rider_ids: selectedRidersIds,
         }
       );
-      alert("Mail sent successfully!");
+      toast.success("Mail sent successfully! ✅");
     } catch (error) {
       console.error("Error sending mail:", error);
-      alert("Failed to send mail.");
+      toast.error("Failed to send mail ❌");
     } finally {
       setLoading(false);
     }
   };
 
+  // ====================== JSX ======================
   return (
     <div className="p-6 max-w-[95%] mx-auto">
       <h1 className="text-3xl font-bold text-green-700 mb-6">
         Weekly Rider Bill
       </h1>
 
-      {/* Date Picker */}
+      {/* ----------------- Date Picker ----------------- */}
       <div className="mb-6 flex flex-col sm:flex-row items-start sm:items-center gap-4">
         <label className="font-medium">Select a Date:</label>
         <input
@@ -176,7 +187,7 @@ function GenerateWeeklyRiderBill() {
         )}
       </div>
 
-      {/* Loading Spinner */}
+      {/* ----------------- Loading Spinner ----------------- */}
       {loading && (
         <div className="flex justify-center items-center my-6 gap-3">
           <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-green-600"></div>
@@ -184,7 +195,7 @@ function GenerateWeeklyRiderBill() {
         </div>
       )}
 
-      {/* Invoice Table */}
+      {/* ----------------- Invoice Table ----------------- */}
       {!loading && invoice.length > 0 && (
         <div className="overflow-x-auto bg-white shadow-md rounded-lg border border-gray-200">
           <table className="table-auto w-full border-collapse">
@@ -260,10 +271,11 @@ function GenerateWeeklyRiderBill() {
         </p>
       )}
 
-      {/* Rider Modal */}
+      {/* ----------------- Rider Modal ----------------- */}
       {showModal && selectedRider && (
         <div className="bg-black bg-opacity-50 flex justify-center items-start pt-16 z-50">
           <div className="bg-white p-6 w-full max-w-7xl rounded-lg shadow-lg overflow-y-auto max-h-[90vh]">
+            {/* Modal Header */}
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-2xl font-bold">
                 {selectedRider.rider_name} - Week {selectedRider.week}
@@ -278,28 +290,33 @@ function GenerateWeeklyRiderBill() {
 
             {/* Rider Summary Card */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-              <div className="bg-green-50 p-4 rounded shadow text-center">
-                <h3 className="font-medium">Total Earnings</h3>
-                <p className="text-lg font-bold">
-                  {selectedRider.totalEarnings.toFixed(2)}
-                </p>
-              </div>
-              <div className="bg-green-50 p-4 rounded shadow text-center">
-                <h3 className="font-medium">Rider Earnings</h3>
-                <p className="text-lg font-bold">
-                  {selectedRider.totalRiderEarnings.toFixed(2)}
-                </p>
-              </div>
-              <div className="bg-green-50 p-4 rounded shadow text-center">
-                <h3 className="font-medium">Rider Debit</h3>
-                <p className="text-lg font-bold">
-                  {selectedRider.totalRiderDebit.toFixed(2)}
-                </p>
-              </div>
-              <div className="bg-green-50 p-4 rounded shadow text-center">
-                <h3 className="font-medium">Total Orders</h3>
-                <p className="text-lg font-bold">{selectedRider.totalOrders}</p>
-              </div>
+              {[
+                "Total Earnings",
+                "Rider Earnings",
+                "Rider Debit",
+                "Total Orders",
+              ].map((title, idx) => {
+                const value =
+                  title === "Total Earnings"
+                    ? selectedRider.totalEarnings
+                    : title === "Rider Earnings"
+                    ? selectedRider.totalRiderEarnings
+                    : title === "Rider Debit"
+                    ? selectedRider.totalRiderDebit
+                    : selectedRider.totalOrders;
+
+                return (
+                  <div
+                    key={idx}
+                    className="bg-green-50 p-4 rounded shadow text-center"
+                  >
+                    <h3 className="font-medium">{title}</h3>
+                    <p className="text-lg font-bold">
+                      {typeof value === "number" ? value.toFixed(2) : value}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
 
             {/* Orders Table */}
@@ -594,5 +611,6 @@ function GenerateWeeklyRiderBill() {
     </div>
   );
 }
+/* ================= END: GenerateWeeklyRiderBill Component ================= */
 
 export default GenerateWeeklyRiderBill;
