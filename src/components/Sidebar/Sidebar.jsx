@@ -58,7 +58,7 @@ const Sidebar = () => {
     { name: "Coupons", slug: "/offers/list", icon: "coupons" },
     { name: "App FeedBacks", slug: "/app-feedbacks", icon: "feedbacks" },
     {
-      name: "Delivery Rate",
+      name: "Rate Card Settings",
       slug: "/food/delivery-rate",
       icon: "map-pin",
     },

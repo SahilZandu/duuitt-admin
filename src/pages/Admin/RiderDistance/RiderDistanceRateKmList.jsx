@@ -1,17 +1,33 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import apiRequest from "../../../lib/utils/apiInstance";
 import { toast } from "react-toastify";
 
 function RiderDistanceRateKmList() {
   const [data, setData] = useState([]);
-  const [form, setForm] = useState({ max_distance: "", rate_per_km: "" });
   const [editingId, setEditingId] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [deleteId, setDeleteId] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [errorMessage, setErrorMessage] = useState("");
-  const [deleteId, setDeleteId] = useState(null); // For delete confirmation modal
+
   const itemsPerPage = 5;
+
+  const emptyForm = {
+    distance_rate_type: "ride",
+    base_fare: "",
+    time_fare_per_min: "",
+    wait_time_per_min: "",
+    wait_time_max: "",
+    cancellation_min: "",
+    cancellation_max: "",
+    night_start: "",
+    night_end: "",
+    night_increase_percent: "",
+    slabs: [{ min_distance: "", max_distance: "", rate_per_km: "" }],
+  };
+
+  const [form, setForm] = useState(emptyForm);
 
   const fetchData = async () => {
     try {
@@ -19,6 +35,7 @@ function RiderDistanceRateKmList() {
       setData(res?.data?.data || []);
     } catch (err) {
       console.error("Error fetching data:", err);
+      toast.error("Failed to load rate card settings.");
     }
   };
 
@@ -26,37 +43,137 @@ function RiderDistanceRateKmList() {
     fetchData();
   }, []);
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-    setErrorMessage(""); // Clear error on typing
+  // ---------- Helpers ----------
+  const resetForm = () => {
+    setForm(emptyForm);
+    setEditingId(null);
+    setErrorMessage("");
   };
 
+  const handleFieldChange = (e) => {
+    const { name, value } = e.target;
+    setForm((p) => ({ ...p, [name]: value }));
+    setErrorMessage("");
+  };
+
+  const handleSlabChange = (index, field, value) => {
+    const updated = [...form.slabs];
+    updated[index][field] = value;
+    setForm((p) => ({ ...p, slabs: updated }));
+    setErrorMessage("");
+  };
+
+  const addSlab = () => {
+    setForm((p) => ({
+      ...p,
+      slabs: [
+        ...p.slabs,
+        { min_distance: "", max_distance: "", rate_per_km: "" },
+      ],
+    }));
+  };
+
+  const removeSlab = (index) => {
+    setForm((p) => ({ ...p, slabs: p.slabs.filter((_, i) => i !== index) }));
+  };
+
+  const parseNum = (v) =>
+    v === "" || v === null || typeof v === "undefined" ? "" : Number(v);
+
   const validateForm = () => {
-    if (!form.max_distance) return "Max distance is required.";
-    if (isNaN(form.max_distance) || Number(form.max_distance) <= 0)
-      return "Max distance must be a positive number.";
-    if (!form.rate_per_km) return "Rate per KM is required.";
-    if (isNaN(form.rate_per_km) || Number(form.rate_per_km) <= 0)
-      return "Rate per KM must be a positive number.";
+    const requiredNums = [
+      "base_fare",
+      "time_fare_per_min",
+      "wait_time_per_min",
+      "wait_time_max",
+      "cancellation_min",
+      "cancellation_max",
+      "night_increase_percent",
+    ];
+
+    // Basic required checks
+    if (!["ride", "parcel", "food"].includes(form.distance_rate_type))
+      return "Distance rate card type must be ride, parcel, or food.";
+
+    for (const k of requiredNums) {
+      const val = Number(form[k]);
+      if (Number.isNaN(val)) return `Field "${k}" must be a number.`;
+      if (k !== "surge_percent" && k !== "night_increase_percent" && val < 0)
+        return `Field "${k}" cannot be negative.`;
+    }
+
+    if (!form.night_start || !form.night_end) {
+      return "Night start and night end are required.";
+    }
+
+    // Slabs
+    if (!form.slabs.length) return "At least one slab is required.";
+    for (let i = 0; i < form.slabs.length; i++) {
+      const s = form.slabs[i];
+      const a = Number(s.min_distance);
+      const b = Number(s.max_distance);
+      const r = Number(s.rate_per_km);
+      if ([a, b, r].some((x) => Number.isNaN(x)))
+        return `Slab #${i + 1}: All values must be numbers.`;
+      if (a < 0 || b <= 0)
+        return `Slab #${i + 1}: Distances must be >= 0, and max > 0.`;
+      if (a > b)
+        return `Slab #${
+          i + 1
+        }: min_distance cannot be greater than max_distance.`;
+      if (r <= 0) return `Slab #${i + 1}: rate_per_km must be > 0.`;
+    }
+
+    // Overlap check
+    const sorted = [...form.slabs]
+      .map((s, i) => ({ ...s, _i: i }))
+      .sort((x, y) => Number(x.min_distance) - Number(y.min_distance));
+
+    for (let i = 1; i < sorted.length; i++) {
+      const prev = sorted[i - 1];
+      const cur = sorted[i];
+      if (Number(cur.min_distance) <= Number(prev.max_distance)) {
+        return `Slabs overlap between #${prev._i + 1} and #${cur._i + 1}.`;
+      }
+    }
+
     return "";
   };
 
+  const buildPayload = () => {
+    return {
+      distance_rate_type: form.distance_rate_type,
+      base_fare: Number(form.base_fare),
+      time_fare_per_min: Number(form.time_fare_per_min),
+      wait_time_per_min: Number(form.wait_time_per_min),
+      wait_time_max: Number(form.wait_time_max),
+      cancellation_min: Number(form.cancellation_min),
+      cancellation_max: Number(form.cancellation_max),
+      night_start: form.night_start, // "HH:mm"
+      night_end: form.night_end, // "HH:mm"
+      night_increase_percent: Number(form.night_increase_percent),
+      slabs: form.slabs.map((s) => ({
+        min_distance: Number(s.min_distance),
+        max_distance: Number(s.max_distance),
+        rate_per_km: Number(s.rate_per_km),
+      })),
+    };
+  };
+
+  // ---------- CRUD ----------
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage("");
 
-    const validationError = validateForm();
-    if (validationError) {
-      setErrorMessage(validationError);
+    const err = validateForm();
+    if (err) {
+      setErrorMessage(err);
       return;
     }
 
-    try {
-      const payload = {
-        max_distance: Number(form.max_distance),
-        rate_per_km: Number(form.rate_per_km),
-      };
+    const payload = buildPayload();
 
+    try {
       let response;
       if (editingId) {
         response = await apiRequest(
@@ -69,25 +186,24 @@ function RiderDistanceRateKmList() {
       }
 
       const statusCode = response?.data?.statusCode;
-      const message = response?.data?.message || "";
+      const message =
+        response?.data?.message || (editingId ? "Updated!" : "Created!");
 
       if (statusCode === 200) {
-        toast.success(message || "Data saved successfully!");
-        setForm({ max_distance: "", rate_per_km: "" });
-        setEditingId(null);
+        toast.success(message);
+        resetForm();
         setIsModalOpen(false);
         fetchData();
       } else {
-        toast.error(message || "Something went wrong!");
-        setErrorMessage(message || "Something went wrong!");
+        toast.error(response?.data?.message || "Something went wrong!");
       }
-    } catch (err) {
-      console.error("Error saving data:", err);
+    } catch (err2) {
+      console.error("Save error:", err2);
       const backendMessage =
-        err?.response?.data?.message ||
-        err?.response?.data?.error ||
-        err?.response?.data?.msg ||
-        "Failed to save data. Please try again.";
+        err2?.response?.data?.message ||
+        err2?.response?.data?.error ||
+        err2?.response?.data?.msg ||
+        "Failed to save data.";
       toast.error(backendMessage);
       setErrorMessage(backendMessage);
     }
@@ -96,112 +212,152 @@ function RiderDistanceRateKmList() {
   const handleEdit = async (id) => {
     try {
       const res = await apiRequest("GET", `/distance-rate/edit/${id}`);
-      const record = res?.data?.data || res?.data;
+      const r = res?.data?.data || res?.data;
+
       setForm({
-        max_distance: record.max_distance || "",
-        rate_per_km: record.rate_per_km || "",
+        distance_rate_type: r?.distance_rate_type || "ride",
+        base_fare: parseNum(r?.base_fare),
+        time_fare_per_min: parseNum(r?.time_fare_per_min),
+        wait_time_per_min: parseNum(r?.wait_time_per_min),
+        wait_time_max: parseNum(r?.wait_time_max),
+        cancellation_min: parseNum(r?.cancellation_min),
+        cancellation_max: parseNum(r?.cancellation_max),
+        night_start: r?.night_start || "",
+        night_end: r?.night_end || "",
+        night_increase_percent: parseNum(r?.night_increase_percent),
+        slabs: r?.slabs?.length
+          ? r.slabs.map((s) => ({
+              min_distance: parseNum(s.min_distance),
+              max_distance: parseNum(s.max_distance),
+              rate_per_km: parseNum(s.rate_per_km),
+            }))
+          : [{ min_distance: "", max_distance: "", rate_per_km: "" }],
       });
+
       setEditingId(id);
       setIsModalOpen(true);
+      setErrorMessage("");
     } catch (err) {
-      console.error("Error fetching record:", err);
-      setErrorMessage("Failed to fetch record for editing.");
+      console.error("Fetch record error:", err);
+      toast.error("Failed to fetch record.");
     }
   };
 
-  // Open delete confirmation modal
-  const openDeleteModal = (id) => {
-    setDeleteId(id);
-  };
+  const openDeleteModal = (id) => setDeleteId(id);
+  const closeDeleteModal = () => setDeleteId(null);
 
-  // Close delete confirmation modal
-  const closeDeleteModal = () => {
-    setDeleteId(null);
-  };
-
-  // Confirm delete handler
   const confirmDelete = async () => {
     if (!deleteId) return;
     try {
-      await apiRequest("DELETE", `/distance-rate/delete/${deleteId}`);
-      toast.success("Record deleted successfully!");
-      fetchData();
+      const res = await apiRequest(
+        "DELETE",
+        `/distance-rate/delete/${deleteId}`
+      );
+      if (res?.data?.statusCode === 200) {
+        toast.success(res?.data?.message || "Deleted successfully!");
+        fetchData();
+      } else {
+        toast.error(res?.data?.message || "Failed to delete.");
+      }
     } catch (err) {
-      console.error("Error deleting:", err);
+      console.error("Delete error:", err);
       toast.error("Failed to delete record.");
-      setErrorMessage("Failed to delete record.");
     }
     closeDeleteModal();
   };
 
+  const openCreateModal = () => {
+    resetForm();
+    setIsModalOpen(true);
+  };
+
   const handleCancel = () => {
-    setForm({ max_distance: "", rate_per_km: "" });
-    setEditingId(null);
-    setErrorMessage("");
-    fetchData(); // Refresh on cancel
+    resetForm();
     setIsModalOpen(false);
   };
 
-  // Filtered data based on search term
-  const filteredData = data.filter(
-    (item) =>
-      String(item.max_distance).includes(searchTerm) ||
-      String(item.rate_per_km).includes(searchTerm)
-  );
+  // ---------- Search + Pagination ----------
+  const filteredData = useMemo(() => {
+    if (!searchTerm.trim()) return data;
 
-  // Pagination logic
-  const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+    const s = searchTerm.toLowerCase();
+    return data.filter((item) => {
+      const fields = [
+        item.distance_rate_type,
+        item.base_fare,
+        item.time_fare_per_min,
+        item.wait_time_per_min,
+        item.wait_time_max,
+        item.cancellation_min,
+        item.cancellation_max,
+        item.night_start,
+        item.night_end,
+        item.night_increase_percent,
+      ]
+        .concat(
+          (item.slabs || []).flatMap((sl) => [
+            sl.min_distance,
+            sl.max_distance,
+            sl.rate_per_km,
+          ])
+        )
+        .map((x) => String(x ?? "").toLowerCase());
+
+      return fields.some((f) => f.includes(s));
+    });
+  }, [data, searchTerm]);
+
+  const totalPages = Math.ceil(filteredData.length / itemsPerPage) || 1;
   const paginatedData = filteredData.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
 
+  useEffect(() => {
+    // reset to first page when search changes
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  // ---------- UI ----------
   return (
     <div className="p-6">
       {/* Header */}
-      <div className="flex justify-between items-center mb-4 p-4 rounded">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 p-4 rounded">
         <h2 className="text-2xl font-bold text-black">
-          🚴 Delivery Distance Rate
+          🚴 Distance Rates Card
         </h2>
         <div className="flex items-center gap-3">
           <input
             type="text"
-            placeholder="Search..."
+            placeholder="Search anything..."
             value={searchTerm}
-            onChange={(e) => {
-              setSearchTerm(e.target.value);
-              setCurrentPage(1);
-            }}
+            onChange={(e) => setSearchTerm(e.target.value)}
             className="border rounded px-3 py-2 text-black focus:outline-none focus:ring-2 focus:ring-green-400"
             aria-label="Search"
           />
           <button
             type="button"
-            onClick={() => {
-              setForm({ max_distance: "", rate_per_km: "" });
-              setEditingId(null);
-              setErrorMessage("");
-              setIsModalOpen(true);
-            }}
+            onClick={openCreateModal}
             className="flex items-center gap-2 w-[214px] bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded focus:outline-none focus:ring-2 focus:ring-green-400"
-            aria-label="Add Pricing"
           >
             <span className="text-sm select-none" aria-hidden="true">
               ➕
             </span>
-            <span>Add Pricing</span>
+            <span>Add Distance Rate</span>
           </button>
         </div>
       </div>
 
       {/* Table */}
-      <table className="w-full border border-green-600 text-center">
+      <table className="w-full border border-green-600 text-left">
         <thead className="bg-green-500 text-white">
           <tr>
-            <th className="p-2 border border-green-600">S.No.</th>
-            <th className="p-2 border border-green-600">Max Distance</th>
-            <th className="p-2 border border-green-600">Rate per KM</th>
-            <th className="p-2 border border-green-600">Actions</th>
+            <th className="p-2 border border-green-600 text-center">#</th>
+            <th className="p-2 border border-green-600">Type</th>
+            <th className="p-2 border border-green-600">Charges</th>
+            <th className="p-2 border border-green-600">Night</th>
+            <th className="p-2 border border-green-600">Distance Fare </th>
+            <th className="p-2 border border-green-600 text-center">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -211,12 +367,38 @@ function RiderDistanceRateKmList() {
                 key={item._id}
                 className="hover:bg-green-50 transition-colors"
               >
-                <td className="p-2 border">
+                <td className="p-2 border text-center">
                   {(currentPage - 1) * itemsPerPage + index + 1}
                 </td>
-                <td className="p-2 border">{item.max_distance}</td>
-                <td className="p-2 border">{item.rate_per_km}</td>
-                <td className="p-2 border space-x-2">
+                <td className="p-2 border capitalize">
+                  {item.distance_rate_type}
+                </td>
+                <td className="p-2 border">
+                  <div>Base: ₹{item.base_fare}</div>
+                  <div>Time Fare: ₹{item.time_fare_per_min} per min</div>
+                  <div>
+                    Wait/min: ₹{item.wait_time_per_min} (max{" "}
+                    {item.wait_time_max} min)
+                  </div>
+                  <div>
+                    Cancellation Fare: ₹{item.cancellation_min} - ₹
+                    {item.cancellation_max}
+                  </div>
+                </td>
+                <td className="p-2 border">
+                  <div>
+                    Night: {item.night_start} → {item.night_end}
+                  </div>
+                  <div>Night +{item.night_increase_percent}%</div>
+                </td>
+                <td className="p-2 border">
+                  {(item.slabs || []).map((s, i) => (
+                    <div key={i} className="text-sm">
+                      {s.min_distance}-{s.max_distance} km → ₹{s.rate_per_km}/km
+                    </div>
+                  ))}
+                </td>
+                <td className="p-2 border text-center space-x-2">
                   <button
                     onClick={() => handleEdit(item._id)}
                     className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded"
@@ -234,7 +416,7 @@ function RiderDistanceRateKmList() {
             ))
           ) : (
             <tr>
-              <td colSpan="4" className="text-center p-4">
+              <td colSpan="6" className="text-center p-4">
                 No records found
               </td>
             </tr>
@@ -246,13 +428,13 @@ function RiderDistanceRateKmList() {
       {totalPages > 1 && (
         <div className="flex justify-center mt-4 space-x-2">
           <button
-            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+            onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
             disabled={currentPage === 1}
             className="px-3 py-1 border rounded bg-green-500 hover:bg-green-600 text-white disabled:opacity-50"
           >
             ⬅ Prev
           </button>
-          {[...Array(totalPages)].map((_, i) => (
+          {Array.from({ length: totalPages }, (_, i) => (
             <button
               key={i}
               onClick={() => setCurrentPage(i + 1)}
@@ -266,9 +448,7 @@ function RiderDistanceRateKmList() {
             </button>
           ))}
           <button
-            onClick={() =>
-              setCurrentPage((prev) => Math.min(prev + 1, totalPages))
-            }
+            onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
             disabled={currentPage === totalPages}
             className="px-3 py-1 border rounded bg-green-500 hover:bg-green-600 text-white disabled:opacity-50"
           >
@@ -280,9 +460,9 @@ function RiderDistanceRateKmList() {
       {/* Add/Edit Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-40">
-          <div className="bg-white p-6 rounded shadow-lg w-96 max-w-full">
+          <div className="bg-white p-6 rounded shadow-lg w-[840px] max-w-[95vw]">
             <h3 className="text-lg font-bold mb-4">
-              {editingId ? "✏️ Edit Rate" : "➕ Add Rate"}
+              {editingId ? "✏️ Edit Distance Rate" : "➕ Add Distance Rate"}
             </h3>
 
             {errorMessage && (
@@ -291,47 +471,250 @@ function RiderDistanceRateKmList() {
               </div>
             )}
 
-            <form
-              onSubmit={handleSubmit}
-              className="space-y-6 max-w-md mx-auto"
-            >
-              <div>
-                <label
-                  htmlFor="max_distance"
-                  className="block mb-1 font-semibold text-gray-700"
-                >
-                  Max Distance
-                </label>
-                <input
-                  type="number"
-                  id="max_distance"
-                  name="max_distance"
-                  placeholder="Enter max distance"
-                  value={form.max_distance}
-                  onChange={handleChange}
-                  className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
-                />
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Type */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block mb-1 font-semibold text-gray-700">
+                    Type
+                  </label>
+                  <select
+                    name="distance_rate_type"
+                    value={form.distance_rate_type}
+                    onChange={handleFieldChange}
+                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
+                  >
+                    <option value="ride">Ride</option>
+                    <option value="parcel">Parcel</option>
+                    <option value="food">Food</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block mb-1 font-semibold text-gray-700">
+                    Base Fare
+                  </label>
+                  <input
+                    type="number"
+                    name="base_fare"
+                    value={form.base_fare}
+                    onChange={handleFieldChange}
+                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
+                  />
+                </div>
+
+                {/* <div>
+                  <label className="block mb-1 font-semibold text-gray-700">
+                    Platform Fee
+                  </label>
+                  <input
+                    type="number"
+                    name="platform_fee"
+                    value={form.platform_fee}
+                    onChange={handleFieldChange}
+                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
+                  />
+                </div> */}
               </div>
 
-              <div>
-                <label
-                  htmlFor="rate_per_km"
-                  className="block mb-1 font-semibold text-gray-700"
-                >
-                  Rate per KM
-                </label>
-                <input
-                  type="number"
-                  id="rate_per_km"
-                  name="rate_per_km"
-                  placeholder="Enter rate per KM"
-                  value={form.rate_per_km}
-                  onChange={handleChange}
-                  className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
-                />
+              {/* Time/Wait */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block mb-1 font-semibold text-gray-700">
+                    Time Fare / min
+                  </label>
+                  <input
+                    type="number"
+                    name="time_fare_per_min"
+                    value={form.time_fare_per_min}
+                    onChange={handleFieldChange}
+                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
+                  />
+                </div>
+                <div>
+                  <label className="block mb-1 font-semibold text-gray-700">
+                    Wait / min
+                  </label>
+                  <input
+                    type="number"
+                    name="wait_time_per_min"
+                    value={form.wait_time_per_min}
+                    onChange={handleFieldChange}
+                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
+                  />
+                </div>
+                <div>
+                  <label className="block mb-1 font-semibold text-gray-700">
+                    Wait Max (min)
+                  </label>
+                  <input
+                    type="number"
+                    name="wait_time_max"
+                    value={form.wait_time_max}
+                    onChange={handleFieldChange}
+                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
+                  />
+                </div>
+                {/* <div>
+                  <label className="block mb-1 font-semibold text-gray-700">
+                    Surge %
+                  </label>
+                  <input
+                    type="number"
+                    name="surge_percent"
+                    value={form.surge_percent}
+                    onChange={handleFieldChange}
+                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
+                  />
+                </div> */}
               </div>
 
-              <div className="flex justify-end space-x-3">
+              {/* Cancellation */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block mb-1 font-semibold text-gray-700">
+                    Cancellation Min
+                  </label>
+                  <input
+                    type="number"
+                    name="cancellation_min"
+                    value={form.cancellation_min}
+                    onChange={handleFieldChange}
+                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
+                  />
+                </div>
+                <div>
+                  <label className="block mb-1 font-semibold text-gray-700">
+                    Cancellation Max
+                  </label>
+                  <input
+                    type="number"
+                    name="cancellation_max"
+                    value={form.cancellation_max}
+                    onChange={handleFieldChange}
+                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
+                  />
+                </div>
+              </div>
+
+              {/* Night window */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block mb-1 font-semibold text-gray-700">
+                    Night Start
+                  </label>
+                  <input
+                    type="time"
+                    name="night_start"
+                    value={form.night_start}
+                    onChange={handleFieldChange}
+                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
+                  />
+                </div>
+                <div>
+                  <label className="block mb-1 font-semibold text-gray-700">
+                    Night End
+                  </label>
+                  <input
+                    type="time"
+                    name="night_end"
+                    value={form.night_end}
+                    onChange={handleFieldChange}
+                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
+                  />
+                </div>
+                <div>
+                  <label className="block mb-1 font-semibold text-gray-700">
+                    Night % Increase
+                  </label>
+                  <input
+                    type="number"
+                    name="night_increase_percent"
+                    value={form.night_increase_percent}
+                    onChange={handleFieldChange}
+                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
+                  />
+                </div>
+              </div>
+
+              {/* Slabs */}
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="font-semibold">Distance Fare </h4>
+                  <button
+                    type="button"
+                    onClick={addSlab}
+                    className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded"
+                  >
+                    ➕ Add Slab
+                  </button>
+                </div>
+                <div className="space-y-2">
+                  {form.slabs.map((slab, idx) => (
+                    <div
+                      key={idx}
+                      className="grid grid-cols-12 gap-2 items-center"
+                    >
+                      <div className="col-span-4">
+                        <input
+                          type="number"
+                          placeholder="Min Distance"
+                          value={slab.min_distance}
+                          onChange={(e) =>
+                            handleSlabChange(
+                              idx,
+                              "min_distance",
+                              e.target.value
+                            )
+                          }
+                          className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
+                        />
+                      </div>
+                      <div className="col-span-4">
+                        <input
+                          type="number"
+                          placeholder="Max Distance"
+                          value={slab.max_distance}
+                          onChange={(e) =>
+                            handleSlabChange(
+                              idx,
+                              "max_distance",
+                              e.target.value
+                            )
+                          }
+                          className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
+                        />
+                      </div>
+                      <div className="col-span-3">
+                        <input
+                          type="number"
+                          placeholder="Rate / km"
+                          value={slab.rate_per_km}
+                          onChange={(e) =>
+                            handleSlabChange(idx, "rate_per_km", e.target.value)
+                          }
+                          className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
+                        />
+                      </div>
+                      <div className="col-span-1 flex justify-end">
+                        {form.slabs.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => removeSlab(idx)}
+                            className="bg-red-500 hover:bg-red-600 text-white px-2 py-2 rounded"
+                            title="Remove slab"
+                          >
+                            ✕
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="flex justify-end gap-3">
                 <button
                   type="button"
                   onClick={handleCancel}
@@ -343,7 +726,7 @@ function RiderDistanceRateKmList() {
                   type="submit"
                   className="px-5 py-2 bg-green-500 hover:bg-green-600 text-white rounded transition"
                 >
-                  {editingId ? "Update" : "Add"}
+                  {editingId ? "Update" : "Create"}
                 </button>
               </div>
             </form>

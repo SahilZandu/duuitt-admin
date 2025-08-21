@@ -556,6 +556,8 @@ const AdminprofileSettings = () => {
               }}
               config={{
                 toolbar: [
+                  "sourceEditing",
+
                   "heading",
                   "|",
                   "bold",
@@ -570,6 +572,10 @@ const AdminprofileSettings = () => {
                   "blockQuote",
                   "insertTable",
                   "|",
+                  "0utdent",
+                  "indent",
+                  "|",
+
                   "undo",
                   "redo",
                 ],
