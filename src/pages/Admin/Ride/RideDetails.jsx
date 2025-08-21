@@ -67,6 +67,7 @@ const RideDetails = () => {
     vehicle_license: true,
     vehicle_insurance: true,
     is_profile_completed: true,
+    is_online: true,
     average_rating: true,
     pan: true,
     rc: true,
@@ -96,7 +97,7 @@ const RideDetails = () => {
     feedback: true,
     rating_to_rider: true,
     reason: true,
-    account_status: true,
+    account_block_suspend: true,
   });
   const calculateRiderStats = (riders) => {
     const stats = {
@@ -521,14 +522,10 @@ const RideDetails = () => {
       width: "160px",
     },
     {
-      id: "account_status",
-      name: "Account Status",
+      id: "account_block_suspend",
+      name: "Block / Suspend Status",
       cell: (row) => {
         const handleClick = () => {
-          if (!row?.is_profile_completed) {
-            toast.error("User profile is not completed or activated.");
-            return;
-          }
           handleBlockVendor(row); // call the modal open function
         };
 
@@ -560,6 +557,28 @@ const RideDetails = () => {
             </span>
           );
         }
+      },
+      width: "180px",
+    },
+
+    {
+      id: "is_online",
+      name: "Is Online",
+      cell: (row) => {
+        const handleClick = () => {
+          handleBlockVendor(row); // call the modal open function
+        };
+
+        return (
+          <span
+            onClick={handleClick}
+            className={`font-semibold cursor-pointer ${
+              row.is_online ? "text-green-500" : "text-gray-500"
+            }`}
+          >
+            {row.is_online ? "Online" : "Offline"}
+          </span>
+        );
       },
       width: "160px",
     },
