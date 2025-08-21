@@ -18,12 +18,12 @@ const AdminprofileSettings = () => {
   const [contactLoading, setContactLoading] = useState(false);
 
   // 🆕 Start Here - GST & Platform Fee state
-  const [gstFormData, setGstFormData] = useState({
-    gst_percentage: "",
-    platform_free: "",
+  const [smallOrderedAmtData, setSmallOrderedAmtData] = useState({
+    small_order_fee: "",
+    small_order_min_amount: "",
   });
-  const [gstErrors, setGstErrors] = useState({});
-  const [gstLoading, setGstLoading] = useState(false);
+  const [smallOrderErros, setsmallOrderErros] = useState({});
+  const [smallOrderLoading, setsmallOrderLoading] = useState(false);
   const [contactId, setContactId] = useState("");
   // 🆕 New Code End Here
 
@@ -76,9 +76,9 @@ const AdminprofileSettings = () => {
 
         // 🆕 New Code Start Here - Store contact_id & GST info
         setContactId(adminData._id || "");
-        setGstFormData({
-          gst_percentage: adminData.gst_percentage || "",
-          platform_free: adminData.platform_free || "",
+        setSmallOrderedAmtData({
+          small_order_fee: adminData.small_order_fee || "",
+          small_order_min_amount: adminData.small_order_min_amount || "",
         });
         // 🆕 New Code End Here
       }
@@ -120,62 +120,65 @@ const AdminprofileSettings = () => {
   // 🆕 New Code Start Here - GST handlers
   const handleGstInputChange = (e) => {
     const { name, value } = e.target;
-    setGstFormData((prev) => ({ ...prev, [name]: value }));
+    setSmallOrderedAmtData((prev) => ({ ...prev, [name]: value }));
 
-    if (gstErrors[name]) {
-      setGstErrors((prev) => ({ ...prev, [name]: "" }));
+    if (smallOrderErros[name]) {
+      setsmallOrderErros((prev) => ({ ...prev, [name]: "" }));
     }
   };
 
-  const validateGstForm = () => {
+  const validateSmallFoodOrderForm = () => {
     const errors = {};
 
-    if (!gstFormData.gst_percentage) {
-      errors.gst_percentage = "GST percentage is required";
+    if (!smallOrderedAmtData.small_order_fee) {
+      errors.small_order_fee = "Small  food order fee is required";
     }
-    if (!gstFormData.platform_free) {
-      errors.platform_free = "Platform fee is required";
+    if (!smallOrderedAmtData.small_order_min_amount) {
+      errors.small_order_min_amount =
+        "Small food order min  amount is required";
     }
 
-    setGstErrors(errors);
+    setsmallOrderErros(errors);
     return Object.keys(errors).length === 0;
   };
 
   const handleGstSubmit = async (e) => {
     e.preventDefault();
 
-    if (!validateGstForm()) {
+    if (!validateSmallFoodOrderForm()) {
       toast.error("Please fix the errors before submitting");
       return;
     }
 
     try {
-      setGstLoading(true);
+      setsmallOrderLoading(true);
 
-      await apiRequest("POST", "/contact/setup-platform-free-gst", {
+      await apiRequest("POST", "/contact/setup-small-food-order-fee", {
         contact_id: contactId,
-        gst_percentage: gstFormData.gst_percentage,
-        platform_free: gstFormData.platform_free,
+        small_order_fee: smallOrderedAmtData.small_order_fee,
+        small_order_min_amount: Number(
+          smallOrderedAmtData.small_order_min_amount
+        ),
       });
 
-      toast.success("GST & Platform Fee updated successfully");
+      toast.success("Small food order fee updated successfully");
 
       setTimeout(() => {
         fetchAdminSettings();
       }, 500);
     } catch (error) {
-      console.error("Error updating GST & Platform Fee:", error);
+      console.error("Error updating Small food order fee:", error);
       toast.error(
-        error.response?.data?.message || "Failed to update GST & Platform Fee"
+        error.response?.data?.message || "Failed to update Small food order fee"
       );
     } finally {
-      setGstLoading(false);
+      setsmallOrderLoading(false);
     }
   };
 
   const handleGstReset = () => {
     fetchAdminSettings();
-    setGstErrors({});
+    setsmallOrderErros({});
   };
   // 🆕 New Code End Here
 
@@ -373,78 +376,92 @@ const AdminprofileSettings = () => {
     <div className="p-6 space-y-8">
       <h2 className="text-3xl font-bold mb-6">Admin Settings</h2>
 
-      {/* 🆕 New Code Start Here - GST & Platform Fee Form */}
-      {/* <div className="bg-white p-6 rounded-lg shadow-sm border">
-        <h3 className="text-xl font-semibold mb-4">Platform Fee & GST Setup</h3>
+      {/* 🆕 Small Food Order Fee Setup */}
+      {/* Small Food Order Fee Setup */}
+      <div className="bg-white p-6 rounded-lg shadow-sm border">
+        <h3 className="text-xl font-semibold mb-4">
+          Small Food Order Fee Setup
+        </h3>
         <form onSubmit={handleGstSubmit} className="space-y-4">
+          {/* Minimum Order Amount */}
           <div>
             <label className="block text-sm font-medium mb-2">
-              GST Percentage *
+              Minimum Order Amount *
             </label>
             <input
               type="number"
-              name="gst_percentage"
-              value={gstFormData.gst_percentage}
+              name="small_order_min_amount"
+              value={smallOrderedAmtData.small_order_min_amount}
               onChange={handleGstInputChange}
               min="0"
               step="0.01"
               className={`w-full px-3 py-2 border rounded-md shadow-sm ${
-                gstErrors.gst_percentage ? "border-red-500" : "border-gray-300"
+                smallOrderErros.small_order_min_amount
+                  ? "border-red-500"
+                  : "border-gray-300"
               }`}
-              placeholder="Enter GST percentage (e.g., 18)"
+              placeholder="Enter minimum order amount (e.g., 100)"
             />
-            {gstErrors.gst_percentage && (
-              <p className="text-sm text-red-600">{gstErrors.gst_percentage}</p>
+            {smallOrderErros.small_order_min_amount && (
+              <p className="text-sm text-red-600">
+                {smallOrderErros.small_order_min_amount}
+              </p>
             )}
           </div>
 
+          {/* Small Order Fee */}
           <div>
             <label className="block text-sm font-medium mb-2">
-              Platform Fee *
+              Small Order Fee *
             </label>
             <input
               type="number"
-              name="platform_free"
-              value={gstFormData.platform_free}
+              name="small_order_fee"
+              value={smallOrderedAmtData.small_order_fee}
               onChange={handleGstInputChange}
               min="0"
               step="0.01"
               className={`w-full px-3 py-2 border rounded-md shadow-sm ${
-                gstErrors.platform_free ? "border-red-500" : "border-gray-300"
+                smallOrderErros.small_order_fee
+                  ? "border-red-500"
+                  : "border-gray-300"
               }`}
-              placeholder="Enter platform fee"
+              placeholder="Enter small order fee"
             />
-            {gstErrors.platform_free && (
-              <p className="text-sm text-red-600">{gstErrors.platform_free}</p>
+            {smallOrderErros.small_order_fee && (
+              <p className="text-sm text-red-600">
+                {smallOrderErros.small_order_fee}
+              </p>
             )}
           </div>
 
+          {/* Buttons */}
           <div className="flex gap-4 pt-4">
             <Button
               type="submit"
-              disabled={gstLoading}
+              disabled={smallOrderLoading}
               className="bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-md disabled:opacity-50"
             >
-              {gstLoading ? (
+              {smallOrderLoading ? (
                 <>
                   <BeatLoader color="white" size={8} className="mr-2" />
                   Saving...
                 </>
               ) : (
-                "Save GST & Platform Fee"
+                "Save Small Order Fee"
               )}
             </Button>
             <Button
               type="button"
               onClick={handleGstReset}
-              disabled={gstLoading}
+              disabled={smallOrderLoading}
               className="bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-md disabled:opacity-50"
             >
               Reset
             </Button>
           </div>
         </form>
-      </div> */}
+      </div>
 
       {/* Contact Information Form */}
       <div className="bg-white p-6 rounded-lg shadow-sm border">
@@ -518,7 +535,7 @@ const AdminprofileSettings = () => {
       </div>
 
       {/* Privacy Policy Form */}
-      <div className="bg-white p-6 rounded-lg shadow-sm border">
+      {/* <div className="bg-white p-6 rounded-lg shadow-sm border">
         <h3 className="text-xl font-semibold mb-4">Privacy Policy</h3>
 
         <div className="mb-4">
@@ -600,10 +617,10 @@ const AdminprofileSettings = () => {
             </Button>
           </div>
         </form>
-      </div>
+      </div> */}
 
       {/* Terms and Conditions Form */}
-      <div className="bg-white p-6 rounded-lg shadow-sm border">
+      {/* <div className="bg-white p-6 rounded-lg shadow-sm border">
         <h3 className="text-xl font-semibold mb-4">Terms and Conditions</h3>
 
         <div className="mb-4">
@@ -679,10 +696,10 @@ const AdminprofileSettings = () => {
             </Button>
           </div>
         </form>
-      </div>
+      </div> */}
 
       {/* Open Source Libraries Form */}
-      <div className="bg-white p-6 rounded-lg shadow-sm border">
+      {/* <div className="bg-white p-6 rounded-lg shadow-sm border">
         <h3 className="text-xl font-semibold mb-4">Open Source Libraries</h3>
 
         <div className="mb-4">
@@ -758,7 +775,7 @@ const AdminprofileSettings = () => {
             </Button>
           </div>
         </form>
-      </div>
+      </div> */}
     </div>
   );
 };
