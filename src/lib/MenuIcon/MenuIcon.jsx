@@ -1,6 +1,13 @@
 import React from "react";
 import Icon from "@mdi/react";
-import { mdiAccountGroup, mdiMotorbike, mdiNaturePeople, mdiTruckDelivery } from "@mdi/js";
+import {
+  mdiAccountGroup,
+  mdiTruckDelivery,
+  mdiMotorbike,
+  mdiMapMarker,
+  mdiCog,
+  mdiFileDocumentOutline,
+} from "@mdi/js";
 
 const MenuIcon = (props) => {
   switch (props.name) {
@@ -543,6 +550,22 @@ const MenuIcon = (props) => {
     case "customers":
       return (
         <Icon path={mdiAccountGroup} size={1} />
+      );
+    case "map-pin":
+      return (
+        <Icon path={mdiMapMarker} size={1} />
+      );
+    case "settings-cog":
+      return (
+        <Icon path={mdiCog} size={1} />
+      );
+    case "file-text":
+      return (
+        <Icon path={mdiFileDocumentOutline} size={1} />
+      );
+    case "rider-bike":
+      return (
+        <Icon path={mdiMotorbike} size={1} />
       );
 
     default:

@@ -70,7 +70,7 @@ const Sidebar = () => {
     {
       name: "Weekly Rider Bill",
       slug: "/riders/weekly-bill",
-      icon: "file-text", // 📄 Invoice/document icon
+      icon: "rider-bike",
     },
   ]);
 
@@ -122,7 +122,11 @@ const Sidebar = () => {
       <div className="flex-1 overflow-y-auto px-3 space-y-2">
         <ul className="space-y-2">
           {menus.map((menu, index) => {
-            const isMenuActive = location.pathname.startsWith(menu.slug);
+            const isMenuActive = menu.submenu
+              ? menu.submenu.some((sub) =>
+                  location.pathname.startsWith(sub.slug)
+                )
+              : location.pathname === menu.slug;
 
             return (
               <li key={index}>
