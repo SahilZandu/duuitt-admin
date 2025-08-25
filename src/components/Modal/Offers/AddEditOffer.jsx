@@ -14,6 +14,7 @@ const AddEditOffer = ({
   const [dishCategories, setDishCategories] = useState([]);
   const [vendorsData, setVendorsData] = useState([]);
   const [errors, setErrors] = useState({});
+  const [vendorSearch, setVendorSearch] = useState("");
 
   const [offerData, setOfferData] = useState({
     title: "",
@@ -60,8 +61,14 @@ const AddEditOffer = ({
         is_vendor_specific: coupon.is_vendor_specific ?? false,
         status: coupon.status ?? false,
         restaurant_id: coupon.restaurant_id || restaurant_id || "",
+        // vendor_list: Array.isArray(coupon.vendor_list)
+        //   ? coupon.vendor_list
+        //   : [],
         vendor_list: Array.isArray(coupon.vendor_list)
-          ? coupon.vendor_list
+          ? coupon.vendor_list.map((v) => ({
+              vendor_id: v.vendor_id,
+              status: v.status || "pending",
+            }))
           : [],
         max_usage_limit: coupon.max_usage_limit || "",
         usage_conditions: {
@@ -471,6 +478,40 @@ const AddEditOffer = ({
                     <label className="block text-sm font-semibold">
                       Select Vendors
                     </label>
+
+                    {/* Search box */}
+                    <input
+                      type="text"
+                      placeholder="Search vendor or restaurant..."
+                      value={vendorSearch || ""}
+                      onChange={(e) => setVendorSearch(e.target.value)}
+                      className="w-full mb-2 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                    />
+
+                    {/* Select All button */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const allVendors = vendorsData.map((v) => ({
+                          vendor_id: v._id,
+                          status: "pending",
+                        }));
+                        setOfferData((prev) => ({
+                          ...prev,
+                          vendor_list:
+                            prev.vendor_list.length === allVendors.length
+                              ? []
+                              : allVendors,
+                        }));
+                      }}
+                      className="mb-2 px-3 py-1 rounded-lg bg-blue-500 text-white text-sm hover:bg-blue-600 transition"
+                    >
+                      {offerData.vendor_list.length === vendorsData.length
+                        ? "Deselect All"
+                        : "Select All"}
+                    </button>
+
+                    {/* Multi-select dropdown */}
                     <select
                       multiple
                       value={offerData.vendor_list.map((v) => v.vendor_id)}
@@ -479,41 +520,36 @@ const AddEditOffer = ({
                           e.target.selectedOptions,
                           (option) => option.value
                         );
-
-                        if (selectedValues.includes("all")) {
-                          const allVendors = vendorsData.map((v) => ({
-                            vendor_id: v._id,
-                            status: "pending",
-                          }));
-                          setOfferData((prev) => ({
-                            ...prev,
-                            vendor_list:
-                              prev.vendor_list.length === allVendors.length
-                                ? []
-                                : allVendors,
-                          }));
-                        } else {
-                          setOfferData((prev) => ({
-                            ...prev,
-                            vendor_list: selectedValues.map((id) => {
-                              const existing = prev.vendor_list.find(
-                                (v) => v.vendor_id === id
-                              );
-                              return (
-                                existing || { vendor_id: id, status: "pending" }
-                              );
-                            }),
-                          }));
-                        }
+                        setOfferData((prev) => ({
+                          ...prev,
+                          vendor_list: selectedValues.map((id) => {
+                            const existing = prev.vendor_list.find(
+                              (v) => v.vendor_id === id
+                            );
+                            return (
+                              existing || { vendor_id: id, status: "pending" }
+                            );
+                          }),
+                        }));
                       }}
-                      className="w-full px-4 py-3 border rounded-lg bg-white"
+                      className="w-full px-4 py-3 border rounded-lg bg-white h-48"
                     >
-                      <option value="all">All Vendors</option>
-                      {vendorsData.map((v) => (
-                        <option key={v._id} value={v._id}>
-                          {v.name}
-                        </option>
-                      ))}
+                      {vendorsData
+                        .filter((v) => {
+                          const query = (vendorSearch || "").toLowerCase();
+                          const vendorName = v.name || "";
+                          const restaurantName = v.restaurant?.[0]?.name || "";
+                          return (
+                            vendorName.toLowerCase().includes(query) ||
+                            restaurantName.toLowerCase().includes(query)
+                          );
+                        })
+                        .map((v) => (
+                          <option key={v._id} value={v._id}>
+                            🍴 {v.restaurant?.[0]?.name || "Unnamed Restaurant"}{" "}
+                            — 👤 {v.name || "Unnamed Vendor"}
+                          </option>
+                        ))}
                     </select>
 
                     {errors.vendor_list && (
@@ -523,7 +559,7 @@ const AddEditOffer = ({
                     )}
 
                     {/* Selected vendors list with status */}
-                    <div className="mt-3 space-y-2">
+                    {/* <div className="mt-3 space-y-2">
                       {offerData.vendor_list.map((vendor, index) => {
                         const vendorInfo = vendorsData.find(
                           (v) => v._id === vendor.vendor_id
@@ -558,7 +594,7 @@ const AddEditOffer = ({
                           </div>
                         );
                       })}
-                    </div>
+                    </div> */}
                   </div>
                 )}
               </div>

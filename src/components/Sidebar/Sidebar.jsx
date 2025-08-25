@@ -54,6 +54,7 @@ const Sidebar = () => {
         { name: "Dish", slug: "/dish/listing", icon: "dish_category" },
       ],
     },
+
     { name: "Banners", slug: "/banner/list", icon: "image" },
     { name: "Coupons", slug: "/offers/list", icon: "coupons" },
     { name: "App FeedBacks", slug: "/app-feedbacks", icon: "feedbacks" },
@@ -68,9 +69,20 @@ const Sidebar = () => {
       slug: "/plateFormFeeSettings/rider-parcel-food",
     },
     {
-      name: "Weekly Rider Bill",
-      slug: "/riders/weekly-bill",
+      name: "Rider Reports",
       icon: "rider-bike",
+      submenu: [
+        {
+          name: "Overall Rider Report",
+          slug: "/riders/overall-report",
+          icon: "rider-bike",
+        },
+        {
+          name: "Send Mail Weekly",
+          slug: "/riders/weekly-bill",
+          icon: "rider-bike",
+        },
+      ],
     },
   ]);
 

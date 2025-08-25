@@ -27,6 +27,7 @@ import VendorWiseRequest from "./pages/Admin/VendorsList/VendorWiseRequest.jsx";
 import EditVendorOffer from "./components/Modal/Offers/EditVendorOffer.jsx";
 import RiderParcelFoodFee from "./pages/PlateFormFee/RiderParcelFoodFee.jsx";
 import GenerateWeeklyRiderBill from "./pages/WeeklyRiderBill/GenerateWeeklyRiderBill.jsx";
+import OverallRiderReport from "./pages/WeeklyRiderBill/OverallRiderReport.jsx";
 
 function App() {
   return (
@@ -81,6 +82,11 @@ function App() {
           <Route
             path="/riders/weekly-bill"
             element={<GenerateWeeklyRiderBill />}
+          />
+
+          <Route
+            path="/riders/overall-report"
+            element={<OverallRiderReport />}
           />
         </Route>
         <Route path="*" element={<NotFound />} />
