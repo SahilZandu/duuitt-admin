@@ -28,6 +28,8 @@ import EditVendorOffer from "./components/Modal/Offers/EditVendorOffer.jsx";
 import RiderParcelFoodFee from "./pages/PlateFormFee/RiderParcelFoodFee.jsx";
 import GenerateWeeklyRiderBill from "./pages/WeeklyRiderBill/GenerateWeeklyRiderBill.jsx";
 import OverallRiderReport from "./pages/WeeklyRiderBill/OverallRiderReport.jsx";
+import RestaurantPendingList from "./pages/PaymentReports/RestaurantPendingList.jsx";
+import RestaurantPaymentSettled from "./pages/PaymentReports/RestaurantPaymentSettled.jsx";
 
 function App() {
   return (
@@ -87,6 +89,14 @@ function App() {
           <Route
             path="/riders/overall-report"
             element={<OverallRiderReport />}
+          />
+          <Route
+            path="/payment-reports/restaurant-pending"
+            element={<RestaurantPendingList />}
+          />
+          <Route
+            path="/payment-reports/restaurant-settled"
+            element={<RestaurantPaymentSettled />}
           />
         </Route>
         <Route path="*" element={<NotFound />} />

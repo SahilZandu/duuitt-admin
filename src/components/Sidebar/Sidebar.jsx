@@ -84,6 +84,22 @@ const Sidebar = () => {
         },
       ],
     },
+    {
+      name: "Payment Reports",
+      icon: "money-report",
+      submenu: [
+        {
+          name: "Restaurant Payable",
+          slug: "/payment-reports/restaurant-pending",
+          icon: "restaurant-pending-paid",
+        },
+        {
+          name: "Restaurant Payment Settled",
+          slug: "/payment-reports/restaurant-settled",
+          icon: "settled-report",
+        },
+      ],
+    },
   ]);
 
   // Settings submenu items

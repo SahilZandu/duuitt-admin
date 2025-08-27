@@ -544,28 +544,106 @@ const MenuIcon = (props) => {
         </svg>
       );
     case "riders":
-      return (
-        <Icon path={mdiTruckDelivery} size={1} />
-      );
+      return <Icon path={mdiTruckDelivery} size={1} />;
     case "customers":
-      return (
-        <Icon path={mdiAccountGroup} size={1} />
-      );
+      return <Icon path={mdiAccountGroup} size={1} />;
     case "map-pin":
-      return (
-        <Icon path={mdiMapMarker} size={1} />
-      );
+      return <Icon path={mdiMapMarker} size={1} />;
     case "settings-cog":
-      return (
-        <Icon path={mdiCog} size={1} />
-      );
+      return <Icon path={mdiCog} size={1} />;
     case "file-text":
-      return (
-        <Icon path={mdiFileDocumentOutline} size={1} />
-      );
+      return <Icon path={mdiFileDocumentOutline} size={1} />;
     case "rider-bike":
+      return <Icon path={mdiMotorbike} size={1} />;
+    case "vendor-profile":
       return (
-        <Icon path={mdiMotorbike} size={1} />
+        <svg
+          className={props.className}
+          width={props.size ? props.size : "20"}
+          height={props.size ? props.size : "20"}
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M10 9C11.6569 9 13 7.65685 13 6C13 4.34315 11.6569 3 10 3C8.34315 3 7 4.34315 7 6C7 7.65685 8.34315 9 10 9Z"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M15.5 17C15.5 13.6863 13.0376 11 10 11C6.96243 11 4.5 13.6863 4.5 17"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      );
+    case "money-report":
+      return (
+        <svg
+          className={props.className}
+          width={props.size ? props.size : "20"}
+          height={props.size ? props.size : "20"}
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M8 12H12M8 16H12M8 8H12M4 4H16C17.1046 4 18 4.89543 18 6V18C18 19.1046 17.1046 20 16 20H4C2.89543 20 2 19.1046 2 18V6C2 4.89543 2.89543 4 4 4Z"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      );
+    case "restaurant-pending-paid":
+      return (
+        <svg
+          className={props.className}
+          width={props.size ? props.size : "20"}
+          height={props.size ? props.size : "20"}
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M10 6V10L13 13M19 10C19 14.9706 14.9706 19 10 19C5.02944 19 1 14.9706 1 10C1 5.02944 5.02944 1 10 1C14.9706 1 19 5.02944 19 10Z"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      );
+    case "settled-report":
+      return (
+        <svg
+          className={props.className}
+          width={props.size ? props.size : "20"}
+          height={props.size ? props.size : "20"}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          {/* Document outline */}
+          <path
+            d="M6 2H14L18 6V20C18 21.1046 17.1046 22 16 22H6C4.89543 22 4 21.1046 4 20V4C4 2.89543 4.89543 2 6 2Z"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {/* Checkmark */}
+          <path
+            d="M9 14L11 16L15 12"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
       );
 
     default:
