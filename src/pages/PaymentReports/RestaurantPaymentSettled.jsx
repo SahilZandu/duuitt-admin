@@ -8,26 +8,43 @@ const RestaurantPaymentSettled = () => {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
 
-  // Pagination states (main table)
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage] = useState(10);
 
-  // Modal states
   const [showModal, setShowModal] = useState(false);
   const [selectedOrderLog, setSelectedOrderLog] = useState([]);
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
 
-  // Order log modal states
   const [logSearch, setLogSearch] = useState("");
   const [logPage, setLogPage] = useState(1);
   const logPerPage = 10;
 
+  // Date filter states
+  const [dateFilter, setDateFilter] = useState("all"); // day, week, month, year, custom, all
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+
   useEffect(() => {
     const fetchData = async () => {
+      setLoading(true);
       try {
+        let body = {
+          date_filter: dateFilter,
+        };
+
+        if (dateFilter === "custom") {
+          if (startDate) body.start_date = startDate;
+          if (endDate) body.end_date = endDate;
+        } else if (dateFilter !== "all") {
+          // For day, week, month, year → send both start_date & end_date
+          if (startDate) body.start_date = startDate;
+          if (endDate) body.end_date = endDate;
+        }
+
         const res = await apiRequest(
-          "Get",
-          "/food-order/get-restaurant-success-payment-list"
+          "Post",
+          "/food-order/get-restaurant-success-payment-list",
+          body
         );
         setRows(res.data?.data || []);
       } catch (err) {
@@ -36,29 +53,28 @@ const RestaurantPaymentSettled = () => {
         setLoading(false);
       }
     };
-    fetchData();
-  }, []);
 
-  // filter main table
+    fetchData();
+  }, [dateFilter, startDate, endDate]);
+
+  // Filter main table
   const filteredRows = rows.filter(
     (row) =>
       row.restaurant_id?.name?.toLowerCase().includes(search.toLowerCase()) ||
       row.vendor_id?.name?.toLowerCase().includes(search.toLowerCase())
   );
 
-  // pagination main table
+  // Pagination main table
   const indexOfLastRow = currentPage * rowsPerPage;
   const indexOfFirstRow = indexOfLastRow - rowsPerPage;
   const currentRows = filteredRows.slice(indexOfFirstRow, indexOfLastRow);
   const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
 
   const handlePageChange = (page) => {
-    if (page >= 1 && page <= totalPages) {
-      setCurrentPage(page);
-    }
+    if (page >= 1 && page <= totalPages) setCurrentPage(page);
   };
 
-  // ===== ORDER LOG MODAL =====
+  // Open/close modal
   const openOrderLog = (row) => {
     setSelectedOrderLog(Array.isArray(row.order_log) ? row.order_log : []);
     setSelectedRestaurant(row.restaurant_id);
@@ -66,46 +82,36 @@ const RestaurantPaymentSettled = () => {
     setLogSearch("");
     setLogPage(1);
   };
-
   const closeModal = () => {
     setShowModal(false);
     setSelectedOrderLog([]);
     setSelectedRestaurant(null);
   };
 
-  // filter + pagination for logs
+  // Filter logs
   const filteredLogs = selectedOrderLog.filter(
     (log) =>
       log.order_id?.toString().includes(logSearch) ||
       log.invoice_id?.toString().includes(logSearch) ||
       log.payment_id?.toString().includes(logSearch)
   );
-
   const logTotalPages = Math.ceil(filteredLogs.length / logPerPage);
   const logStart = (logPage - 1) * logPerPage;
   const currentLogs = filteredLogs.slice(logStart, logStart + logPerPage);
 
-  // ===== PDF GENERATION =====
-
+  // ===== PDF Export =====
   const exportPDF = (row) => {
     const doc = new jsPDF("landscape");
-    const companyName = "Duuitt Pvt Ltd";
-    const reportTitle = "Restaurant Payout Invoice";
-
-    // Header - Company Name (Centered)
-    doc.setFontSize(20);
-    doc.setFont("helvetica", "bold");
     const pageWidth = doc.internal.pageSize.getWidth();
-    doc.text(companyName, pageWidth / 2, 15, { align: "center" });
-
-    // Report Title (Centered)
+    doc.setFontSize(20);
+    doc.text("Duuitt Pvt Ltd", pageWidth / 2, 15, { align: "center" });
     doc.setFontSize(14);
-    doc.setFont("helvetica", "normal");
-    doc.text(reportTitle, pageWidth / 2, 25, { align: "center" });
+    doc.text("Restaurant Payout Invoice", pageWidth / 2, 25, {
+      align: "center",
+    });
 
-    // Restaurant / Vendor Details (Left aligned block)
-    doc.setFontSize(11);
     let y = 40;
+    doc.setFontSize(11);
     doc.setFont("helvetica", "bold");
     doc.text("Restaurant Details", 14, y);
     doc.setFont("helvetica", "normal");
@@ -124,7 +130,6 @@ const RestaurantPaymentSettled = () => {
       y
     );
 
-    // Payout Summary Table
     const tableColumn = [
       "Payout Cycle",
       "Orders",
@@ -152,7 +157,7 @@ const RestaurantPaymentSettled = () => {
       alternateRowStyles: { fillColor: [240, 240, 240] },
     });
 
-    // Order Logs Table
+    // Add Order Logs if exists
     if (row.order_log && row.order_log.length > 0) {
       const orderTableColumns = [
         "Order ID",
@@ -197,7 +202,6 @@ const RestaurantPaymentSettled = () => {
       });
     }
 
-    // Footer
     doc.setFontSize(9);
     doc.text(
       "Generated by Duuitt System | Confidential",
@@ -209,24 +213,91 @@ const RestaurantPaymentSettled = () => {
     doc.save(`payout_invoice_${row.restaurant_id?.name || "restaurant"}.pdf`);
   };
 
+  // Apply Filter button
+  const handleFilterSubmit = async () => {
+    setLoading(true);
+    try {
+      let body = {
+        date_filter: dateFilter,
+      };
+
+      if (dateFilter === "custom") {
+        if (startDate) body.start_date = startDate;
+        if (endDate) body.end_date = endDate;
+      } else if (dateFilter !== "all") {
+        if (startDate) body.start_date = startDate;
+        if (endDate) body.end_date = endDate;
+      }
+
+      const res = await apiRequest(
+        "Post",
+        "/food-order/get-restaurant-success-payment-list",
+        body
+      );
+      setRows(res.data?.data || []);
+    } catch (err) {
+      console.error("Failed to fetch settled payments:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="p-6">
-      {/* Header */}
+      {/* Header with Filters */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 p-4 rounded bg-gray-50">
         <h2 className="text-2xl font-bold text-black">
           Restaurant Payouts (Settled Payments)
         </h2>
-        <input
-          type="text"
-          placeholder="Search by restaurant or vendor..."
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setCurrentPage(1);
-          }}
-          className="border rounded px-3 py-2 text-black focus:outline focus:ring-2 focus:ring-green-400"
-          aria-label="Search"
-        />
+        <div className="flex flex-col sm:flex-row gap-2 items-center">
+          <input
+            type="text"
+            placeholder="Search by restaurant or vendor..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(1);
+            }}
+            className="border rounded px-3 py-2 text-black focus:outline focus:ring-2 focus:ring-green-400"
+          />
+          <select
+            value={dateFilter}
+            onChange={(e) => setDateFilter(e.target.value)}
+            className="border rounded px-3 py-2 text-black"
+          >
+            <option value="all">All</option>
+            <option value="day">Today</option>
+            <option value="week">This Week</option>
+            <option value="month">This Month</option>
+            <option value="year">This Year</option>
+            <option value="custom">Custom</option>
+          </select>
+          {dateFilter === "custom" && (
+            <>
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="border rounded px-2 py-1"
+              />
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="border rounded px-2 py-1"
+              />
+            </>
+          )}
+
+          {dateFilter && (
+            <button
+              onClick={handleFilterSubmit}
+              className="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600"
+            >
+              Apply Filter
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Loading */}
