@@ -10,6 +10,7 @@ const RiderParcelFoodFee = () => {
     rider_parcel_fee: "",
     rider_parcel_gst: "",
     food_fee: "",
+    food_gst: "",
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -33,6 +34,7 @@ const RiderParcelFoodFee = () => {
             rider_parcel_fee: riderParcel?.fee || "",
             rider_parcel_gst: riderParcel?.gst || "",
             food_fee: food?.fee || "",
+            food_gst: food?.gst || "",
           });
         }
       } catch (err) {
@@ -70,6 +72,10 @@ const RiderParcelFoodFee = () => {
           toast.error("Food Fee is required");
           return;
         }
+        if (!formData.food_gst) {
+          toast.error("Food GST is required");
+          return;
+        }
       }
 
       setSaving(true);
@@ -85,7 +91,7 @@ const RiderParcelFoodFee = () => {
         feeObj = {
           type: "food",
           fee: Number(formData.food_fee),
-          gst: 0, // always 0 for food
+          gst: Number(formData.food_gst), // always 0 for food
         };
       }
 
@@ -178,7 +184,14 @@ const RiderParcelFoodFee = () => {
                 onChange={handleChange}
                 className="border p-2 rounded w-full mb-4"
               />
-              {/* GST hidden, always 0 */}
+              <label className="block mb-2">GST %</label>
+              <input
+                type="number"
+                name="food_gst"
+                value={formData.food_gst}
+                onChange={handleChange}
+                className="border p-2 rounded w-full mb-4"
+              />
             </div>
           )}
 
