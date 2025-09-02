@@ -58,14 +58,22 @@ const BannerModal = ({ isOpen, onClose, onSubmit }) => {
     // Banner images
     files.forEach((file) => formData.append("banner_images", file));
 
-    // Additional details
+    // ✅ Additional details
     if (additionalDetails.length) {
       const detailsPayload = additionalDetails.map((d, i) => ({
         name: d.name,
         details: d.details,
-        image: d.image ? `file_${i}` : null,
+        image: d.image ? `file_${i}` : null, // must match the key in FormData
       }));
+
       formData.append("additional_details", JSON.stringify(detailsPayload));
+
+      // ✅ Attach actual files with correct keys
+      additionalDetails.forEach((d, i) => {
+        if (d.image) {
+          formData.append(`file_${i}`, d.image);
+        }
+      });
     }
 
     try {
@@ -200,6 +208,7 @@ const BannerModal = ({ isOpen, onClose, onSubmit }) => {
                 </button>
               </div>
 
+              {/* Name */}
               <input
                 type="text"
                 placeholder="Name"
@@ -209,6 +218,8 @@ const BannerModal = ({ isOpen, onClose, onSubmit }) => {
                 }
                 className="w-full border border-gray-300 px-3 py-2 rounded mb-2"
               />
+
+              {/* Details */}
               <textarea
                 placeholder="Details"
                 value={detail.details}
@@ -217,6 +228,26 @@ const BannerModal = ({ isOpen, onClose, onSubmit }) => {
                 }
                 className="w-full border border-gray-300 px-3 py-2 rounded mb-2"
               />
+
+              {/* Image */}
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => {
+                  const file = e.target.files[0];
+                  handleDetailChange(index, "image", file);
+                }}
+                className="mb-2"
+              />
+
+              {/* Preview */}
+              {detail.image && (
+                <img
+                  src={URL.createObjectURL(detail.image)}
+                  alt={`detail-img-${index}`}
+                  className="w-24 h-24 object-cover rounded"
+                />
+              )}
             </div>
           ))}
         </div>
