@@ -1,124 +1,245 @@
-import { useState, useEffect } from 'react';
-import Icon from '@mdi/react';
-import { mdiClose } from '@mdi/js';
-import Button from '@/components/Button/Button';
-import apiRequest from '@/lib/utils/apiInstance';
+import { useState } from "react";
+import Icon from "@mdi/react";
+import { mdiClose, mdiPlus, mdiTrashCan } from "@mdi/js";
+import Button from "@/components/Button/Button";
 
 const BannerModal = ({ isOpen, onClose, onSubmit }) => {
-    const [title, setTitle] = useState('');
-    const [files, setFiles] = useState([]);
-    const [imagePreviews, setImagePreviews] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [expireAt, setExpireAt] = useState('');
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [backgroundColor, setBackgroundColor] = useState("#ffffff");
+  const [expireAt, setExpireAt] = useState("");
+  const [files, setFiles] = useState([]);
+  const [imagePreviews, setImagePreviews] = useState([]);
+  const [additionalDetails, setAdditionalDetails] = useState([]);
+  const [loading, setLoading] = useState(false);
 
+  // Max limits
+  const MAX_BANNER_IMAGES = 1;
+  const MAX_DETAILS = 2;
 
-    const handleFileChange = (e) => {
-        const selectedFiles = Array.from(e.target.files);
-        setFiles(selectedFiles);
-        const previews = selectedFiles.map((file) => URL.createObjectURL(file));
-        setImagePreviews(previews);
-    };
+  const handleFileChange = (e) => {
+    const selectedFiles = Array.from(e.target.files);
+    const newFiles = [...files, ...selectedFiles].slice(0, MAX_BANNER_IMAGES); // limit 3
+    setFiles(newFiles);
+    setImagePreviews(newFiles.map((file) => URL.createObjectURL(file)));
+  };
 
-    const handleSubmit = async () => {
-        if (!title || files.length === 0) return;
+  const handleDetailChange = (index, field, value) => {
+    const newDetails = [...additionalDetails];
+    newDetails[index][field] = value;
+    setAdditionalDetails(newDetails);
+  };
 
-        setLoading(true);
-        const formData = new FormData();
-        formData.append('title', title);
-        if (expireAt) formData.append('expireAt', expireAt); 
-        files.forEach((file) => formData.append('banner_images', file));
+  const addDetail = () => {
+    if (additionalDetails.length < MAX_DETAILS) {
+      setAdditionalDetails([
+        ...additionalDetails,
+        { name: "", details: "", image: null },
+      ]);
+    }
+  };
 
-        try {
-            await onSubmit(formData);
-            onClose();
-            setTitle('');
-            setFiles([]);
-            setImagePreviews([]);
-            setExpireAt('');
+  const removeDetail = (index) => {
+    const newDetails = [...additionalDetails];
+    newDetails.splice(index, 1);
+    setAdditionalDetails(newDetails);
+  };
 
-        } catch (err) {
-            console.error(err);
-        } finally {
-            setLoading(false);
-        }
-    };
+  const handleSubmit = async () => {
+    if (!title || files.length === 0) return;
+    setLoading(true);
 
-    if (!isOpen) return null;
+    const formData = new FormData();
+    formData.append("title", title);
+    formData.append("description", description);
+    formData.append("backgroundColor", backgroundColor);
+    if (expireAt) formData.append("expireAt", expireAt);
 
-    return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-[999] px-4">
-            <div className="bg-white p-6 rounded-lg w-full max-w-[767px] relative max-h-[80vh] overflow-y-auto">
-                {/* Close Button */}
-                <button
-                    onClick={onClose}
-                    className="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
-                >
-                    <Icon path={mdiClose} size={1} />
-                </button>
+    // Banner images
+    files.forEach((file) => formData.append("banner_images", file));
 
-                <h2 className="text-xl font-semibold mb-4">Add New Banner</h2>
+    // Additional details
+    if (additionalDetails.length) {
+      const detailsPayload = additionalDetails.map((d, i) => ({
+        name: d.name,
+        details: d.details,
+        image: d.image ? `file_${i}` : null,
+      }));
+      formData.append("additional_details", JSON.stringify(detailsPayload));
+    }
 
-                <div className="mb-4">
-                    <label className="block text-sm font-medium">Title</label>
-                    <input
-                        type="text"
-                        value={title}
-                        onChange={(e) => setTitle(e.target.value)}
-                        className="w-full border border-gray-300 px-3 py-2 rounded mt-1"
-                        placeholder="Enter banner title"
-                    />
-                </div>
-                <div className="mb-4">
-                    <label className="block text-sm font-medium">Expire At</label>
-                    <input
-                        type="datetime-local"
-                        value={expireAt}
-                        onChange={(e) => setExpireAt(e.target.value)}
-                        className="w-full border border-gray-300 px-3 py-2 rounded mt-1"
-                    />
-                </div>
+    try {
+      await onSubmit(formData);
+      onClose();
+      setTitle("");
+      setDescription("");
+      setBackgroundColor("#ffffff");
+      setExpireAt("");
+      setFiles([]);
+      setImagePreviews([]);
+      setAdditionalDetails([]);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-                {/* Image Upload + Preview */}
-                <div className="mb-6">
-                    <label className="block text-sm font-medium mb-2">Banner Images</label>
-                    <input
-                        type="file"
-                        multiple
-                        accept="image/*"
-                        onChange={handleFileChange}
-                        className="mb-2"
-                    />
-                    <div className="flex gap-3 flex-wrap">
-                        {imagePreviews.map((preview, index) => (
-                            <img
-                                key={index}
-                                src={preview}
-                                alt={`preview-${index}`}
-                                className="w-24 h-24 object-cover rounded"
-                            />
-                        ))}
-                    </div>
-                </div>
+  if (!isOpen) return null;
 
-                {/* Action Buttons */}
-                <div className="flex justify-end gap-3">
-                    <Button
-                        onClick={onClose}
-                        className="bg-gray-300 hover:bg-gray-400 text-black px-4 py-2 rounded"
-                    >
-                        Cancel
-                    </Button>
-                    <Button
-                        onClick={handleSubmit}
-                        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded"
-                        disabled={loading}
-                    >
-                        {loading ? 'Saving...' : 'Save'}
-                    </Button>
-                </div>
-            </div>
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-[999] px-4">
+      <div className="bg-white p-6 rounded-lg w-full max-w-[767px] relative max-h-[85vh] overflow-y-auto">
+        {/* Close Button */}
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
+        >
+          <Icon path={mdiClose} size={1} />
+        </button>
+
+        <h2 className="text-xl font-semibold mb-4">Add New Banner</h2>
+
+        {/* Title */}
+        <div className="mb-4">
+          <label className="block text-sm font-medium">Title</label>
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="w-full border border-gray-300 px-3 py-2 rounded mt-1"
+            placeholder="Enter banner title"
+          />
         </div>
-    );
+
+        {/* Description */}
+        <div className="mb-4">
+          <label className="block text-sm font-medium">Description</label>
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            className="w-full border border-gray-300 px-3 py-2 rounded mt-1"
+            placeholder="Enter description"
+          />
+        </div>
+
+        {/* Background Color */}
+        <div className="mb-4">
+          <label className="block text-sm font-medium">Background Color</label>
+          <input
+            type="color"
+            value={backgroundColor}
+            onChange={(e) => setBackgroundColor(e.target.value)}
+            className="w-16 h-10 border border-gray-300 rounded mt-1"
+          />
+        </div>
+
+        {/* Expire At */}
+        <div className="mb-4">
+          <label className="block text-sm font-medium">Expire At</label>
+          <input
+            type="datetime-local"
+            value={expireAt}
+            onChange={(e) => setExpireAt(e.target.value)}
+            className="w-full border border-gray-300 px-3 py-2 rounded mt-1"
+          />
+        </div>
+
+        {/* Banner Images */}
+        <div className="mb-6">
+          <label className="block text-sm font-medium mb-2">
+            Banner Images (max {MAX_BANNER_IMAGES})
+          </label>
+          <input
+            type="file"
+            multiple
+            accept="image/*"
+            onChange={handleFileChange}
+            disabled={files.length >= MAX_BANNER_IMAGES}
+            className="mb-2"
+          />
+          <div className="flex gap-3 flex-wrap">
+            {imagePreviews.map((preview, index) => (
+              <img
+                key={index}
+                src={preview}
+                alt={`preview-${index}`}
+                className="w-24 h-24 object-cover rounded"
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Additional Details */}
+        <div className="mb-6">
+          <div className="flex justify-between items-center mb-2">
+            <label className="block text-sm font-medium">
+              Additional Details (max {MAX_DETAILS})
+            </label>
+            {additionalDetails.length < MAX_DETAILS && (
+              <button
+                type="button"
+                onClick={addDetail}
+                className="flex items-center text-blue-600 hover:text-blue-800"
+              >
+                <Icon path={mdiPlus} size={0.8} className="mr-1" /> Add Detail
+              </button>
+            )}
+          </div>
+
+          {additionalDetails.map((detail, index) => (
+            <div key={index} className="border p-3 rounded mb-3">
+              <div className="flex justify-between items-center mb-2">
+                <span className="font-medium">Detail {index + 1}</span>
+                <button
+                  type="button"
+                  onClick={() => removeDetail(index)}
+                  className="text-red-600 hover:text-red-800"
+                >
+                  <Icon path={mdiTrashCan} size={0.8} />
+                </button>
+              </div>
+
+              <input
+                type="text"
+                placeholder="Name"
+                value={detail.name}
+                onChange={(e) =>
+                  handleDetailChange(index, "name", e.target.value)
+                }
+                className="w-full border border-gray-300 px-3 py-2 rounded mb-2"
+              />
+              <textarea
+                placeholder="Details"
+                value={detail.details}
+                onChange={(e) =>
+                  handleDetailChange(index, "details", e.target.value)
+                }
+                className="w-full border border-gray-300 px-3 py-2 rounded mb-2"
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* Actions */}
+        <div className="flex justify-end gap-3">
+          <Button
+            onClick={onClose}
+            className="bg-gray-300 hover:bg-gray-400 text-black px-4 py-2 rounded"
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handleSubmit}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded"
+            disabled={loading}
+          >
+            {loading ? "Saving..." : "Save"}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export default BannerModal;
