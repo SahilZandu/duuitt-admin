@@ -2,6 +2,7 @@ import { useState } from "react";
 import Icon from "@mdi/react";
 import { mdiClose, mdiPlus, mdiTrashCan } from "@mdi/js";
 import Button from "@/components/Button/Button";
+import { toast } from "react-toastify";
 
 const BannerModal = ({ isOpen, onClose, onSubmit }) => {
   const [title, setTitle] = useState("");
@@ -34,7 +35,7 @@ const BannerModal = ({ isOpen, onClose, onSubmit }) => {
     if (additionalDetails.length < MAX_DETAILS) {
       setAdditionalDetails([
         ...additionalDetails,
-        { name: "", details: "", image: null },
+        { name: null, details: null, image: null, box_type: null },
       ]);
     }
   };
@@ -46,29 +47,48 @@ const BannerModal = ({ isOpen, onClose, onSubmit }) => {
   };
 
   const handleSubmit = async () => {
-    if (!title || files.length === 0) return;
+    // ✅ Require at least 1 banner image
+    // if (files.length === 0) {
+    //   toast.error("Please upload at least one banner image.");
+    //   return;
+    // }
+
+    // ✅ Require expire date
+    if (!expireAt) {
+      toast.error("Expire date is required.");
+      return;
+    }
+
+    // ✅ Require box_type only if details are added
+    for (let i = 0; i < additionalDetails.length; i++) {
+      if (!additionalDetails[i].box_type) {
+        toast.error(`Box type is required for Detail ${i + 1}.`);
+        return;
+      }
+    }
+
     setLoading(true);
 
     const formData = new FormData();
     formData.append("title", title);
     formData.append("description", description);
     formData.append("backgroundColor", backgroundColor);
-    if (expireAt) formData.append("expireAt", expireAt);
+    formData.append("expireAt", expireAt);
 
     // Banner images
     files.forEach((file) => formData.append("banner_images", file));
 
-    // ✅ Additional details
+    // Additional details
     if (additionalDetails.length) {
       const detailsPayload = additionalDetails.map((d, i) => ({
         name: d.name,
         details: d.details,
-        image: d.image ? `file_${i}` : null, // must match the key in FormData
+        box_type: d.box_type,
+        image: d.image ? `file_${i}` : null,
       }));
 
       formData.append("additional_details", JSON.stringify(detailsPayload));
 
-      // ✅ Attach actual files with correct keys
       additionalDetails.forEach((d, i) => {
         if (d.image) {
           formData.append(`file_${i}`, d.image);
@@ -88,6 +108,7 @@ const BannerModal = ({ isOpen, onClose, onSubmit }) => {
       setAdditionalDetails([]);
     } catch (err) {
       console.error(err);
+      toast.error("Something went wrong while saving.");
     } finally {
       setLoading(false);
     }
@@ -150,6 +171,7 @@ const BannerModal = ({ isOpen, onClose, onSubmit }) => {
             value={expireAt}
             onChange={(e) => setExpireAt(e.target.value)}
             className="w-full border border-gray-300 px-3 py-2 rounded mt-1"
+            min={new Date().toISOString().slice(0, 16)} // ✅ Prevent past dates
           />
         </div>
 
@@ -228,6 +250,19 @@ const BannerModal = ({ isOpen, onClose, onSubmit }) => {
                 }
                 className="w-full border border-gray-300 px-3 py-2 rounded mb-2"
               />
+              {/* Box Type */}
+              <select
+                value={detail.box_type}
+                onChange={(e) =>
+                  handleDetailChange(index, "box_type", e.target.value)
+                }
+                className="w-full border border-gray-300 px-3 py-2 rounded mb-2"
+              >
+                <option value="">Select Box Type</option>
+                <option value="circle">Circle</option>
+                <option value="square">Square</option>
+                <option value="rectangle">Rectangle</option>
+              </select>
 
               {/* Image */}
               <input
