@@ -260,7 +260,7 @@ const BannerModal = ({ isOpen, onClose, onSubmit }) => {
               >
                 <option value="">Select Box Type</option>
                 <option value="circle">Circle</option>
-                <option value="square">Square</option>
+                {/* <option value="square">Square</option> */}
                 <option value="rectangle">Rectangle</option>
               </select>
 
