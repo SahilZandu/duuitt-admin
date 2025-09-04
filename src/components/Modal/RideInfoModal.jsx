@@ -785,6 +785,15 @@ const RideInfoModal = ({
         return (
           <div className="grid md:grid-cols-2 grid-cols-1 gap-5 mt-4">
             <div>
+              <label className="block font-medium mt-2">Rc Number</label>
+              <input
+                type="text"
+                className="w-full p-2 border rounded bg-gray-100"
+                value={documentData.rcDetails?.rc_number || ""}
+                disabled
+              />
+            </div>
+            <div>
               <label className="block font-medium mt-2">Expiry Date</label>
               <input
                 type="date"
