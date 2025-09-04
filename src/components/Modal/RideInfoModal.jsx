@@ -784,7 +784,7 @@ const RideInfoModal = ({
       case "rc":
         return (
           <div className="grid md:grid-cols-2 grid-cols-1 gap-5 mt-4">
-            <div>
+            {/* <div>
               <label className="block font-medium mt-2">Rc Number</label>
               <input
                 type="text"
@@ -792,7 +792,7 @@ const RideInfoModal = ({
                 value={documentData.rcDetails?.rc_number || ""}
                 disabled
               />
-            </div>
+            </div> */}
             <div>
               <label className="block font-medium mt-2">Expiry Date</label>
               <input

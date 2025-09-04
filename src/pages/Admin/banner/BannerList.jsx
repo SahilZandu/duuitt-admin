@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import apiRequest from "@/lib/utils/apiInstance";
 import DataTable from "react-data-table-component";
-import { mdiTrashCan } from "@mdi/js";
+import { mdiPencil, mdiTrashCan } from "@mdi/js";
 import Icon from "@mdi/react";
 import Button from "@/components/Button/Button";
 import { toast } from "react-toastify";
@@ -15,8 +15,8 @@ const BannerList = () => {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [bannerToDelete, setBannerToDelete] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
-  const [addModalOpen, setAddModalOpen] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingBanner, setEditingBanner] = useState(null);
 
   const fetchBanners = async () => {
     try {
@@ -62,12 +62,63 @@ const BannerList = () => {
     }
   };
 
+  const handleAddBanner = async (formData) => {
+    try {
+      const response = await apiRequest("POST", "/admin/banner", formData);
+      if (response?.data?.status === "success") {
+        toast.success("Banner added successfully");
+        fetchBanners();
+        setModalOpen(false);
+      } else {
+        toast.error(response?.data?.message || "Failed to add banner");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Error while adding banner");
+    }
+  };
+
+  const handleEditClick = async (banner) => {
+    try {
+      const response = await apiRequest("GET", `/admin/banner/${banner._id}`);
+      if (response?.data?.data) {
+        setEditingBanner(response.data.data);
+        setModalOpen(true);
+      } else {
+        toast.error("Failed to load banner details");
+      }
+    } catch (err) {
+      toast.error("Error fetching banner details");
+    }
+  };
+
+  const handleUpdateBanner = async (formData, id) => {
+    try {
+      formData.append("id", id); // ✅ Fix: append id to FormData
+      const response = await apiRequest(
+        "POST",
+        "/admin/banner/update",
+        formData
+      );
+      if (response?.data?.status === "success") {
+        toast.success("Banner updated successfully");
+        fetchBanners();
+        setModalOpen(false);
+        setEditingBanner(null);
+      } else {
+        toast.error(response?.data?.message || "Failed to update banner");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Error while updating banner");
+    }
+  };
+
   const columns = [
     {
       name: "Sr No",
       selector: (row, index) => index + 1,
     },
-
     {
       name: "Title",
       selector: (row) => row.title || "N/A",
@@ -91,7 +142,6 @@ const BannerList = () => {
       ),
       grow: 2,
     },
-
     {
       name: "Created At",
       selector: (row) => OrderDateFormat(row.createdAt),
@@ -109,6 +159,13 @@ const BannerList = () => {
       cell: (row) => (
         <div className="flex gap-2">
           <div
+            onClick={() => handleEditClick(row)}
+            className="cursor-pointer p-1"
+            title="Edit Banner"
+          >
+            <Icon path={mdiPencil} size={0.8} color="green" />
+          </div>
+          <div
             onClick={() => handleDeleteClick(row)}
             className="cursor-pointer p-1"
             title="Delete Banner"
@@ -121,29 +178,15 @@ const BannerList = () => {
     },
   ];
 
-  const handleAddBanner = async (formData) => {
-    try {
-      const response = await apiRequest("POST", "/admin/banner", formData);
-
-      if (response?.data?.status === "success") {
-        toast.success("Banner added successfully");
-        fetchBanners();
-        setAddModalOpen(false);
-      } else {
-        toast.error(response?.data?.message || "Failed to add banner");
-      }
-    } catch (err) {
-      console.error(err);
-      toast.error("Error while adding banner");
-    }
-  };
-
   return (
     <div className="page">
       <div className="page-header mb-6 flex justify-between items-center">
         <h1 className="text-2xl font-semibold">Banner List</h1>
         <Button
-          onClick={() => setAddModalOpen(true)}
+          onClick={() => {
+            setEditingBanner(null);
+            setModalOpen(true);
+          }}
           className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
         >
           Add Banner
@@ -182,9 +225,13 @@ const BannerList = () => {
       </div>
 
       <BannerModal
-        isOpen={addModalOpen}
-        onClose={() => setAddModalOpen(false)} // ✅ correct state
-        onSubmit={handleAddBanner} // ✅ ensure this matches your BannerModal
+        isOpen={modalOpen}
+        onClose={() => {
+          setModalOpen(false);
+          setEditingBanner(null);
+        }}
+        onSubmit={editingBanner ? handleUpdateBanner : handleAddBanner}
+        initialData={editingBanner}
       />
 
       <DeleteModal
@@ -196,7 +243,7 @@ const BannerList = () => {
           setBannerToDelete(null);
         }}
         title="Delete Banner"
-        message={`Are you sure you want to delete this banner?`}
+        message="Are you sure you want to delete this banner?"
         onDelete={handleDelete}
       />
     </div>
