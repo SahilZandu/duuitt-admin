@@ -645,6 +645,63 @@ const MenuIcon = (props) => {
           />
         </svg>
       );
+    case "h3-polygon":
+      return (
+        <svg
+          className={props.className}
+          width={props.size ? props.size : "20"}
+          height={props.size ? props.size : "20"}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          {/* Hexagon outline */}
+          <path
+            d="M12 2L20 7V17L12 22L4 17V7L12 2Z"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {/* Inner polygon lines */}
+          <path
+            d="M12 2V22M4 7L20 17M20 7L4 17"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+
+    case "view-h3-polygon-map":
+      return (
+        <svg
+          className={props.className}
+          width={props.size ? props.size : "20"}
+          height={props.size ? props.size : "20"}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          {/* Map outline */}
+          <path
+            d="M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21V6Z"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {/* Polygon / Hexagon inside */}
+          <path
+            d="M8 12L10 9L14 9L16 12L14 15L10 15L8 12Z"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {/* Point marker */}
+          <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+        </svg>
+      );
 
     default:
       return (

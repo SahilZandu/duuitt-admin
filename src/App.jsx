@@ -30,6 +30,8 @@ import GenerateWeeklyRiderBill from "./pages/WeeklyRiderBill/GenerateWeeklyRider
 import OverallRiderReport from "./pages/WeeklyRiderBill/OverallRiderReport.jsx";
 import RestaurantPendingList from "./pages/PaymentReports/RestaurantPendingList.jsx";
 import RestaurantPaymentSettled from "./pages/PaymentReports/RestaurantPaymentSettled.jsx";
+import MapH3Polygon from "./pages/PolygonMap/MapH3Polygon.jsx";
+import ViewH3Polygon from "./pages/PolygonMap/ViewH3Polygon.jsx";
 
 function App() {
   return (
@@ -98,6 +100,8 @@ function App() {
             path="/payment-reports/restaurant-settled"
             element={<RestaurantPaymentSettled />}
           />
+          <Route path="/h3-polygon" element={<MapH3Polygon />} />
+          <Route path="/view-h3-polygon" element={<ViewH3Polygon />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>

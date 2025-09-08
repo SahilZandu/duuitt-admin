@@ -100,6 +100,22 @@ const Sidebar = () => {
         },
       ],
     },
+    {
+      name: "H3 Polygon",
+      icon: "h3-polygon",
+      submenu: [
+        {
+          name: "Polygon List",
+          slug: "/h3-polygon",
+          icon: "h3-polygon",
+        },
+        {
+          name: "View Polygon Map",
+          slug: "/view-h3-polygon",
+          icon: "view-h3-polygon-map",
+        },
+      ],
+    },
   ]);
 
   // Settings submenu items

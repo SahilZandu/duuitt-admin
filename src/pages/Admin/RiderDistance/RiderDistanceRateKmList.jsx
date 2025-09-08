@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import apiRequest from "../../../lib/utils/apiInstance";
+import apiRequest from "../../../lib/utils/apiInstance"; // API helper
 import { toast } from "react-toastify";
 
 function RiderDistanceRateKmList() {
@@ -24,11 +24,13 @@ function RiderDistanceRateKmList() {
     night_start: "",
     night_end: "",
     night_increase_percent: "",
+    gst_percentage: "",
     slabs: [{ min_distance: "", max_distance: "", rate_per_km: "" }],
   };
 
   const [form, setForm] = useState(emptyForm);
 
+  // Fetch all distance rate cards
   const fetchData = async () => {
     try {
       const res = await apiRequest("GET", "/distance-rate/list");
@@ -52,34 +54,38 @@ function RiderDistanceRateKmList() {
 
   const handleFieldChange = (e) => {
     const { name, value } = e.target;
-    setForm((p) => ({ ...p, [name]: value }));
+    setForm((prev) => ({ ...prev, [name]: value }));
     setErrorMessage("");
   };
 
   const handleSlabChange = (index, field, value) => {
     const updated = [...form.slabs];
     updated[index][field] = value;
-    setForm((p) => ({ ...p, slabs: updated }));
+    setForm((prev) => ({ ...prev, slabs: updated }));
     setErrorMessage("");
   };
 
   const addSlab = () => {
-    setForm((p) => ({
-      ...p,
+    setForm((prev) => ({
+      ...prev,
       slabs: [
-        ...p.slabs,
+        ...prev.slabs,
         { min_distance: "", max_distance: "", rate_per_km: "" },
       ],
     }));
   };
 
   const removeSlab = (index) => {
-    setForm((p) => ({ ...p, slabs: p.slabs.filter((_, i) => i !== index) }));
+    setForm((prev) => ({
+      ...prev,
+      slabs: prev.slabs.filter((_, i) => i !== index),
+    }));
   };
 
   const parseNum = (v) =>
     v === "" || v === null || typeof v === "undefined" ? "" : Number(v);
 
+  // Form validation
   const validateForm = () => {
     const requiredNums = [
       "base_fare",
@@ -89,25 +95,23 @@ function RiderDistanceRateKmList() {
       "cancellation_min",
       "cancellation_max",
       "night_increase_percent",
+      "gst_percentage",
     ];
 
-    // Basic required checks
     if (!["ride", "parcel", "food"].includes(form.distance_rate_type))
       return "Distance rate card type must be ride, parcel, or food.";
 
     for (const k of requiredNums) {
       const val = Number(form[k]);
       if (Number.isNaN(val)) return `Field "${k}" must be a number.`;
-      if (k !== "surge_percent" && k !== "night_increase_percent" && val < 0)
-        return `Field "${k}" cannot be negative.`;
+      if (val < 0) return `Field "${k}" cannot be negative.`;
     }
 
-    if (!form.night_start || !form.night_end) {
+    if (!form.night_start || !form.night_end)
       return "Night start and night end are required.";
-    }
 
-    // Slabs
     if (!form.slabs.length) return "At least one slab is required.";
+
     for (let i = 0; i < form.slabs.length; i++) {
       const s = form.slabs[i];
       const a = Number(s.min_distance);
@@ -116,7 +120,7 @@ function RiderDistanceRateKmList() {
       if ([a, b, r].some((x) => Number.isNaN(x)))
         return `Slab #${i + 1}: All values must be numbers.`;
       if (a < 0 || b <= 0)
-        return `Slab #${i + 1}: Distances must be >= 0, and max > 0.`;
+        return `Slab #${i + 1}: Distances must be >= 0, max > 0.`;
       if (a > b)
         return `Slab #${
           i + 1
@@ -124,7 +128,6 @@ function RiderDistanceRateKmList() {
       if (r <= 0) return `Slab #${i + 1}: rate_per_km must be > 0.`;
     }
 
-    // Overlap check
     const sorted = [...form.slabs]
       .map((s, i) => ({ ...s, _i: i }))
       .sort((x, y) => Number(x.min_distance) - Number(y.min_distance));
@@ -140,36 +143,31 @@ function RiderDistanceRateKmList() {
     return "";
   };
 
-  const buildPayload = () => {
-    return {
-      distance_rate_type: form.distance_rate_type,
-      base_fare: Number(form.base_fare),
-      time_fare_per_min: Number(form.time_fare_per_min),
-      wait_time_per_min: Number(form.wait_time_per_min),
-      wait_time_max: Number(form.wait_time_max),
-      cancellation_min: Number(form.cancellation_min),
-      cancellation_max: Number(form.cancellation_max),
-      night_start: form.night_start, // "HH:mm"
-      night_end: form.night_end, // "HH:mm"
-      night_increase_percent: Number(form.night_increase_percent),
-      slabs: form.slabs.map((s) => ({
-        min_distance: Number(s.min_distance),
-        max_distance: Number(s.max_distance),
-        rate_per_km: Number(s.rate_per_km),
-      })),
-    };
-  };
+  const buildPayload = () => ({
+    distance_rate_type: form.distance_rate_type,
+    base_fare: Number(form.base_fare),
+    time_fare_per_min: Number(form.time_fare_per_min),
+    wait_time_per_min: Number(form.wait_time_per_min),
+    wait_time_max: Number(form.wait_time_max),
+    cancellation_min: Number(form.cancellation_min),
+    cancellation_max: Number(form.cancellation_max),
+    night_start: form.night_start,
+    night_end: form.night_end,
+    night_increase_percent: Number(form.night_increase_percent),
+    gst_percentage: Number(form.gst_percentage),
+    slabs: form.slabs.map((s) => ({
+      min_distance: Number(s.min_distance),
+      max_distance: Number(s.max_distance),
+      rate_per_km: Number(s.rate_per_km),
+    })),
+  });
 
   // ---------- CRUD ----------
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage("");
-
     const err = validateForm();
-    if (err) {
-      setErrorMessage(err);
-      return;
-    }
+    if (err) return setErrorMessage(err);
 
     const payload = buildPayload();
 
@@ -185,24 +183,22 @@ function RiderDistanceRateKmList() {
         response = await apiRequest("POST", "/distance-rate/create", payload);
       }
 
-      const statusCode = response?.data?.statusCode;
-      const message =
-        response?.data?.message || (editingId ? "Updated!" : "Created!");
-
-      if (statusCode === 200) {
-        toast.success(message);
+      if (response?.data?.statusCode === 200) {
+        toast.success(
+          response?.data?.message || (editingId ? "Updated!" : "Created!")
+        );
         resetForm();
         setIsModalOpen(false);
         fetchData();
       } else {
         toast.error(response?.data?.message || "Something went wrong!");
       }
-    } catch (err2) {
-      console.error("Save error:", err2);
+    } catch (err) {
+      console.error("Save error:", err);
       const backendMessage =
-        err2?.response?.data?.message ||
-        err2?.response?.data?.error ||
-        err2?.response?.data?.msg ||
+        err?.response?.data?.message ||
+        err?.response?.data?.error ||
+        err?.response?.data?.msg ||
         "Failed to save data.";
       toast.error(backendMessage);
       setErrorMessage(backendMessage);
@@ -225,6 +221,7 @@ function RiderDistanceRateKmList() {
         night_start: r?.night_start || "",
         night_end: r?.night_end || "",
         night_increase_percent: parseNum(r?.night_increase_percent),
+        gst_percentage: parseNum(r?.gst_percentage),
         slabs: r?.slabs?.length
           ? r.slabs.map((s) => ({
               min_distance: parseNum(s.min_distance),
@@ -279,7 +276,6 @@ function RiderDistanceRateKmList() {
   // ---------- Search + Pagination ----------
   const filteredData = useMemo(() => {
     if (!searchTerm.trim()) return data;
-
     const s = searchTerm.toLowerCase();
     return data.filter((item) => {
       const fields = [
@@ -302,7 +298,6 @@ function RiderDistanceRateKmList() {
           ])
         )
         .map((x) => String(x ?? "").toLowerCase());
-
       return fields.some((f) => f.includes(s));
     });
   }, [data, searchTerm]);
@@ -314,7 +309,6 @@ function RiderDistanceRateKmList() {
   );
 
   useEffect(() => {
-    // reset to first page when search changes
     setCurrentPage(1);
   }, [searchTerm]);
 
@@ -335,7 +329,7 @@ function RiderDistanceRateKmList() {
             className="border rounded px-3 py-2 text-black focus:outline-none focus:ring-2 focus:ring-green-400"
             aria-label="Search"
           />
-          <button
+          {/* <button
             type="button"
             onClick={openCreateModal}
             className="flex items-center gap-2 w-[214px] bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded focus:outline-none focus:ring-2 focus:ring-green-400"
@@ -344,7 +338,7 @@ function RiderDistanceRateKmList() {
               ➕
             </span>
             <span>Add Distance Rate</span>
-          </button>
+          </button> */}
         </div>
       </div>
 
@@ -375,6 +369,7 @@ function RiderDistanceRateKmList() {
                 </td>
                 <td className="p-2 border">
                   <div>Base: ₹{item.base_fare}</div>
+                  <div>Gst: {item.gst_percentage}%</div>
                   <div>Time Fare: ₹{item.time_fare_per_min} per min</div>
                   <div>
                     Wait/min: ₹{item.wait_time_per_min} (max{" "}
@@ -405,12 +400,12 @@ function RiderDistanceRateKmList() {
                   >
                     ✏️ Edit
                   </button>
-                  <button
+                  {/* <button
                     onClick={() => openDeleteModal(item._id)}
                     className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded"
                   >
                     🗑 Delete
-                  </button>
+                  </button> */}
                 </td>
               </tr>
             ))
@@ -471,250 +466,228 @@ function RiderDistanceRateKmList() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form
+              onSubmit={handleSubmit}
+              className="space-y-6 max-h-[80vh] overflow-y-auto"
+            >
               {/* Type */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block mb-1 font-semibold text-gray-700">
-                    Type
-                  </label>
-                  <select
-                    name="distance_rate_type"
-                    value={form.distance_rate_type}
-                    onChange={handleFieldChange}
-                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
-                  >
-                    <option value="ride">Ride</option>
-                    <option value="parcel">Parcel</option>
-                    <option value="food">Food</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block mb-1 font-semibold text-gray-700">
-                    Base Fare
-                  </label>
-                  <input
-                    type="number"
-                    name="base_fare"
-                    value={form.base_fare}
-                    onChange={handleFieldChange}
-                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
-                  />
-                </div>
-
-                {/* <div>
-                  <label className="block mb-1 font-semibold text-gray-700">
-                    Platform Fee
-                  </label>
-                  <input
-                    type="number"
-                    name="platform_fee"
-                    value={form.platform_fee}
-                    onChange={handleFieldChange}
-                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
-                  />
-                </div> */}
+              <div className="flex gap-3 items-center">
+                <label className="w-40 font-semibold">
+                  Distance Rate Type:
+                </label>
+                <select
+                  name="distance_rate_type"
+                  value={form.distance_rate_type}
+                  onChange={handleFieldChange}
+                  className="border rounded px-3 py-2 flex-1"
+                >
+                  <option value="ride">Ride</option>
+                  <option value="parcel">Parcel</option>
+                  <option value="food">Food</option>
+                </select>
               </div>
 
-              {/* Time/Wait */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block mb-1 font-semibold text-gray-700">
-                    Time Fare / min
-                  </label>
-                  <input
-                    type="number"
-                    name="time_fare_per_min"
-                    value={form.time_fare_per_min}
-                    onChange={handleFieldChange}
-                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
-                  />
-                </div>
-                <div>
-                  <label className="block mb-1 font-semibold text-gray-700">
-                    Wait / min
-                  </label>
-                  <input
-                    type="number"
-                    name="wait_time_per_min"
-                    value={form.wait_time_per_min}
-                    onChange={handleFieldChange}
-                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
-                  />
-                </div>
-                <div>
-                  <label className="block mb-1 font-semibold text-gray-700">
-                    Wait Max (min)
-                  </label>
-                  <input
-                    type="number"
-                    name="wait_time_max"
-                    value={form.wait_time_max}
-                    onChange={handleFieldChange}
-                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
-                  />
-                </div>
-                {/* <div>
-                  <label className="block mb-1 font-semibold text-gray-700">
-                    Surge %
-                  </label>
-                  <input
-                    type="number"
-                    name="surge_percent"
-                    value={form.surge_percent}
-                    onChange={handleFieldChange}
-                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
-                  />
-                </div> */}
-              </div>
+              {/* Conditionally render fields for non-food types */}
+              {form.distance_rate_type !== "food" && (
+                <>
+                  {/* Base Fare */}
+                  <div className="flex gap-3 items-center">
+                    <label className="w-40 font-semibold">Base Fare (₹):</label>
+                    <input
+                      type="number"
+                      name="base_fare"
+                      value={form.base_fare}
+                      onChange={handleFieldChange}
+                      className="border rounded px-3 py-2 flex-1"
+                      min="0"
+                    />
+                  </div>
 
-              {/* Cancellation */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block mb-1 font-semibold text-gray-700">
-                    Cancellation Min
-                  </label>
-                  <input
-                    type="number"
-                    name="cancellation_min"
-                    value={form.cancellation_min}
-                    onChange={handleFieldChange}
-                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
-                  />
-                </div>
-                <div>
-                  <label className="block mb-1 font-semibold text-gray-700">
-                    Cancellation Max
-                  </label>
-                  <input
-                    type="number"
-                    name="cancellation_max"
-                    value={form.cancellation_max}
-                    onChange={handleFieldChange}
-                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
-                  />
-                </div>
-              </div>
-
-              {/* Night window */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block mb-1 font-semibold text-gray-700">
-                    Night Start
-                  </label>
-                  <input
-                    type="time"
-                    name="night_start"
-                    value={form.night_start}
-                    onChange={handleFieldChange}
-                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
-                  />
-                </div>
-                <div>
-                  <label className="block mb-1 font-semibold text-gray-700">
-                    Night End
-                  </label>
-                  <input
-                    type="time"
-                    name="night_end"
-                    value={form.night_end}
-                    onChange={handleFieldChange}
-                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
-                  />
-                </div>
-                <div>
-                  <label className="block mb-1 font-semibold text-gray-700">
-                    Night % Increase
-                  </label>
-                  <input
-                    type="number"
-                    name="night_increase_percent"
-                    value={form.night_increase_percent}
-                    onChange={handleFieldChange}
-                    className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
-                  />
-                </div>
-              </div>
-
-              {/* Slabs */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <h4 className="font-semibold">Distance Fare </h4>
-                  <button
-                    type="button"
-                    onClick={addSlab}
-                    className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded"
-                  >
-                    ➕ Add Slab
-                  </button>
-                </div>
-                <div className="space-y-2">
-                  {form.slabs.map((slab, idx) => (
-                    <div
-                      key={idx}
-                      className="grid grid-cols-12 gap-2 items-center"
-                    >
-                      <div className="col-span-4">
-                        <input
-                          type="number"
-                          placeholder="Min Distance"
-                          value={slab.min_distance}
-                          onChange={(e) =>
-                            handleSlabChange(
-                              idx,
-                              "min_distance",
-                              e.target.value
-                            )
-                          }
-                          className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
-                        />
-                      </div>
-                      <div className="col-span-4">
-                        <input
-                          type="number"
-                          placeholder="Max Distance"
-                          value={slab.max_distance}
-                          onChange={(e) =>
-                            handleSlabChange(
-                              idx,
-                              "max_distance",
-                              e.target.value
-                            )
-                          }
-                          className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
-                        />
-                      </div>
-                      <div className="col-span-3">
-                        <input
-                          type="number"
-                          placeholder="Rate / km"
-                          value={slab.rate_per_km}
-                          onChange={(e) =>
-                            handleSlabChange(idx, "rate_per_km", e.target.value)
-                          }
-                          className="border border-gray-300 rounded p-2 w-full focus:outline-none focus:ring-2 focus:ring-green-400"
-                        />
-                      </div>
-                      <div className="col-span-1 flex justify-end">
-                        {form.slabs.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => removeSlab(idx)}
-                            className="bg-red-500 hover:bg-red-600 text-white px-2 py-2 rounded"
-                            title="Remove slab"
-                          >
-                            ✕
-                          </button>
-                        )}
-                      </div>
+                  {/* Time Fare & Wait */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="flex gap-3 items-center">
+                      <label className="w-40 font-semibold">
+                        Time Fare / min (₹):
+                      </label>
+                      <input
+                        type="number"
+                        name="time_fare_per_min"
+                        value={form.time_fare_per_min}
+                        onChange={handleFieldChange}
+                        className="border rounded px-3 py-2 flex-1"
+                        min="0"
+                      />
                     </div>
-                  ))}
-                </div>
+                    <div className="flex gap-3 items-center">
+                      <label className="w-40 font-semibold">
+                        Wait Time / min (₹):
+                      </label>
+                      <input
+                        type="number"
+                        name="wait_time_per_min"
+                        value={form.wait_time_per_min}
+                        onChange={handleFieldChange}
+                        className="border rounded px-3 py-2 flex-1"
+                        min="0"
+                      />
+                    </div>
+                    <div className="flex gap-3 items-center">
+                      <label className="w-40 font-semibold">
+                        Max Wait Time (min):
+                      </label>
+                      <input
+                        type="number"
+                        name="wait_time_max"
+                        value={form.wait_time_max}
+                        onChange={handleFieldChange}
+                        className="border rounded px-3 py-2 flex-1"
+                        min="0"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Cancellation */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="flex gap-3 items-center">
+                      <label className="w-40 font-semibold">
+                        Cancellation Min (₹):
+                      </label>
+                      <input
+                        type="number"
+                        name="cancellation_min"
+                        value={form.cancellation_min}
+                        onChange={handleFieldChange}
+                        className="border rounded px-3 py-2 flex-1"
+                        min="0"
+                      />
+                    </div>
+                    <div className="flex gap-3 items-center">
+                      <label className="w-40 font-semibold">
+                        Cancellation Max (₹):
+                      </label>
+                      <input
+                        type="number"
+                        name="cancellation_max"
+                        value={form.cancellation_max}
+                        onChange={handleFieldChange}
+                        className="border rounded px-3 py-2 flex-1"
+                        min="0"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Night Charges */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="flex gap-3 items-center">
+                      <label className="w-40 font-semibold">Night Start:</label>
+                      <input
+                        type="time"
+                        name="night_start"
+                        value={form.night_start}
+                        onChange={handleFieldChange}
+                        className="border rounded px-3 py-2 flex-1"
+                      />
+                    </div>
+                    <div className="flex gap-3 items-center">
+                      <label className="w-40 font-semibold">Night End:</label>
+                      <input
+                        type="time"
+                        name="night_end"
+                        value={form.night_end}
+                        onChange={handleFieldChange}
+                        className="border rounded px-3 py-2 flex-1"
+                      />
+                    </div>
+                    <div className="flex gap-3 items-center">
+                      <label className="w-40 font-semibold">
+                        Night Increase (%):
+                      </label>
+                      <input
+                        type="number"
+                        name="night_increase_percent"
+                        value={form.night_increase_percent}
+                        onChange={handleFieldChange}
+                        className="border rounded px-3 py-2 flex-1"
+                        min="0"
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* GST */}
+              <div className="flex gap-3 items-center">
+                <label className="w-40 font-semibold">
+                  GST Percentage (%):
+                </label>
+                <input
+                  type="number"
+                  name="gst_percentage"
+                  value={form.gst_percentage}
+                  onChange={handleFieldChange}
+                  className="border rounded px-3 py-2 flex-1"
+                  min="0"
+                />
+              </div>
+
+              {/* Distance Slabs (always visible) */}
+              <div className="space-y-2">
+                <label className="font-semibold">Distance Slabs(km):</label>
+                {form.slabs.map((slab, index) => (
+                  <div key={index} className="flex gap-3 items-center">
+                    <input
+                      type="number"
+                      placeholder="Min km"
+                      step="0.01"
+                      value={slab.min_distance}
+                      onChange={(e) =>
+                        handleSlabChange(index, "min_distance", e.target.value)
+                      }
+                      className="border rounded px-3 py-2 w-24"
+                      min="0"
+                    />
+                    <input
+                      type="number"
+                      placeholder="Max km"
+                      step="0.01"
+                      value={slab.max_distance}
+                      onChange={(e) =>
+                        handleSlabChange(index, "max_distance", e.target.value)
+                      }
+                      className="border rounded px-3 py-2 w-24"
+                      min="0"
+                    />
+                    <input
+                      type="number"
+                      placeholder="Rate / km"
+                      step="0.01"
+                      value={slab.rate_per_km}
+                      onChange={(e) =>
+                        handleSlabChange(index, "rate_per_km", e.target.value)
+                      }
+                      className="border rounded px-3 py-2 w-32"
+                      min="0"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeSlab(index)}
+                      className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded"
+                    >
+                      ❌
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={addSlab}
+                  className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded mt-2"
+                >
+                  ➕ Add Slab
+                </button>
               </div>
 
               {/* Actions */}
-              <div className="flex justify-end gap-3">
+              <div className="flex justify-end gap-3 mt-4">
                 <button
                   type="button"
                   onClick={handleCancel}
