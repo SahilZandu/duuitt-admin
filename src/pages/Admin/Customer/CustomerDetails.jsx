@@ -5,7 +5,7 @@ import Icon from "@mdi/react";
 import { mdiTune } from "@mdi/js";
 import StatCard from "../../../components/StateCard/StatCard";
 import { Clock, ShieldCheck, UserCheck, UserMinus, Users } from "lucide-react";
-import Select from 'react-select';
+import Select from "react-select";
 import formatDate from "../../../helpers/formatDate";
 
 const CustomerDetails = () => {
@@ -35,7 +35,7 @@ const CustomerDetails = () => {
     verified: 0,
     unverified: 0,
     deleted: 0,
-    is_online: 0
+    is_online: 0,
   });
   const [visibleColumns, setVisibleColumns] = useState({
     user: true,
@@ -56,11 +56,11 @@ const CustomerDetails = () => {
     gst: true,
     payment_method: true,
     action: true,
-    email:true,
-    gender:true,
-    d_o_b:true,
-    rating_to_rider:true,
-    feedback:true
+    email: true,
+    gender: true,
+    d_o_b: true,
+    rating_to_rider: true,
+    feedback: true,
   });
 
   const calculateCustomerStats = (customers) => {
@@ -70,10 +70,10 @@ const CustomerDetails = () => {
       verified: 0,
       unverified: 0,
       deleted: 0,
-      is_online: 0
+      is_online: 0,
     };
 
-    customers.forEach(customer => {
+    customers.forEach((customer) => {
       if (customer.isDeleted) {
         stats.deleted++;
       } else if (customer.isVerified) {
@@ -92,8 +92,8 @@ const CustomerDetails = () => {
   };
 
   const applyFilter = (filter, customers) => {
-    if (typeof filter === 'object' && filter.type === 'rating') {
-      return customers.filter(customer => {
+    if (typeof filter === "object" && filter.type === "rating") {
+      return customers.filter((customer) => {
         const rating = parseFloat(customer.average_rating) || 0;
         return rating >= filter.min && rating <= filter.max;
       });
@@ -101,21 +101,28 @@ const CustomerDetails = () => {
 
     switch (filter) {
       case "verified":
-        return customers.filter(customer => customer.is_profile_completed || customer.is_verified);
+        return customers.filter(
+          (customer) => customer.is_profile_completed || customer.is_verified
+        );
       case "unverified":
-        return customers.filter(customer => !customer.is_profile_completed && !customer.is_verified);
+        return customers.filter(
+          (customer) => !customer.is_profile_completed && !customer.is_verified
+        );
       case "deleted":
-        return customers.filter(customer => customer.is_deleted);
+        return customers.filter((customer) => customer.is_deleted);
       case "online":
         return customers.filter(
-          customer =>
+          (customer) =>
             customer.is_online ||
             customer.status === "active" ||
-            (customer.is_online && (customer.is_profile_completed || customer.is_verified))
+            (customer.is_online &&
+              (customer.is_profile_completed || customer.is_verified))
         );
       case "active":
-        return customers.filter(customer =>
-          !customer.is_deleted && (customer.is_profile_completed || customer.is_verified)
+        return customers.filter(
+          (customer) =>
+            !customer.is_deleted &&
+            (customer.is_profile_completed || customer.is_verified)
         );
       default:
         return customers;
@@ -211,9 +218,9 @@ const CustomerDetails = () => {
   useEffect(() => {
     if (allFetchedCustomers.length > 0) {
       const filtered = applyFilter(selectedFilter, allFetchedCustomers);
-      setAllCustomer(filtered);       // for customer dropdown
-      setUsers(filtered);             // for table data
-      setSelectedCustomer("all");     // reset selected customer
+      setAllCustomer(filtered); // for customer dropdown
+      setUsers(filtered); // for table data
+      setSelectedCustomer("all"); // reset selected customer
     }
   }, [selectedFilter]);
 
@@ -292,7 +299,10 @@ const CustomerDetails = () => {
   const handleCustomerChange = (value) => {
     setSelectedCustomer(value);
     setPage(1); // Reset to first page when changing customer
-    if (value === "all" && (selectedDataType === "orders" || selectedDataType === "payments")) {
+    if (
+      value === "all" &&
+      (selectedDataType === "orders" || selectedDataType === "payments")
+    ) {
       setSelectedDataType("customer_info");
     }
   };
@@ -335,8 +345,9 @@ const CustomerDetails = () => {
 
     return (
       <span
-        className={`px-3 py-1 rounded-md text-sm font-medium cursor-pointer ${statusClasses[status?.toLowerCase()] || "bg-gray-300 text-black"
-          }`}
+        className={`px-3 py-1 rounded-md text-sm font-medium cursor-pointer ${
+          statusClasses[status?.toLowerCase()] || "bg-gray-300 text-black"
+        }`}
       >
         {formattedStatus}
       </span>
@@ -355,7 +366,7 @@ const CustomerDetails = () => {
   };
 
   const customerOptions = [
-    { value: 'all', label: 'All Customers' },
+    { value: "all", label: "All Customers" },
     ...allCustomer.map((rider) => ({
       value: rider._id,
       label: `${rider.name} (${rider.phone})`,
@@ -368,9 +379,9 @@ const CustomerDetails = () => {
       prevUsers.map((user) =>
         user._id === customerId
           ? {
-            ...user,
-            [docType]: { ...user[docType], ...updatedData },
-          }
+              ...user,
+              [docType]: { ...user[docType], ...updatedData },
+            }
           : user
       )
     );
@@ -448,7 +459,9 @@ const CustomerDetails = () => {
       id: "gender",
       name: "Gender",
       selector: (row) =>
-        row.gender ? row.gender.charAt(0).toUpperCase() + row.gender.slice(1) : "N/A",
+        row.gender
+          ? row.gender.charAt(0).toUpperCase() + row.gender.slice(1)
+          : "N/A",
       width: "150px",
     },
     {
@@ -458,13 +471,12 @@ const CustomerDetails = () => {
         row.date_of_birth ? formatDate(row.date_of_birth) : "N/A",
       width: "150px",
     },
-    
   ];
 
   // Enhanced order columns with payment information merged
   const orderColumns = [
     {
-      id: "order_id", 
+      id: "order_id",
       name: "Order ID",
       cell: (row) => (
         <div className="tooltip-container">
@@ -479,11 +491,19 @@ const CustomerDetails = () => {
       width: "180px",
     },
     {
+      id: "order_status",
+      name: "Status",
+      cell: (row) => renderStatus(row.status || "pending"),
+      sortable: true,
+      width: "150px",
+      center: true,
+    },
+    {
       id: "rider_name",
       name: "Rider",
       cell: (row) => {
         const rider = Array.isArray(row?.rider) ? row.rider[0] : null;
-    
+
         return (
           <div>
             <div className="font-medium">{rider?.name || "N/A"}</div>
@@ -494,7 +514,7 @@ const CustomerDetails = () => {
       width: "220px",
       sortable: true,
     },
-    
+
     {
       id: "order_type",
       name: "Order Type",
@@ -532,7 +552,11 @@ const CustomerDetails = () => {
 
         for (let i = 0; i < fullStars; i++) {
           stars.push(
-            <svg key={`full-${i}`} className="w-5 h-5 text-yellow-400 fill-current" viewBox="0 0 20 20">
+            <svg
+              key={`full-${i}`}
+              className="w-5 h-5 text-yellow-400 fill-current"
+              viewBox="0 0 20 20"
+            >
               <path d="M10 15l-5.878 3.09L5.64 12.18.763 7.91l6.386-.927L10 1l2.851 5.983 6.386.927-4.877 4.27 1.518 5.91z" />
             </svg>
           );
@@ -540,7 +564,11 @@ const CustomerDetails = () => {
 
         for (let i = 0; i < emptyStars; i++) {
           stars.push(
-            <svg key={`empty-${i}`} className="w-5 h-5 text-gray-300" viewBox="0 0 20 20">
+            <svg
+              key={`empty-${i}`}
+              className="w-5 h-5 text-gray-300"
+              viewBox="0 0 20 20"
+            >
               <path d="M10 15l-5.878 3.09L5.64 12.18.763 7.91l6.386-.927L10 1l2.851 5.983 6.386.927-4.877 4.27 1.518 5.91z" />
             </svg>
           );
@@ -560,9 +588,7 @@ const CustomerDetails = () => {
             {row.rider_feedback?.slice(0, 25) || "N/A"}
             {row.rider_feedback?.length > 25 ? "..." : ""}
           </span>
-          <span className="tooltip-content">
-            {row.rider_feedback || "N/A"}
-          </span>
+          <span className="tooltip-content">{row.rider_feedback || "N/A"}</span>
         </div>
       ),
     },
@@ -599,7 +625,8 @@ const CustomerDetails = () => {
     {
       id: "deliveryFee",
       name: "Delivery Fee",
-      selector: (row) => `₹${row.billing_detail?.delivery_fee?.toFixed(2) || "0.00"}`,
+      selector: (row) =>
+        `₹${row.billing_detail?.delivery_fee?.toFixed(2) || "0.00"}`,
       sortable: true,
       width: "140px",
     },
@@ -613,18 +640,20 @@ const CustomerDetails = () => {
       sortable: true,
       width: "140px",
     },
-    
+
     {
       id: "platformFee",
       name: "Platform Fee",
-      selector: (row) => `₹${row.billing_detail?.platform_fee?.toFixed(2) || "0.00"}`,
+      selector: (row) =>
+        `₹${row.billing_detail?.platform_fee?.toFixed(2) || "0.00"}`,
       sortable: true,
       width: "140px",
     },
     {
       id: "gst",
       name: "GST",
-      selector: (row) => `₹${row.billing_detail?.gst_fee?.toFixed(2) || "0.00"}`,
+      selector: (row) =>
+        `₹${row.billing_detail?.gst_fee?.toFixed(2) || "0.00"}`,
       sortable: true,
       width: "120px",
     },
@@ -644,14 +673,6 @@ const CustomerDetails = () => {
         new Date(row.createdAt || row.createdAt).toLocaleDateString(),
       sortable: true,
       width: "150px",
-    },
-    {
-      id: "order_status",
-      name: "Status",
-      cell: (row) => renderStatus(row.status || "pending"),
-      sortable: true,
-      width: "150px",
-      center: true,
     },
   ];
 
@@ -686,10 +707,20 @@ const CustomerDetails = () => {
     <div className="p-6">
       <h1 className="text-2xl font-semibold mb-4">{getTitle()}</h1>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-5">
-        <StatCard label="All Customers" icon={<Users />} value={customerStats?.total} color="blue" />
+        <StatCard
+          label="All Customers"
+          icon={<Users />}
+          value={customerStats?.total}
+          color="blue"
+        />
         {/* <StatCard label="Verified Customers" icon={<ShieldCheck />} value={customerStats?.verified} color="blue" />
         <StatCard className="bg-gray-300" label="Pending Customers" icon={<Clock />} value={customerStats?.unverified} color="brown" /> */}
-        <StatCard label="Deleted Customers" icon={<UserMinus />} value={customerStats?.deleted} color="red" />
+        <StatCard
+          label="Deleted Customers"
+          icon={<UserMinus />}
+          value={customerStats?.deleted}
+          color="red"
+        />
       </div>
       <div className="bg-white shadow-md rounded-lg p-4">
         {/* Filter Controls - customer selection first */}
@@ -700,16 +731,20 @@ const CustomerDetails = () => {
             </label>
             <Select
               options={customerOptions}
-              value={customerOptions.find((opt) => opt.value === selectedCustomer)}
-              onChange={(selectedOption) => handleCustomerChange(selectedOption.value)}
+              value={customerOptions.find(
+                (opt) => opt.value === selectedCustomer
+              )}
+              onChange={(selectedOption) =>
+                handleCustomerChange(selectedOption.value)
+              }
               className="text-sm"
               classNamePrefix="react-select"
               styles={{
                 control: (base) => ({
                   ...base,
-                  borderColor: '#D1D5DB',
-                  boxShadow: 'none',
-                  '&:hover': { borderColor: '#10B981' }, // green-500
+                  borderColor: "#D1D5DB",
+                  boxShadow: "none",
+                  "&:hover": { borderColor: "#10B981" }, // green-500
                 }),
                 menu: (base) => ({
                   ...base,
@@ -741,14 +776,26 @@ const CustomerDetails = () => {
             <div className="relative">
               <input
                 type="text"
-                placeholder={`Search ${selectedDataType === "customer_info" ? "customers" : "orders"}...`}
+                placeholder={`Search ${
+                  selectedDataType === "customer_info" ? "customers" : "orders"
+                }...`}
                 value={searchTerm}
                 onChange={(e) => handleSearch(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
               />
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                <svg
+                  className="h-5 w-5 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  />
                 </svg>
               </div>
               {searchTerm && (
@@ -756,8 +803,18 @@ const CustomerDetails = () => {
                   onClick={() => handleSearch("")}
                   className="absolute inset-y-0 right-0 pr-3 flex items-center"
                 >
-                  <svg className="h-5 w-5 text-gray-400 hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                  <svg
+                    className="h-5 w-5 text-gray-400 hover:text-gray-600"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M6 18L18 6M6 6l12 12"
+                    />
                   </svg>
                 </button>
               )}
@@ -839,17 +896,23 @@ const CustomerDetails = () => {
           data={searchTerm.trim() ? filteredUsers : users}
           pagination
           progressPending={loading}
-          paginationTotalRows={searchTerm.trim() ? filteredUsers.length : totalRows}
+          paginationTotalRows={
+            searchTerm.trim() ? filteredUsers.length : totalRows
+          }
           paginationPerPage={perPage}
           paginationServer={!searchTerm.trim()}
           paginationServerOptions={{
             persistSelectedOnPageChange: true,
           }}
           onChangePage={searchTerm.trim() ? undefined : handlePageChange}
-          onChangeRowsPerPage={searchTerm.trim() ? undefined : handlePerRowsChange}
+          onChangeRowsPerPage={
+            searchTerm.trim() ? undefined : handlePerRowsChange
+          }
           noDataComponent={
             <div className="py-4 text-gray-600">
-              {searchTerm.trim() ? `No results found for "${searchTerm}"` : "No data found"}
+              {searchTerm.trim()
+                ? `No results found for "${searchTerm}"`
+                : "No data found"}
             </div>
           }
           customStyles={{

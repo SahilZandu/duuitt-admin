@@ -377,13 +377,11 @@ const AdminprofileSettings = () => {
       <h2 className="text-3xl font-bold mb-6">Admin Settings</h2>
 
       {/* 🆕 Small Food Order Fee Setup */}
-      {/* Small Food Order Fee Setup */}
-      <div className="bg-white p-6 rounded-lg shadow-sm border">
+      {/* <div className="bg-white p-6 rounded-lg shadow-sm border">
         <h3 className="text-xl font-semibold mb-4">
           Small Food Order Fee Setup
         </h3>
         <form onSubmit={handleGstSubmit} className="space-y-4">
-          {/* Minimum Order Amount */}
           <div>
             <label className="block text-sm font-medium mb-2">
               Minimum Order Amount *
@@ -408,8 +406,6 @@ const AdminprofileSettings = () => {
               </p>
             )}
           </div>
-
-          {/* Small Order Fee */}
           <div>
             <label className="block text-sm font-medium mb-2">
               Small Order Fee *
@@ -435,7 +431,6 @@ const AdminprofileSettings = () => {
             )}
           </div>
 
-          {/* Buttons */}
           <div className="flex gap-4 pt-4">
             <Button
               type="submit"
@@ -461,7 +456,7 @@ const AdminprofileSettings = () => {
             </Button>
           </div>
         </form>
-      </div>
+      </div> */}
 
       {/* Contact Information Form */}
       <div className="bg-white p-6 rounded-lg shadow-sm border">

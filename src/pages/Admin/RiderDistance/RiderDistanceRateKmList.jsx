@@ -612,23 +612,22 @@ function RiderDistanceRateKmList() {
                       />
                     </div>
                   </div>
+                  {/* GST */}
+                  <div className="flex gap-3 items-center">
+                    <label className="w-40 font-semibold">
+                      GST Percentage (%):
+                    </label>
+                    <input
+                      type="number"
+                      name="gst_percentage"
+                      value={form.gst_percentage}
+                      onChange={handleFieldChange}
+                      className="border rounded px-3 py-2 flex-1"
+                      min="0"
+                    />
+                  </div>
                 </>
               )}
-
-              {/* GST */}
-              <div className="flex gap-3 items-center">
-                <label className="w-40 font-semibold">
-                  GST Percentage (%):
-                </label>
-                <input
-                  type="number"
-                  name="gst_percentage"
-                  value={form.gst_percentage}
-                  onChange={handleFieldChange}
-                  className="border rounded px-3 py-2 flex-1"
-                  min="0"
-                />
-              </div>
 
               {/* Distance Slabs (always visible) */}
               <div className="space-y-2">
