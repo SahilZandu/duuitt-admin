@@ -486,23 +486,22 @@ function RiderDistanceRateKmList() {
                   <option value="food">Food</option>
                 </select>
               </div>
+              {/* Base Fare */}
+              <div className="flex gap-3 items-center">
+                <label className="w-40 font-semibold">Base Fare (₹):</label>
+                <input
+                  type="number"
+                  name="base_fare"
+                  value={form.base_fare}
+                  onChange={handleFieldChange}
+                  className="border rounded px-3 py-2 flex-1"
+                  min="0"
+                />
+              </div>
 
               {/* Conditionally render fields for non-food types */}
               {form.distance_rate_type !== "food" && (
                 <>
-                  {/* Base Fare */}
-                  <div className="flex gap-3 items-center">
-                    <label className="w-40 font-semibold">Base Fare (₹):</label>
-                    <input
-                      type="number"
-                      name="base_fare"
-                      value={form.base_fare}
-                      onChange={handleFieldChange}
-                      className="border rounded px-3 py-2 flex-1"
-                      min="0"
-                    />
-                  </div>
-
                   {/* Time Fare & Wait */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="flex gap-3 items-center">
@@ -612,22 +611,22 @@ function RiderDistanceRateKmList() {
                       />
                     </div>
                   </div>
-                  {/* GST */}
-                  <div className="flex gap-3 items-center">
-                    <label className="w-40 font-semibold">
-                      GST Percentage (%):
-                    </label>
-                    <input
-                      type="number"
-                      name="gst_percentage"
-                      value={form.gst_percentage}
-                      onChange={handleFieldChange}
-                      className="border rounded px-3 py-2 flex-1"
-                      min="0"
-                    />
-                  </div>
                 </>
               )}
+              {/* GST */}
+              <div className="flex gap-3 items-center">
+                <label className="w-40 font-semibold">
+                  GST Percentage (%):
+                </label>
+                <input
+                  type="number"
+                  name="gst_percentage"
+                  value={form.gst_percentage}
+                  onChange={handleFieldChange}
+                  className="border rounded px-3 py-2 flex-1"
+                  min="0"
+                />
+              </div>
 
               {/* Distance Slabs (always visible) */}
               <div className="space-y-2">
