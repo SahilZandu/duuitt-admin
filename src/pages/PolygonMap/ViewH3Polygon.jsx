@@ -11,6 +11,26 @@ import "leaflet/dist/leaflet.css";
 import apiRequest from "../../lib/utils/apiInstance"; // adjust path
 import L from "leaflet";
 
+// ✅ Import marker images
+import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
+import markerIcon from "leaflet/dist/images/marker-icon.png";
+import markerShadow from "leaflet/dist/images/marker-shadow.png";
+
+// Fix default Leaflet marker icon issue
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: markerIcon2x,
+  iconUrl: markerIcon,
+  shadowUrl: markerShadow,
+});
+
+// Optional: Emoji marker
+const emojiIcon = new L.DivIcon({
+  html: "📍",
+  className: "",
+  iconSize: [24, 24],
+});
+
 // Component to auto-fit bounds to polygons
 const FitBounds = ({ polygons }) => {
   const map = useMap();
@@ -62,9 +82,9 @@ const ViewH3Polygon = () => {
   }
 
   return (
-    <div style={{ height: "90vh", width: "100%" }}>
+    <div style={{ height: "100vh", width: "100%" }}>
       <MapContainer
-        center={[20.5937, 78.9629]} // Default India center (fallback)
+        center={[20.5937, 78.9629]} // Default India center
         zoom={5}
         style={{ height: "100%", width: "100%" }}
       >
@@ -73,7 +93,7 @@ const ViewH3Polygon = () => {
           attribution="© OpenStreetMap contributors"
         />
 
-        {/* Auto fit bounds only to available polygons */}
+        {/* Auto-fit bounds to polygons */}
         <FitBounds polygons={polygons} />
 
         {polygons.map((poly) => {
@@ -82,7 +102,10 @@ const ViewH3Polygon = () => {
           return (
             <React.Fragment key={poly._id?.$oid || poly._id}>
               {/* Polygon */}
-              <Polygon positions={poly.polygon} pathOptions={{ color: "blue" }}>
+              <Polygon
+                positions={poly.polygon}
+                pathOptions={{ color: "blue", fillOpacity: 0.3, weight: 2 }}
+              >
                 <Popup>
                   <b>{poly.name}</b> <br />
                   Resolution: {poly.resolution}
@@ -91,8 +114,8 @@ const ViewH3Polygon = () => {
                 </Popup>
               </Polygon>
 
-              {/* Pin/Marker at centroid */}
-              <Marker position={centroid}>
+              {/* Marker at centroid */}
+              <Marker position={centroid} icon={emojiIcon}>
                 <Popup>
                   📍 <b>{poly.name}</b>
                 </Popup>
