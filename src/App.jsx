@@ -30,7 +30,10 @@ import GenerateWeeklyRiderBill from "./pages/WeeklyRiderBill/GenerateWeeklyRider
 import OverallRiderReport from "./pages/WeeklyRiderBill/OverallRiderReport.jsx";
 import RestaurantPendingList from "./pages/PaymentReports/RestaurantPendingList.jsx";
 import RestaurantPaymentSettled from "./pages/PaymentReports/RestaurantPaymentSettled.jsx";
-import MapH3Polygon from "./pages/PolygonMap/MapH3Polygon.jsx";
+import H3PolygonList from "./pages/PolygonMap/H3PolygonList.jsx";
+import H3PolygonCreate from "./pages/PolygonMap/H3PolygonCreate.jsx";
+import H3PolygonEdit from "./pages/PolygonMap/H3PolygonEdit.jsx";
+import H3PolygonView from "./pages/PolygonMap/H3PolygonView.jsx";
 import ViewH3Polygon from "./pages/PolygonMap/ViewH3Polygon.jsx";
 
 function App() {
@@ -100,8 +103,12 @@ function App() {
             path="/payment-reports/restaurant-settled"
             element={<RestaurantPaymentSettled />}
           />
-          <Route path="/h3-polygon" element={<MapH3Polygon />} />
-          <Route path="/view-h3-polygon" element={<ViewH3Polygon />} />
+          <Route path="/h3-polygon" element={<H3PolygonList />} />
+          <Route path="/h3-polygon/create" element={<H3PolygonCreate />} />
+          <Route path="/h3-polygon/edit/:id" element={<H3PolygonEdit />} />
+          <Route path="/h3-polygon/view/:id" element={<H3PolygonView />} />
+          <Route path="/h3-polygon/view-all" element={<ViewH3Polygon />} />
+          {/* <Route path="/view-h3-polygon" element={<ViewH3Polygon />} /> */}
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>

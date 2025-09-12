@@ -111,7 +111,7 @@ const Sidebar = () => {
         },
         {
           name: "View Polygon Map",
-          slug: "/view-h3-polygon",
+          slug: "/h3-polygon/view-all",
           icon: "view-h3-polygon-map",
         },
       ],
