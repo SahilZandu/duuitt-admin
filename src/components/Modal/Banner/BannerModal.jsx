@@ -31,11 +31,7 @@ const BannerModal = ({ isOpen, onClose, onSubmit, initialData }) => {
             : ""
         );
         if (initialData.image_urls?.length) {
-          setImagePreviews(
-            initialData.image_urls.map(
-              (url) => `${import.meta.env.VITE_BACKEND_BASE_IMAGE}${url}`
-            )
-          );
+          setImagePreviews(initialData.image_urls.map((url) => `${url}`));
         } else {
           setImagePreviews([]);
         }
@@ -327,17 +323,19 @@ const BannerModal = ({ isOpen, onClose, onSubmit, initialData }) => {
                     )
                   }
                 />
+
                 {detail.image && (
                   <img
                     src={
                       detail.image instanceof File
-                        ? URL.createObjectURL(detail.image)
-                        : `${import.meta.env.VITE_BACKEND_BASE_IMAGE}${
-                            detail.image
-                          }`
+                        ? URL.createObjectURL(detail.image) // Preview for newly uploaded file
+                        : detail.image // Show existing image URL from DB
                     }
                     alt="detail preview"
-                    className="w-24 h-24 object-cover rounded mt-2"
+                    className="w-24 h-24 object-cover rounded mt-2 border border-gray-300 shadow-sm"
+                    onError={(e) =>
+                      (e.currentTarget.src = "/fallback-dish.png")
+                    } // fallback if image is broken
                   />
                 )}
               </div>

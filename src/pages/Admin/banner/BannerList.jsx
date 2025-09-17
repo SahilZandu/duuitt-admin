@@ -132,7 +132,7 @@ const BannerList = () => {
           {row.image_urls?.slice(0, 3).map((url, i) => (
             <img
               key={i}
-              src={`${import.meta.env.VITE_BACKEND_BASE_IMAGE}${url}`}
+              src={url}
               alt={`banner-${i}`}
               className="w-14 h-14 object-cover rounded"
               crossOrigin="anonymous"

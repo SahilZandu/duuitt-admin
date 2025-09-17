@@ -25,6 +25,7 @@ function RiderDistanceRateKmList() {
     night_end: "",
     night_increase_percent: "",
     gst_percentage: "",
+    admin_commission_percent: "",
     slabs: [{ min_distance: "", max_distance: "", rate_per_km: "" }],
   };
 
@@ -155,6 +156,7 @@ function RiderDistanceRateKmList() {
     night_end: form.night_end,
     night_increase_percent: Number(form.night_increase_percent),
     gst_percentage: Number(form.gst_percentage),
+    admin_commission_percent: Number(form.admin_commission_percent),
     slabs: form.slabs.map((s) => ({
       min_distance: Number(s.min_distance),
       max_distance: Number(s.max_distance),
@@ -222,6 +224,7 @@ function RiderDistanceRateKmList() {
         night_end: r?.night_end || "",
         night_increase_percent: parseNum(r?.night_increase_percent),
         gst_percentage: parseNum(r?.gst_percentage),
+        admin_commission_percent: parseNum(r?.admin_commission_percent),
         slabs: r?.slabs?.length
           ? r.slabs.map((s) => ({
               min_distance: parseNum(s.min_distance),
@@ -370,6 +373,7 @@ function RiderDistanceRateKmList() {
                 <td className="p-2 border">
                   <div>Base: ₹{item.base_fare}</div>
                   <div>Gst: {item.gst_percentage}%</div>
+                  <div>Admin Commission: {item.admin_commission_percent}%</div>
                   <div>Time Fare: ₹{item.time_fare_per_min} per min</div>
                   <div>
                     Wait/min: ₹{item.wait_time_per_min} (max{" "}
@@ -610,6 +614,21 @@ function RiderDistanceRateKmList() {
                         min="0"
                       />
                     </div>
+                  </div>
+
+                  {/* Admin Commission Percent */}
+                  <div className="flex gap-3 items-center">
+                    <label className="w-40 font-semibold">
+                      Admin Commission (%):
+                    </label>
+                    <input
+                      type="number"
+                      name="admin_commission_percent"
+                      value={form.admin_commission_percent}
+                      onChange={handleFieldChange}
+                      className="border rounded px-3 py-2 flex-1"
+                      min="0"
+                    />
                   </div>
                 </>
               )}

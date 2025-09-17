@@ -32,7 +32,7 @@ const CategoryModal = ({ isOpen, onClose, onSave, category, cuisines }) => {
       setName(category.name || "");
       setDescription(category.description || "");
       if (category.image) {
-        setImagePreview(`https://duuitt.hashsoftware.com/${category.image}`);
+        setImagePreview(category.image);
       } else {
         setImagePreview("");
       }

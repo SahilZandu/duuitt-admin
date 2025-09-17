@@ -469,7 +469,7 @@ const RideDetails = () => {
               onClick={() => openModal(row, row, "profile")}
             >
               <img
-                src={`https://duuitt.hashsoftware.com//${row.profile_pic}`}
+                src={row.profile_pic}
                 alt="Profile"
                 className="w-10 h-10 rounded-full"
                 crossOrigin="anonymous"
