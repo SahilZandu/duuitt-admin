@@ -106,6 +106,11 @@ const RestaurantPendingList = () => {
         "Payout Amount":
           typeof item?.payout_amt === "number" ? item.payout_amt : "",
         Status: item?.status || "",
+
+        // 🆕 Extra fields
+        UTR: item?.utr || "",
+        "Transaction Id": item?.transaction_id || "",
+
         "Created At": item?.createdAt ? formatDate(item.createdAt) : "",
         "Updated At": item?.updatedAt ? formatDate(item.updatedAt) : "",
         "Record Id": item?._id || "",
@@ -130,6 +135,8 @@ const RestaurantPendingList = () => {
       { wch: 12 },
       { wch: 16 },
       { wch: 16 },
+      { wch: 16 }, // UTR
+      { wch: 20 }, // Transaction Id
       { wch: 30 },
     ];
     const workbook = XLSX.utils.book_new();
@@ -181,6 +188,27 @@ const RestaurantPendingList = () => {
       toast.info("Load an Excel file first to parse data.");
       return;
     }
+
+    // 🔎 Validation: UTR + Transaction Id required if status is Success/Paid
+    const invalidRows = importPreview.rows.filter((row) => {
+      const status = (row.Status || "").toLowerCase();
+      const isPaid = status === "success" || status === "paid";
+      return (
+        isPaid &&
+        (!row.UTR ||
+          row.UTR.trim() === "" ||
+          !row["Transaction Id"] ||
+          row["Transaction Id"].trim() === "")
+      );
+    });
+
+    if (invalidRows.length > 0) {
+      toast.error(
+        `Upload failed: ${invalidRows.length} record(s) have missing UTR or Transaction Id for "Success/Paid" status.`
+      );
+      return;
+    }
+
     try {
       setLoading(true);
       const payload = { rows: importPreview.rows };
@@ -192,8 +220,7 @@ const RestaurantPendingList = () => {
       toast.success("Restaurant payment details updated successfully");
 
       closeModal();
-      // ✅ Refresh after upload
-      fetchPending();
+      fetchPending(); // ✅ Refresh after upload
     } catch (e) {
       console.error(e);
       toast.error("Upload failed: Some records do not exist in system.");
@@ -273,18 +300,33 @@ const RestaurantPendingList = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {importPreview.rows.map((r, idx) => (
-                    <tr key={idx} className="odd:bg-white even:bg-gray-50">
-                      {importPreview.headers.map((h) => (
-                        <td
-                          key={h}
-                          className="px-3 py-2 border-b text-sm whitespace-nowrap"
-                        >
-                          {String(r[h])}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
+                  {importPreview.rows.map((r, idx) => {
+                    const status = (r.Status || "").toLowerCase();
+                    const isPaid = status === "success" || status === "paid";
+                    const invalid =
+                      isPaid &&
+                      (!r.UTR ||
+                        r.UTR.trim() === "" ||
+                        !r["Transaction Id"] ||
+                        r["Transaction Id"].trim() === "");
+                    return (
+                      <tr
+                        key={idx}
+                        className={`odd:bg-white even:bg-gray-50 ${
+                          invalid ? "bg-red-100" : ""
+                        }`}
+                      >
+                        {importPreview.headers.map((h) => (
+                          <td
+                            key={h}
+                            className="px-3 py-2 border-b text-sm whitespace-nowrap"
+                          >
+                            {String(r[h])}
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

@@ -136,6 +136,8 @@ const RestaurantPaymentSettled = () => {
       "Payout Date",
       "Amount",
       "Status",
+      "UTR",
+      "Transaction Id",
     ];
     const tableRows = [
       [
@@ -144,6 +146,8 @@ const RestaurantPaymentSettled = () => {
         new Date(row.payout_date).toLocaleDateString(),
         `${row.payout_amt?.toFixed(2) || "0.00"}`,
         row.status || "-",
+        row.utr || "-",
+        row.transaction_id || "-",
       ],
     ];
 
@@ -317,6 +321,10 @@ const RestaurantPaymentSettled = () => {
                   <th className="p-2 border border-green-600">Payout Date</th>
                   <th className="p-2 border border-green-600">Amount</th>
                   <th className="p-2 border border-green-600">Status</th>
+                  <th className="p-2 border border-green-600">UTR</th>
+                  <th className="p-2 border border-green-600">
+                    Transaction Id
+                  </th>
                   <th className="p-2 border border-green-600">Actions</th>
                 </tr>
               </thead>
@@ -352,10 +360,29 @@ const RestaurantPaymentSettled = () => {
                         ₹{row.payout_amt?.toFixed(2)}
                       </td>
                       <td className="p-2 border border-green-600">
-                        <span className="px-2 py-1 text-sm rounded bg-green-100 text-green-700">
+                        <span
+                          className={`px-2 py-1 text-sm rounded ${
+                            row.status.toLowerCase() === "failed"
+                              ? "bg-red-100 text-red-700"
+                              : row.status.toLowerCase() === "pending"
+                              ? "bg-yellow-100 text-yellow-700"
+                              : "bg-green-100 text-green-700"
+                          }`}
+                        >
                           {row.status}
                         </span>
                       </td>
+
+                      {/* UTR */}
+                      <td className="p-2 border border-green-600 text-sm">
+                        {row.utr || "-"}
+                      </td>
+
+                      {/* Transaction Id */}
+                      <td className="p-2 border border-green-600 text-sm">
+                        {row.transaction_id || "-"}
+                      </td>
+
                       <td className="p-2 border border-green-600 text-center">
                         <button
                           onClick={() => openOrderLog(row)}
