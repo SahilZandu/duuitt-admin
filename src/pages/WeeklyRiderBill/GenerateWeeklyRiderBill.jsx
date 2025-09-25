@@ -289,6 +289,7 @@ function GenerateWeeklyRiderBill() {
                 <th className="border px-4 py-2">Total Earnings</th>
                 <th className="border px-4 py-2">Rider Earnings</th>
                 <th className="border px-4 py-2">Rider Debit</th>
+                <th className="border p-2">Duuitt Commission</th>
                 <th className="border px-4 py-2">Total Orders</th>
                 <th className="border px-4 py-2">Action</th>
               </tr>
@@ -330,6 +331,9 @@ function GenerateWeeklyRiderBill() {
                       </td>
                       <td className="border px-4 py-2">
                         {row.totalRiderDebit.toFixed(2)}
+                      </td>
+                      <td className="border p-2">
+                        {row.totalAdminCommission?.toFixed(2) || 0}
                       </td>
                       <td className="border px-4 py-2">{row.totalOrders}</td>
                       <td className="border px-4 py-2">
@@ -379,7 +383,7 @@ function GenerateWeeklyRiderBill() {
                                 );
                               })}
                             </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-1 gap-6">
                               <div className="overflow-x-auto">
                                 <h3 className="text-xl font-semibold mb-2">
                                   Orders
@@ -420,6 +424,9 @@ function GenerateWeeklyRiderBill() {
                                           </th>
                                           <th className="border px-2 py-1">
                                             Platform Fee
+                                          </th>
+                                          <th className="border px-2 py-1">
+                                            Duuitt Commission
                                           </th>
                                           <th className="border px-2 py-1">
                                             Payment Mode
@@ -470,6 +477,12 @@ function GenerateWeeklyRiderBill() {
                                                 2
                                               )}
                                             </td>
+                                            <td className="border p-2">
+                                              {(
+                                                order.admin_commission_amount ||
+                                                0
+                                              ).toFixed(2)}
+                                            </td>
                                             <td className="border px-2 py-1">
                                               {order.payment_mode}
                                             </td>
@@ -507,7 +520,7 @@ function GenerateWeeklyRiderBill() {
                                   </p>
                                 )}
                               </div>
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                              <div className="grid grid-cols-1 md:grid-cols-1 gap-6">
                                 <div className="overflow-x-auto">
                                   <h3 className="text-xl font-semibold mb-2">
                                     Weekly Credit Earnings
@@ -539,9 +552,9 @@ function GenerateWeeklyRiderBill() {
                                             <th className="border px-2 py-1">
                                               Reason
                                             </th>
-                                            <th className="border px-2 py-1">
+                                            {/* <th className="border px-2 py-1">
                                               Status
-                                            </th>
+                                            </th> */}
                                             <th className="border px-2 py-1">
                                               Date
                                             </th>
@@ -572,9 +585,9 @@ function GenerateWeeklyRiderBill() {
                                               <td className="border px-2 py-1">
                                                 {credit.reason}
                                               </td>
-                                              <td className="border px-2 py-1">
+                                              {/* <td className="border px-2 py-1">
                                                 {credit.status}
-                                              </td>
+                                              </td> */}
                                               <td className="border px-2 py-1">
                                                 {new Date(
                                                   credit.created_at
@@ -641,12 +654,15 @@ function GenerateWeeklyRiderBill() {
                                             <th className="border px-2 py-1">
                                               Amount
                                             </th>
+                                            <th className="border p-2 py-1">
+                                              Duuitt Commission
+                                            </th>
                                             <th className="border px-2 py-1">
                                               Reason
                                             </th>
-                                            <th className="border px-2 py-1">
+                                            {/* <th className="border px-2 py-1">
                                               Status
-                                            </th>
+                                            </th> */}
                                             <th className="border px-2 py-1">
                                               Date
                                             </th>
@@ -673,12 +689,18 @@ function GenerateWeeklyRiderBill() {
                                               <td className="border px-2 py-1">
                                                 {debit.amount.toFixed(2)}
                                               </td>
+
+                                              <td className="border p-2">
+                                                {debit.admin_commission_amount?.toFixed(
+                                                  2
+                                                ) || 0}
+                                              </td>
                                               <td className="border px-2 py-1">
                                                 {debit.reason}
                                               </td>
-                                              <td className="border px-2 py-1">
+                                              {/* <td className="border px-2 py-1">
                                                 {debit.status}
-                                              </td>
+                                              </td> */}
                                               <td className="border px-2 py-1">
                                                 {new Date(
                                                   debit.timestamp ||
@@ -829,6 +851,7 @@ function GenerateWeeklyRiderBill() {
                         <th className="border px-2 py-1">Distance Fee</th>
                         <th className="border px-2 py-1">GST</th>
                         <th className="border px-2 py-1">Platform Fee</th>
+
                         <th className="border px-2 py-1">Payment Mode</th>
                         <th className="border px-2 py-1">Status</th>
                       </tr>
@@ -899,7 +922,7 @@ function GenerateWeeklyRiderBill() {
             </div>
 
             {/* Credit & Debit Tables */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-1 gap-6">
               {/* Credit */}
               <div className="overflow-x-auto">
                 <h3 className="text-xl font-semibold mb-2">
@@ -1019,9 +1042,11 @@ function GenerateWeeklyRiderBill() {
                         <tr>
                           <th className="border px-2 py-1">S.No</th>
                           <th className="border px-2 py-1">Amount</th>
-                          {/* <th className="border px-2 py-1">Payment ID</th> */}
+                          <th className="border px-2 py-1">
+                            Duuitt commission
+                          </th>
                           <th className="border px-2 py-1">Reason</th>
-                          <th className="border px-2 py-1">Status</th>
+                          {/* <th className="border px-2 py-1">Status</th> */}
                           <th className="border px-2 py-1">Date</th>
                         </tr>
                       </thead>
@@ -1044,11 +1069,11 @@ function GenerateWeeklyRiderBill() {
                             <td className="border px-2 py-1">
                               {debit.amount.toFixed(2)}
                             </td>
-                            {/* <td className="border px-2 py-1">
-                              {debit.payment_id}
-                            </td> */}
+                            <td className="border px-2 py-1">
+                              {debit.admin_commission_amount?.toFixed(2) || 0}
+                            </td>
                             <td className="border px-2 py-1">{debit.reason}</td>
-                            <td className="border px-2 py-1">{debit.status}</td>
+                            {/* <td className="border px-2 py-1">{debit.status}</td> */}
                             <td className="border px-2 py-1">
                               {new Date(
                                 debit.timestamp || debit.created_at

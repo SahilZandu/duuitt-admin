@@ -207,6 +207,7 @@ function OverallRiderReport() {
                 <th className="border p-2">Total Earnings</th>
                 <th className="border p-2">Rider Earnings</th>
                 <th className="border p-2">Rider Debit</th>
+                <th className="border p-2">Duuitt Commission</th>
                 <th className="border p-2">Total Orders</th>
                 <th className="border p-2">Action</th>
               </tr>
@@ -225,6 +226,9 @@ function OverallRiderReport() {
                     </td>
                     <td className="border p-2">
                       {r.wallet.totalRiderDebit.toFixed(2)}
+                    </td>
+                    <td className="border p-2">
+                      {r.wallet.totalAdminCommission?.toFixed(2) || 0}
                     </td>
                     <td className="border p-2">{r.totalOrders}</td>
                     <td className="border p-2 text-center">
@@ -317,6 +321,9 @@ function OverallRiderReport() {
                                       <th className="border p-2">
                                         Platform Fee
                                       </th>
+                                      <th className="border p-2">
+                                        Duuitt Commission
+                                      </th>
                                       <th className="border p-2">Order Date</th>
                                     </tr>
                                   </thead>
@@ -341,6 +348,9 @@ function OverallRiderReport() {
                                         </td>
                                         <td className="border p-2">
                                           {o.billing_detail.platform_fee}
+                                        </td>
+                                        <td className="border p-2">
+                                          {o.admin_commission_amount}
                                         </td>
                                         <td className="border p-2">
                                           {new Date(
@@ -475,7 +485,7 @@ function OverallRiderReport() {
                                       <th className="border p-2">S.No.</th>
                                       <th className="border p-2">Amount</th>
                                       <th className="border p-2">Reason</th>
-                                      <th className="border p-2">Status</th>
+                                      {/* <th className="border p-2">Status</th> */}
                                     </tr>
                                   </thead>
                                   <tbody>
@@ -488,9 +498,9 @@ function OverallRiderReport() {
                                         <td className="border p-2">
                                           {c.reason}
                                         </td>
-                                        <td className="border p-2">
+                                        {/* <td className="border p-2">
                                           {c.status}
-                                        </td>
+                                        </td> */}
                                       </tr>
                                     ))}
                                   </tbody>
@@ -614,8 +624,12 @@ function OverallRiderReport() {
                                     <tr>
                                       <th className="border p-2">S.No.</th>
                                       <th className="border p-2">Amount</th>
+
+                                      <th className="border p-2">
+                                        Duuitt Commission
+                                      </th>
                                       <th className="border p-2">Reason</th>
-                                      <th className="border p-2">Status</th>
+                                      {/* <th className="border p-2">Status</th> */}
                                     </tr>
                                   </thead>
                                   <tbody>
@@ -626,11 +640,16 @@ function OverallRiderReport() {
                                           {d.amount.toFixed(2)}
                                         </td>
                                         <td className="border p-2">
-                                          {d.reason}
+                                          {d.admin_commission_amount?.toFixed(
+                                            2
+                                          ) || 0}
                                         </td>
                                         <td className="border p-2">
-                                          {d.status}
+                                          {d.reason}
                                         </td>
+                                        {/* <td className="border p-2">
+                                          {d.status}
+                                        </td> */}
                                       </tr>
                                     ))}
                                   </tbody>
@@ -738,6 +757,7 @@ function OverallRiderReport() {
               <th className="border p-2">Total Earnings</th>
               <th className="border p-2">Rider Earnings</th>
               <th className="border p-2">Rider Debit</th>
+              <th className="border p-2">Duuitt Commission</th>
               <th className="border p-2">Total Orders</th>
               <th className="border p-2">Action</th>
             </tr>
@@ -745,7 +765,7 @@ function OverallRiderReport() {
           <tbody>
             {report?.riderReports?.length === 0 && (
               <tr>
-                <td colSpan={8} className="border p-3 text-center">
+                <td colSpan={9} className="border p-3 text-center">
                   No riders found for the selected criteria.
                 </td>
               </tr>
