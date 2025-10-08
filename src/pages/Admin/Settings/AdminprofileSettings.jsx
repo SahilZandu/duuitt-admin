@@ -5,9 +5,12 @@ import apiRequest from "@/lib/utils/apiInstance";
 import { BeatLoader } from "react-spinners";
 import { CKEditor } from "@ckeditor/ckeditor5-react";
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
+import { fetchUserPermissions, hasPermission } from "../../../utils/permission";
 
 const AdminprofileSettings = () => {
   const userTypes = ["customer", "rider", "vendor"];
+
+  const [userPermissions, setUserPermissions] = useState({});
 
   // Contact form state
   const [contactFormData, setContactFormData] = useState({
@@ -58,7 +61,19 @@ const AdminprofileSettings = () => {
   // Fetch current admin settings on component mount
   useEffect(() => {
     fetchAdminSettings();
+    loadUserPermissions();
   }, []);
+
+  const loadUserPermissions = async () => {
+    try {
+      const permissions = await fetchUserPermissions();
+      setUserPermissions(permissions);
+    } catch (error) {
+      console.error("Error loading user permissions:", error);
+      // Set empty permissions object as fallback
+      setUserPermissions({});
+    }
+  };
 
   const fetchAdminSettings = async () => {
     try {
@@ -503,20 +518,26 @@ const AdminprofileSettings = () => {
           </div>
 
           <div className="flex gap-4 pt-4">
-            <Button
-              type="submit"
-              disabled={contactLoading}
-              className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-md disabled:opacity-50"
-            >
-              {contactLoading ? (
-                <>
-                  <BeatLoader color="white" size={8} className="mr-2" />
-                  Updating...
-                </>
-              ) : (
-                "Update Contact Info"
-              )}
-            </Button>
+            {hasPermission(
+              userPermissions,
+              "Support Settings",
+              "support_settings"
+            ) && (
+              <Button
+                type="submit"
+                disabled={contactLoading}
+                className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-md disabled:opacity-50"
+              >
+                {contactLoading ? (
+                  <>
+                    <BeatLoader color="white" size={8} className="mr-2" />
+                    Updating...
+                  </>
+                ) : (
+                  "Update Contact Info"
+                )}
+              </Button>
+            )}
             <Button
               type="button"
               onClick={handleContactReset}

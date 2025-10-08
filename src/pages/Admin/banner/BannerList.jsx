@@ -8,6 +8,7 @@ import { toast } from "react-toastify";
 import DeleteModal from "@/components/DeleteModal/DeleteModal";
 import OrderDateFormat from "@/helpers/OrderDateFormat";
 import BannerModal from "../../../components/Modal/Banner/BannerModal";
+import { fetchUserPermissions, hasPermission } from "../../../utils/permission";
 
 const BannerList = () => {
   const [banners, setBanners] = useState([]);
@@ -17,6 +18,7 @@ const BannerList = () => {
   const [actionLoading, setActionLoading] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingBanner, setEditingBanner] = useState(null);
+  const [userPermissions, setUserPermissions] = useState({});
 
   const fetchBanners = async () => {
     try {
@@ -32,7 +34,19 @@ const BannerList = () => {
 
   useEffect(() => {
     fetchBanners();
+    loadUserPermissions();
   }, []);
+
+  const loadUserPermissions = async () => {
+    try {
+      const permissions = await fetchUserPermissions();
+      setUserPermissions(permissions);
+    } catch (error) {
+      console.error("Error loading user permissions:", error);
+      // Set empty permissions object as fallback
+      setUserPermissions({});
+    }
+  };
 
   const handleDeleteClick = (banner) => {
     setBannerToDelete(banner);
@@ -158,20 +172,24 @@ const BannerList = () => {
       name: "Actions",
       cell: (row) => (
         <div className="flex gap-2">
-          <div
-            onClick={() => handleEditClick(row)}
-            className="cursor-pointer p-1"
-            title="Edit Banner"
-          >
-            <Icon path={mdiPencil} size={0.8} color="green" />
-          </div>
-          <div
-            onClick={() => handleDeleteClick(row)}
-            className="cursor-pointer p-1"
-            title="Delete Banner"
-          >
-            <Icon path={mdiTrashCan} size={0.8} color="red" />
-          </div>
+          {hasPermission(userPermissions, "Banners", "banner_update") && (
+            <div
+              onClick={() => handleEditClick(row)}
+              className="cursor-pointer p-1"
+              title="Edit Banner"
+            >
+              <Icon path={mdiPencil} size={0.8} color="green" />
+            </div>
+          )}
+          {hasPermission(userPermissions, "Banners", "banner_delete") && (
+            <div
+              onClick={() => handleDeleteClick(row)}
+              className="cursor-pointer p-1"
+              title="Delete Banner"
+            >
+              <Icon path={mdiTrashCan} size={0.8} color="red" />
+            </div>
+          )}
         </div>
       ),
       width: "100px",
@@ -182,15 +200,17 @@ const BannerList = () => {
     <div className="page">
       <div className="page-header mb-6 flex justify-between items-center">
         <h1 className="text-2xl font-semibold">Banner List</h1>
-        <Button
-          onClick={() => {
-            setEditingBanner(null);
-            setModalOpen(true);
-          }}
-          className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-        >
-          Add Banner
-        </Button>
+        {hasPermission(userPermissions, "Banners", "banner_add") && (
+          <Button
+            onClick={() => {
+              setEditingBanner(null);
+              setModalOpen(true);
+            }}
+            className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+          >
+            Add Banner
+          </Button>
+        )}
       </div>
 
       <div className="bg-white shadow-md rounded-lg overflow-hidden">

@@ -10,6 +10,10 @@ import Button from "@/components/Button/Button";
 import { toast } from "react-toastify";
 import CategoryModal from "../../../../components/Modal/Dish/CategoryModal";
 import { BeatLoader } from "react-spinners";
+import {
+  fetchUserPermissions,
+  hasPermission,
+} from "../../../../utils/permission";
 
 const Listing = () => {
   const [dishes, setDishes] = useState([]);
@@ -17,6 +21,7 @@ const Listing = () => {
   const [error, setError] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [categoryToEdit, setCategoryToEdit] = useState(null); // For editing existing category
+  const [userPermissions, setUserPermissions] = useState({});
   const navigate = useNavigate();
 
   // Function to fetch dish data
@@ -37,7 +42,19 @@ const Listing = () => {
 
   useEffect(() => {
     fetchDishes();
+    loadUserPermissions();
   }, []);
+
+  const loadUserPermissions = async () => {
+    try {
+      const permissions = await fetchUserPermissions();
+      setUserPermissions(permissions);
+    } catch (error) {
+      console.error("Error loading user permissions:", error);
+      // Set empty permissions object as fallback
+      setUserPermissions({});
+    }
+  };
 
   const handleAddCategory = () => {
     setCategoryToEdit(null); // Clear any previous category
@@ -119,15 +136,22 @@ const Listing = () => {
       name: "Actions",
       cell: (row) => (
         <div className="flex gap-4">
-          <div
-            onClick={() => handleEditCategory(row)}
-            className="cursor-pointer"
-          >
-            <Icon path={mdiPencil} size={1} color="green" />
-          </div>
-          <div onClick={() => handleDelete(row._id)} className="cursor-pointer">
-            <Icon path={mdiTrashCan} size={1} color="red" />
-          </div>
+          {hasPermission(userPermissions, "Dish", "dish_update") && (
+            <div
+              onClick={() => handleEditCategory(row)}
+              className="cursor-pointer"
+            >
+              <Icon path={mdiPencil} size={1} color="green" />
+            </div>
+          )}
+          {hasPermission(userPermissions, "Dish", "dish_delete") && (
+            <div
+              onClick={() => handleDelete(row._id)}
+              className="cursor-pointer"
+            >
+              <Icon path={mdiTrashCan} size={1} color="red" />
+            </div>
+          )}
         </div>
       ),
     },
@@ -166,14 +190,16 @@ const Listing = () => {
     <div className="page">
       <div className="page-header mb-7 flex flex-wrap justify-between items-center">
         <h1 className="text-2xl font-semibold">Dishes</h1>
-        <div className="flex-initial">
-          <Button
-            onClick={handleAddCategory}
-            className="flex items-center px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
-          >
-            Add Dish
-          </Button>
-        </div>
+        {hasPermission(userPermissions, "Dish", "dish_add") && (
+          <div className="flex-initial">
+            <Button
+              onClick={handleAddCategory}
+              className="flex items-center px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
+            >
+              Add Dish
+            </Button>
+          </div>
+        )}
       </div>
 
       <div className="bg-white shadow-md rounded-lg overflow-hidden">

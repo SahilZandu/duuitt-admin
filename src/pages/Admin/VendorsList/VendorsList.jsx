@@ -10,6 +10,7 @@ import Icon from "@mdi/react";
 import { BeatLoader } from "react-spinners";
 import Switcher from "@/components/Switcher/Switcher";
 import BlockSuspendModal from "../../../components/Modal/BlockSuspendModal";
+import { fetchUserPermissions, hasPermission } from "../../../utils/permission";
 
 const VendorList = () => {
   const [vendorsData, setVendorsData] = useState([]);
@@ -17,6 +18,7 @@ const VendorList = () => {
   const [actionLoading, setActionLoading] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [existingData, setExistingData] = useState([]);
+  const [userPermissions, setUserPermissions] = useState({});
 
   // Delete Vendor Modal State
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -33,7 +35,19 @@ const VendorList = () => {
 
   useEffect(() => {
     fetchVendorListing();
+    loadUserPermissions();
   }, []);
+
+  const loadUserPermissions = async () => {
+    try {
+      const permissions = await fetchUserPermissions();
+      setUserPermissions(permissions);
+    } catch (error) {
+      console.error("Error loading user permissions:", error);
+      // Set empty permissions object as fallback
+      setUserPermissions({});
+    }
+  };
 
   const fetchVendorListing = async () => {
     setLoading(true);
@@ -199,12 +213,25 @@ const VendorList = () => {
     },
     {
       name: "Status",
-      cell: (row) => (
-        <Switcher
-          initial={row.is_active}
-          onClick={(newStatus) => handleStatusToggle(row.id, newStatus)}
-        />
-      ),
+      cell: (row) => {
+        if (!hasPermission(userPermissions, "Vendors", "vendor_update")) {
+          return (
+            <span
+              className={`font-semibold ${
+                row.is_active ? "text-green-500" : "text-red-500"
+              }`}
+            >
+              {row.is_active ? "Active" : "Inactive"}
+            </span>
+          );
+        }
+        return (
+          <Switcher
+            initial={row.is_active}
+            onClick={(newStatus) => handleStatusToggle(row.id, newStatus)}
+          />
+        );
+      },
     },
     {
       name: "Actions",
@@ -219,41 +246,57 @@ const VendorList = () => {
 
         return (
           <div className="flex gap-3">
-            <div
-              onClick={() =>
-                navigate(`/vendors/add-vendor?edit=true&&editId=${row.id}`)
-              }
-              className="cursor-pointer"
-            >
-              <Icon path={mdiPencil} size={1} color="green" />
-            </div>
-            <div
-              onClick={() => handleDeleteVendorModal(row.id)}
-              className="cursor-pointer"
-            >
-              <Icon path={mdiTrashCan} size={1} color="red" />
-            </div>
-            <div onClick={handleBlockClick} className="cursor-pointer">
-              <Icon
-                path={mdiBlockHelper}
-                size={1}
-                color="#f59e0b"
-                title="Block Vendor"
-              />
-            </div>
-            <div
-              onClick={() =>
-                navigate(`vendor-wise-requests-list?vendorId=${row.id}`)
-              }
-              className="cursor-pointer"
-            >
-              <Icon
-                path={mdiMagnify}
-                size={1}
-                color="#4CAF50"
-                title="View Requests"
-              />
-            </div>
+            {hasPermission(userPermissions, "Vendors", "vendor_update") && (
+              <div
+                onClick={() =>
+                  navigate(`/vendors/add-vendor?edit=true&&editId=${row.id}`)
+                }
+                className="cursor-pointer"
+              >
+                <Icon path={mdiPencil} size={1} color="green" />
+              </div>
+            )}
+            {hasPermission(userPermissions, "Vendors", "vendor_delete") && (
+              <div
+                onClick={() => handleDeleteVendorModal(row.id)}
+                className="cursor-pointer"
+              >
+                <Icon path={mdiTrashCan} size={1} color="red" />
+              </div>
+            )}
+            {hasPermission(
+              userPermissions,
+              "Vendors",
+              "vendor_block_suspended"
+            ) && (
+              <div onClick={handleBlockClick} className="cursor-pointer">
+                <Icon
+                  path={mdiBlockHelper}
+                  size={1}
+                  color="#f59e0b"
+                  title="Block Suspended Vendor"
+                />
+              </div>
+            )}
+            {hasPermission(
+              userPermissions,
+              "Vendors",
+              "vendor_request_list"
+            ) && (
+              <div
+                onClick={() =>
+                  navigate(`vendor-wise-requests-list?vendorId=${row.id}`)
+                }
+                className="cursor-pointer"
+              >
+                <Icon
+                  path={mdiMagnify}
+                  size={1}
+                  color="#4CAF50"
+                  title="View Requests"
+                />
+              </div>
+            )}
           </div>
         );
       },
@@ -281,14 +324,16 @@ const VendorList = () => {
               Vendor List
             </h1>
           </div>
-          <div className="flex-initial">
-            <Button
-              onClick={handleAddVendor}
-              className="flex items-center px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
-            >
-              Add Vendor
-            </Button>
-          </div>
+          {hasPermission(userPermissions, "Vendors", "vendor_add") && (
+            <div className="flex-initial">
+              <Button
+                onClick={handleAddVendor}
+                className="flex items-center px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
+              >
+                Add Vendor
+              </Button>
+            </div>
+          )}
         </div>
 
         {/* Search Filter */}

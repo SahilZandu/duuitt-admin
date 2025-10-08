@@ -14,6 +14,7 @@ import Button from "@/components/Button/Button";
 import AddEditOffer from "../../../components/Modal/Offers/AddEditOffer";
 import OrderDateFormat from "../../../helpers/OrderDateFormat";
 import DeleteModal from "../../../components/DeleteModal/DeleteModal";
+import { fetchUserPermissions, hasPermission } from "../../../utils/permission";
 
 const Coupons = () => {
   const [offers, setOfferlisting] = useState([]);
@@ -26,6 +27,8 @@ const Coupons = () => {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [couponToDelete, setCouponToDelete] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
+
+  const [userPermissions, setUserPermissions] = useState({});
 
   const navigate = useNavigate();
 
@@ -47,7 +50,19 @@ const Coupons = () => {
 
   useEffect(() => {
     fetchCoupons();
+    loadUserPermissions();
   }, []);
+
+  const loadUserPermissions = async () => {
+    try {
+      const permissions = await fetchUserPermissions();
+      setUserPermissions(permissions);
+    } catch (error) {
+      console.error("Error loading user permissions:", error);
+      // Set empty permissions object as fallback
+      setUserPermissions({});
+    }
+  };
 
   // Open delete modal
   const handleDeleteClick = (coupon) => {
@@ -168,27 +183,37 @@ const Coupons = () => {
       name: "Actions",
       cell: (row) => (
         <div className="flex gap-2">
-          <div
-            onClick={() => handleEditCoupon(row)}
-            className="cursor-pointer p-1"
-            title="Edit Coupon"
-          >
-            <Icon path={mdiPencil} size={0.8} color="green" />
-          </div>
-          <div
-            onClick={() => handleDeleteClick(row)}
-            className="cursor-pointer p-1"
-            title="Delete Coupon"
-          >
-            <Icon path={mdiTrashCan} size={0.8} color="red" />
-          </div>
-          <div
-            onClick={() => navigate(`/offers/vendor-wise?OfferId=${row._id}`)}
-            className="cursor-pointer"
-            title="Edit Vendor Offer"
-          >
-            <Icon path={mdiFileDocumentEditOutline} size={1} color="green" />
-          </div>
+          {hasPermission(userPermissions, "Coupons", "coupon_update") && (
+            <div
+              onClick={() => handleEditCoupon(row)}
+              className="cursor-pointer p-1"
+              title="Edit Coupon"
+            >
+              <Icon path={mdiPencil} size={0.8} color="green" />
+            </div>
+          )}
+          {hasPermission(userPermissions, "Coupons", "coupon_delete") && (
+            <div
+              onClick={() => handleDeleteClick(row)}
+              className="cursor-pointer p-1"
+              title="Delete Coupon"
+            >
+              <Icon path={mdiTrashCan} size={0.8} color="red" />
+            </div>
+          )}
+          {hasPermission(
+            userPermissions,
+            "Coupons",
+            "coupon_vendor_offer_list"
+          ) && (
+            <div
+              onClick={() => navigate(`/offers/vendor-wise?OfferId=${row._id}`)}
+              className="cursor-pointer"
+              title="Edit Vendor Offer"
+            >
+              <Icon path={mdiFileDocumentEditOutline} size={1} color="green" />
+            </div>
+          )}
         </div>
       ),
       width: "150px",
@@ -328,12 +353,14 @@ const Coupons = () => {
       <div className="page-header mb-7 flex flex-wrap justify-between items-center">
         <h1 className="text-2xl font-semibold">Coupons List</h1>
         <div className="flex-initial">
-          <Button
-            onClick={handleAddCoupon}
-            className="flex items-center px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
-          >
-            Add Coupon
-          </Button>
+          {hasPermission(userPermissions, "Coupons", "coupon_add") && (
+            <Button
+              onClick={handleAddCoupon}
+              className="flex items-center px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
+            >
+              Add Coupon
+            </Button>
+          )}
         </div>
       </div>
 

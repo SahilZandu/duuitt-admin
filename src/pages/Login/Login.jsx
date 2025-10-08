@@ -1,18 +1,16 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import axios from "axios";
 import Cookies from "js-cookie";
 import Loader from "@/components/Loader/Loader";
-import Images from '../../assets/Images/logo.svg';
-import '../../assets/style/login.css';
+import Images from "../../assets/Images/logo.svg";
 import apiRequest from "../../lib/utils/apiInstance";
-
 
 const validatePassword = (password) => {
   const trimmedPassword = password?.trim();
   if (!trimmedPassword) return "Password is required";
-  if (trimmedPassword.length < 8) return "Password must be at least 8 characters";
+  if (trimmedPassword.length < 8)
+    return "Password must be at least 8 characters";
   return true;
 };
 
@@ -40,10 +38,8 @@ const Login = () => {
     const newErrors = {};
     const emailError = validateEmail(formData.email);
     const passwordError = validatePassword(formData.password);
-
     if (emailError !== true) newErrors.email = emailError;
     if (passwordError !== true) newErrors.password = passwordError;
-
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -55,12 +51,12 @@ const Login = () => {
     setIsSubmitting(true);
     try {
       const response = await apiRequest("POST", "/admin/login", formData);
-      // const response = await axios.post("https://duuitt.hashsoftware.com//admin/login", formData);
       if (response?.data?.statusCode === 200) {
         toast.success(response?.data?.message || "Login successful");
         localStorage.setItem("accessToken", response?.data?.data?.access_token);
+        localStorage.setItem("user_id", response?.data?.data?._id);
         Cookies.set("authToken", response?.data?.data?.access_token);
-        navigate(`/dashboard`); Images
+        navigate(`/dashboard`);
       } else {
         toast.error(response?.data?.message || "Something went wrong");
       }
@@ -72,76 +68,88 @@ const Login = () => {
   };
 
   return (
-    <section className="min-h-screen flex items-center justify-center">
-      <div className="w-full max-w-md px-6 py-8 bg-white shadow-lg hover:shadow-2xl transition-transform transform hover:-translate-y-2 rounded-lg">
-        <div className="text-center mb-6">
-          <a href="#" className="font-semibold text-xl text-gray-900">
-            <img
-              className="mx-auto mb-4"
-              src={Images ?? "/assets/Images/logo.svg"}
-              alt="Logo"
-              width="100"
-            />
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-200 via-white to-green-100 relative overflow-hidden">
+      {/* Decorative background circles */}
+      <div className="absolute w-72 h-72 bg-green-300/40 blur-3xl rounded-full top-10 left-10 animate-pulse"></div>
+      <div className="absolute w-72 h-72 bg-green-400/30 blur-3xl rounded-full bottom-10 right-10 animate-pulse"></div>
 
-          </a>
-          <h2 className="text-2xl font-bold mb-2">Sign In</h2>
-          <p className="text-center text-gray-600">Login to stay connected.</p>
+      <div className="relative w-full max-w-md p-8 rounded-3xl bg-white/60 backdrop-blur-2xl shadow-2xl border border-white/40 hover:shadow-green-200/40 transition-all duration-300">
+        <div className="text-center mb-8">
+          <img
+            src={Images ?? "/assets/Images/logo.svg"}
+            alt="Logo"
+            className="mx-auto w-20 h-20 object-contain mb-3 drop-shadow-md"
+          />
+          <h1 className="text-3xl font-extrabold text-gray-800 tracking-tight">
+            Welcome Back 👋
+          </h1>
+          <p className="text-gray-500 mt-2">Login to access your dashboard</p>
         </div>
 
         {isSubmitting ? (
           <Loader />
         ) : (
-          <form onSubmit={handleSubmit}>
-            <div className="space-y-4">
-              <div>
-                <label htmlFor="email" className="block text-sm font-medium">
-                  Email
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  className={`w-full p-2.5 mt-2 border rounded-lg ${errors.email ? "border-red-500" : "border-gray-300"
-                    }`}
-                  placeholder="Enter email"
-                  required
-                />
-                {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
-              </div>
-
-              <div>
-                <label htmlFor="password" className="block text-sm font-medium">
-                  Password
-                </label>
-                <input
-                  id="password"
-                  type="password"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  className={`w-full p-2.5 mt-2 border rounded-lg ${errors.password ? "border-red-500" : "border-gray-300"
-                    }`}
-                  placeholder="Enter password"
-                  required
-                />
-                {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password}</p>}
-              </div>
-
-              <div className="flex justify-center">
-                <button
-                  type="submit"
-                  className="py-2 px-4 bg-green-600 text-white rounded-lg"
-                >
-                  {isSubmitting ? "Logging in..." : "Login"}
-                </button>
-              </div>
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Email Input */}
+            <div>
+              <label
+                htmlFor="email"
+                className="block text-sm font-semibold text-gray-700"
+              >
+                Email Address
+              </label>
+              <input
+                id="email"
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="example@mail.com"
+                className={`mt-2 w-full p-3 rounded-xl border ${
+                  errors.email ? "border-red-400" : "border-gray-300"
+                } bg-white/70 focus:ring-2 focus:ring-green-400 focus:outline-none transition-all duration-200 shadow-sm`}
+              />
+              {errors.email && (
+                <p className="text-red-500 text-sm mt-1">{errors.email}</p>
+              )}
             </div>
+
+            {/* Password Input */}
+            <div>
+              <label
+                htmlFor="password"
+                className="block text-sm font-semibold text-gray-700"
+              >
+                Password
+              </label>
+              <input
+                id="password"
+                type="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                placeholder="Enter your password"
+                className={`mt-2 w-full p-3 rounded-xl border ${
+                  errors.password ? "border-red-400" : "border-gray-300"
+                } bg-white/70 focus:ring-2 focus:ring-green-400 focus:outline-none transition-all duration-200 shadow-sm`}
+              />
+              {errors.password && (
+                <p className="text-red-500 text-sm mt-1">{errors.password}</p>
+              )}
+            </div>
+
+            {/* Login Button */}
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full py-3 text-lg font-semibold text-white bg-gradient-to-r from-green-500 to-green-600 rounded-xl shadow-lg hover:shadow-green-300/50 transform hover:-translate-y-0.5 transition-all duration-300"
+            >
+              {isSubmitting ? "Logging in..." : "Sign In"}
+            </button>
           </form>
         )}
       </div>
-    </section>
+    </div>
   );
 };
 

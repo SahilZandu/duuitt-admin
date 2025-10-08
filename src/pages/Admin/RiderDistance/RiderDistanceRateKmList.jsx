@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import apiRequest from "../../../lib/utils/apiInstance"; // API helper
 import { toast } from "react-toastify";
+import { fetchUserPermissions, hasPermission } from "../../../utils/permission";
 
 function RiderDistanceRateKmList() {
   const [data, setData] = useState([]);
@@ -10,6 +11,7 @@ function RiderDistanceRateKmList() {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [errorMessage, setErrorMessage] = useState("");
+  const [userPermissions, setUserPermissions] = useState({});
 
   const itemsPerPage = 5;
 
@@ -44,7 +46,19 @@ function RiderDistanceRateKmList() {
 
   useEffect(() => {
     fetchData();
+    loadUserPermissions();
   }, []);
+
+  const loadUserPermissions = async () => {
+    try {
+      const permissions = await fetchUserPermissions();
+      setUserPermissions(permissions);
+    } catch (error) {
+      console.error("Error loading user permissions:", error);
+      // Set empty permissions object as fallback
+      setUserPermissions({});
+    }
+  };
 
   // ---------- Helpers ----------
   const resetForm = () => {
@@ -398,12 +412,18 @@ function RiderDistanceRateKmList() {
                   ))}
                 </td>
                 <td className="p-2 border text-center space-x-2">
-                  <button
-                    onClick={() => handleEdit(item._id)}
-                    className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded"
-                  >
-                    ✏️ Edit
-                  </button>
+                  {hasPermission(
+                    userPermissions,
+                    "Distance Rates Card",
+                    "distance_update"
+                  ) && (
+                    <button
+                      onClick={() => handleEdit(item._id)}
+                      className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded"
+                    >
+                      ✏️ Edit
+                    </button>
+                  )}
                   {/* <button
                     onClick={() => openDeleteModal(item._id)}
                     className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded"

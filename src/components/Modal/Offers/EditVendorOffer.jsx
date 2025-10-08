@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { mdiFileDocumentEditOutline } from "@mdi/js";
 import Icon from "@mdi/react";
 import apiRequest from "../../../lib/utils/apiInstance";
+import { fetchUserPermissions } from "../../../utils/permission";
 
 const EditVendorOffer = () => {
   const location = useLocation();
@@ -16,6 +17,8 @@ const EditVendorOffer = () => {
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+
+  const [userPermissions, setUserPermissions] = useState([]); // ✅ Permissions
 
   const itemsPerPage = 10; // change if needed
 
@@ -36,8 +39,20 @@ const EditVendorOffer = () => {
     }
   };
 
+  // Load user permissions
+  const loadUserPermissions = async () => {
+    try {
+      const permissions = await fetchUserPermissions();
+      setUserPermissions(permissions?.data || []);
+    } catch (error) {
+      console.error("Error fetching permissions:", error);
+      setUserPermissions([]);
+    }
+  };
+
   useEffect(() => {
     fetchOffers();
+    loadUserPermissions();
   }, [offerId]);
 
   // Filter offers by tab and search term

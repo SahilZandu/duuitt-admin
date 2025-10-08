@@ -22,7 +22,6 @@ import CustomerDetails from "./pages/Admin/Customer/CustomerDetails.jsx";
 import AdminprofileSettings from "./pages/Admin/Settings/AdminprofileSettings.jsx";
 import AppFeedBacks from "./pages/Admin/Feedback/AppFeedBacks.jsx";
 import BannerList from "./pages/Admin/banner/BannerList.jsx";
-import RiderDistanceRateKmList from "./pages/Admin/RiderDistance/RiderDistanceRateKmList.jsx";
 import VendorWiseRequest from "./pages/Admin/VendorsList/VendorWiseRequest.jsx";
 import EditVendorOffer from "./components/Modal/Offers/EditVendorOffer.jsx";
 import RiderParcelFoodFee from "./pages/PlateFormFee/RiderParcelFoodFee.jsx";
@@ -35,6 +34,9 @@ import H3PolygonCreate from "./pages/PolygonMap/H3PolygonCreate.jsx";
 import H3PolygonEdit from "./pages/PolygonMap/H3PolygonEdit.jsx";
 import H3PolygonView from "./pages/PolygonMap/H3PolygonView.jsx";
 import ViewH3Polygon from "./pages/PolygonMap/ViewH3Polygon.jsx";
+import RolePermission from "./pages/Admin/Settings/RolePermission.jsx";
+import TeamMember from "./pages/Admin/Settings/TeamMember.jsx";
+import RiderDistanceRateKmList from "./pages/Admin/RiderDistance/RiderDistanceRateKmList.jsx";
 
 function App() {
   return (
@@ -109,6 +111,13 @@ function App() {
           <Route path="/h3-polygon/view/:id" element={<H3PolygonView />} />
           <Route path="/h3-polygon/view-all" element={<ViewH3Polygon />} />
           {/* <Route path="/view-h3-polygon" element={<ViewH3Polygon />} /> */}
+
+          {/* Settings Routes */}
+          <Route
+            path="/settings/role-permission"
+            element={<RolePermission />}
+          />
+          <Route path="/settings/team-member" element={<TeamMember />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>

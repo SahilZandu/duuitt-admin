@@ -4,6 +4,7 @@ import Table from "@/components/Table/Table";
 import formatDate from "@/helpers/formatDate";
 import * as XLSX from "xlsx";
 import { toast } from "react-toastify";
+import { fetchUserPermissions, hasPermission } from "../../utils/permission";
 
 const RestaurantPendingList = () => {
   const [rows, setRows] = useState([]);
@@ -18,6 +19,8 @@ const RestaurantPendingList = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const openModal = () => setIsModalOpen(true);
   const closeModal = () => setIsModalOpen(false);
+
+  const [userPermissions, setUserPermissions] = useState({});
 
   const headers = useMemo(
     () => [
@@ -151,7 +154,19 @@ const RestaurantPendingList = () => {
 
   useEffect(() => {
     fetchPending();
+    loadUserPermissions();
   }, []);
+
+  const loadUserPermissions = async () => {
+    try {
+      const permissions = await fetchUserPermissions();
+      setUserPermissions(permissions);
+    } catch (error) {
+      console.error("Error loading user permissions:", error);
+      // Set empty permissions object as fallback
+      setUserPermissions({});
+    }
+  };
 
   const openFilePicker = () => {
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -233,22 +248,28 @@ const RestaurantPendingList = () => {
     <div className="page">
       <div className="page-header mb-7 flex flex-wrap justify-between items-center gap-4">
         <h1 className="text-2xl font-semibold">Restaurant Payment Dues</h1>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={openFilePicker}
-            className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 shadow-sm"
-            disabled={loading}
-          >
-            Import Excel
-          </button>
-          <button
-            onClick={handleExportExcel}
-            className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 shadow-sm"
-            disabled={loading || !rawList.length}
-          >
-            Export Excel
-          </button>
-        </div>
+        {hasPermission(
+          userPermissions,
+          "Restaurant Payable",
+          "restaurant_payable_update"
+        ) && (
+          <div className="flex items-center gap-3">
+            <button
+              onClick={openFilePicker}
+              className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 shadow-sm"
+              disabled={loading}
+            >
+              Import Excel
+            </button>
+            <button
+              onClick={handleExportExcel}
+              className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 shadow-sm"
+              disabled={loading || !rawList.length}
+            >
+              Export Excel
+            </button>
+          </div>
+        )}
       </div>
 
       <input

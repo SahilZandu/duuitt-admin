@@ -4,10 +4,12 @@ import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { FaEdit } from "react-icons/fa";
 import { BeatLoader } from "react-spinners";
+import { fetchUserPermissions, hasPermission } from "../../utils/permission";
 
 const RiderParcelFoodFee = () => {
   const [activeTab, setActiveTab] = useState("rider_parcel");
   const [contactId, setContactId] = useState(null);
+  const [userPermissions, setUserPermissions] = useState({});
 
   // Platform Fee states
   const [formData, setFormData] = useState({
@@ -31,7 +33,19 @@ const RiderParcelFoodFee = () => {
   // Fetch data
   useEffect(() => {
     fetchAdminSettings();
+    loadUserPermissions();
   }, []);
+
+  const loadUserPermissions = async () => {
+    try {
+      const permissions = await fetchUserPermissions();
+      setUserPermissions(permissions);
+    } catch (error) {
+      console.error("Error loading user permissions:", error);
+      // Set empty permissions object as fallback
+      setUserPermissions({});
+    }
+  };
 
   const fetchAdminSettings = async () => {
     try {
@@ -186,14 +200,21 @@ const RiderParcelFoodFee = () => {
         {/* Header */}
         <div className="bg-green-600 text-white p-6 shadow-md flex justify-between items-center">
           <h2 className="text-2xl font-semibold">Platform Fee Settings</h2>
-          {!isEditing && activeTab !== "small_order" && (
-            <button
-              onClick={() => setIsEditing(true)}
-              className="flex items-center bg-white text-green-600 px-4 py-2 rounded shadow hover:bg-gray-100"
-            >
-              <FaEdit className="mr-2" /> Edit
-            </button>
-          )}
+
+          {hasPermission(
+            userPermissions,
+            "Fees & Orders Settings",
+            "fee_order_update"
+          ) &&
+            !isEditing &&
+            activeTab !== "small_order" && (
+              <button
+                onClick={() => setIsEditing(true)}
+                className="flex items-center bg-white text-green-600 px-4 py-2 rounded shadow hover:bg-gray-100"
+              >
+                <FaEdit className="mr-2" /> Edit
+              </button>
+            )}
         </div>
 
         {/* Tabs */}
@@ -362,13 +383,19 @@ const RiderParcelFoodFee = () => {
                 </table>
 
                 <div className="flex gap-4 pt-4">
-                  <button
-                    type="submit"
-                    disabled={smallOrderLoading}
-                    className="bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-md disabled:opacity-50"
-                  >
-                    {smallOrderLoading ? "Saving..." : "Save Small Order Fee"}
-                  </button>
+                  {hasPermission(
+                    userPermissions,
+                    "Fees & Orders Settings",
+                    "fee_order_update"
+                  ) && (
+                    <button
+                      type="submit"
+                      disabled={smallOrderLoading}
+                      className="bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-md disabled:opacity-50"
+                    >
+                      {smallOrderLoading ? "Saving..." : "Save Small Order Fee"}
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={fetchAdminSettings}

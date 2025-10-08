@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import axios from "axios";
 import MenuIcon from "../../lib/MenuIcon/MenuIcon";
 import logo from "@/assets/Images/logo.png";
 import { logOut } from "../../lib/utils/auth";
@@ -12,28 +13,79 @@ const Sidebar = () => {
   const [showSettingsSubmenu, setShowSettingsSubmenu] = useState(false);
   const [user, setUser] = useState({
     name: "Admin",
+    type: "Administrator",
     avatar:
       "https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg",
+    permissions: {},
   });
 
+  // Logout function
   const handleLogout = () => {
     logOut(navigate);
     navigate("/");
   };
 
+  // Check permission helper
+  const hasPermission = (menuName) => {
+    return user.permissions && user.permissions[menuName]?.length > 0;
+  };
+
+  // Fetch user data
+  // Fetch user data
   useEffect(() => {
     const accessToken = localStorage.getItem("accessToken");
-    if (!accessToken) {
-      handleLogout();
+    const userId = localStorage.getItem("user_id");
+
+    // console.log("Access Token from localStorage:", accessToken);
+    // console.log("User ID from localStorage:", userId);
+
+    if (!accessToken || !userId) {
+      console.warn("No access token or user ID found, redirecting to login.");
+      return navigate("/");
     }
 
-    const storedUser = JSON.parse(localStorage.getItem("user"));
-    if (storedUser) {
-      setUser({
-        name: storedUser.name || "John Doe",
-        avatar: storedUser.avatar || "/path/to/default-avatar.png",
-      });
-    }
+    const fetchUser = async () => {
+      try {
+        //  console.log("Fetching user data from API...");
+        const res = await axios.get(
+          `${
+            import.meta.env.VITE_BACKEND_BASE_URL
+          }admin/edit-admin-team-member/${userId}`,
+          { headers: { Authorization: `Bearer ${accessToken}` } }
+        );
+
+        // console.log("API response object:", res);
+        // console.log("API response data:", res.data);
+
+        const fetchedUser = res.data?.data || res.data?.admin;
+        //  console.log("Fetched user object:", fetchedUser);
+
+        if (fetchedUser) {
+          setUser({
+            name: fetchedUser.name || "Admin",
+            type: fetchedUser.role?.name || "Administrator",
+            avatar:
+              fetchedUser.avatar ||
+              "https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg",
+            permissions: fetchedUser.role?.permissions || {},
+          });
+        } else {
+          console.warn(
+            "User data not found in API response, keeping default user."
+          );
+        }
+      } catch (err) {
+        console.error("Failed to fetch user:", err);
+        if (err.response) {
+          console.error("Error response data:", err.response.data);
+          console.error("Error response status:", err.response.status);
+          console.error("Error response headers:", err.response.headers);
+        }
+        if (err.response?.status === 401) handleLogout();
+      }
+    };
+
+    fetchUser();
   }, [navigate]);
 
   const [menus] = useState([
@@ -41,7 +93,7 @@ const Sidebar = () => {
     { name: "Customers", slug: "/customers", icon: "customers" },
     { name: "Riders", slug: "/riders", icon: "riders" },
     {
-      name: "Restaurents",
+      name: "Restaurants",
       icon: "mdiFood",
       submenu: [
         { name: "Vendors", slug: "/vendors", icon: "vendor-list" },
@@ -50,23 +102,26 @@ const Sidebar = () => {
           slug: "/vendor-requests/all",
           icon: "vendor-profile",
         },
-        { name: "Restaurents", slug: "/organization/list", icon: "mdiFood" },
+        {
+          name: "Restaurants List",
+          slug: "/organization/list",
+          icon: "mdiFood",
+        },
         { name: "Dish", slug: "/dish/listing", icon: "dish_category" },
       ],
     },
-
     { name: "Banners", slug: "/banner/list", icon: "image" },
     { name: "Coupons", slug: "/offers/list", icon: "coupons" },
     { name: "App FeedBacks", slug: "/app-feedbacks", icon: "feedbacks" },
     {
-      name: "Rate Card Settings",
+      name: "Distance Rates Card",
       slug: "/food/delivery-rate",
       icon: "map-pin",
     },
     {
-      name: "PlatFormFee Settings",
-      icon: "settings-cog",
+      name: "Fees & Orders Settings",
       slug: "/plateFormFeeSettings/rider-parcel-food",
+      icon: "settings-cog",
     },
     {
       name: "Rider Reports",
@@ -104,11 +159,7 @@ const Sidebar = () => {
       name: "H3 Polygon",
       icon: "h3-polygon",
       submenu: [
-        {
-          name: "Polygon List",
-          slug: "/h3-polygon",
-          icon: "h3-polygon",
-        },
+        { name: "Polygon List", slug: "/h3-polygon", icon: "h3-polygon" },
         {
           name: "View Polygon Map",
           slug: "/h3-polygon/view-all",
@@ -116,56 +167,76 @@ const Sidebar = () => {
         },
       ],
     },
+    {
+      name: "Role Permission",
+      slug: "/settings/role-permission",
+      icon: "settings",
+    },
+    { name: "Team Member", slug: "/settings/team-member", icon: "customers" },
+    { name: "Support Settings", slug: "/settings/profile", icon: "settings" },
   ]);
 
-  // Settings submenu items
   const settingsSubmenu = [
-    { name: "Support Settings", slug: "/settings/profile", icon: "settings" },
+    // { name: "Support Settings", slug: "/settings/profile", icon: "settings" },
   ];
 
   const toggleSubmenu = (index) => {
     setActiveMenu(activeMenu === index ? null : index);
   };
 
-  // Check if any settings route is active
   const isSettingsActive = location.pathname.startsWith("/settings");
 
-  // Auto-expand settings submenu if on settings page
   useEffect(() => {
-    if (isSettingsActive) {
-      setShowSettingsSubmenu(true);
-    }
+    if (isSettingsActive) setShowSettingsSubmenu(true);
   }, [isSettingsActive]);
 
   return (
     <div className="flex flex-col h-screen bg-white">
-      {/* Logo and user info */}
-      <div className="p-3 flex flex-col items-center">
-        <img
-          src={logo}
-          alt="Logo"
-          className="w-full max-w-[150px] rounded-[5px]"
-        />
+      {/* Top Section: Logo & User Info */}
+      <div className="p-3 border-b border-gray-200">
+        <div className="flex flex-col items-center">
+          {/* Logo */}
+          <img
+            src={logo}
+            alt="Logo"
+            className="w-full max-w-[150px] rounded-[5px]"
+          />
 
-        {/* User profile below logo */}
-        <div className="flex flex-col items-center mt-4">
-          <div className="w-16 h-16 rounded-full bg-gray-200 overflow-hidden border">
-            <img
-              src={user.avatar}
-              alt="User Avatar"
-              className="w-full h-full object-cover"
-            />
+          {/* Admin Avatar + Info */}
+          <div className="flex flex-col items-center mt-4">
+            <div className="w-16 h-16 rounded-full bg-gray-200 overflow-hidden border">
+              <img
+                src={
+                  user.avatar ||
+                  "https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg"
+                }
+                alt="User Avatar"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <span className="mt-2 text-gray-800 font-semibold text-sm">
+              {user.name || "Admin"}
+            </span>
+            <span className="text-xs text-gray-500">
+              {user.type || "Administrator"}
+            </span>
           </div>
-          <span className="mt-2 text-gray-800 font-semibold text-sm">
-            {user.name}
-          </span>
         </div>
       </div>
 
-      {/* Scrollable menu */}
-      <div className="flex-1 overflow-y-auto px-3 space-y-2">
+      {/* Middle Section: Sidebar Menu */}
+      <div className="flex-1 overflow-y-auto px-3 space-y-2 mt-4">
         <ul className="space-y-2">
           {menus.map((menu, index) => {
+            if (menu.submenu) {
+              const hasSubmenuPermission = menu.submenu.some((sub) =>
+                hasPermission(sub.name)
+              );
+              if (!hasSubmenuPermission) return null;
+            } else {
+              if (!hasPermission(menu.name)) return null;
+            }
+
             const isMenuActive = menu.submenu
               ? menu.submenu.some((sub) =>
                   location.pathname.startsWith(sub.slug)
@@ -194,9 +265,11 @@ const Sidebar = () => {
                         className="ml-auto"
                       />
                     </button>
+
                     {activeMenu === index && (
                       <ul className="pl-0 mt-2 flex flex-col gap-2">
                         {menu.submenu.map((sub, subIndex) => {
+                          if (!hasPermission(sub.name)) return null;
                           const isSubmenuActive = location.pathname.startsWith(
                             sub.slug
                           );
@@ -238,7 +311,7 @@ const Sidebar = () => {
         </ul>
       </div>
 
-      {/* Fixed Settings at Bottom */}
+      {/* Bottom Section: Settings & Logout */}
       <div className="px-3 py-4 border-t bg-white">
         <button
           onClick={() => setShowSettingsSubmenu(!showSettingsSubmenu)}
