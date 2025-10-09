@@ -14,6 +14,12 @@ const RolePermission = () => {
   const [success, setSuccess] = useState("");
   const [userPermissions, setUserPermissions] = useState({});
   const [activeTab, setActiveTab] = useState("roles");
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [roleToDelete, setRoleToDelete] = useState(null);
+
+  // Make loggedInUser available in the component scope
+  const userString = localStorage.getItem("user");
+  const loggedInUser = userString ? JSON.parse(userString) : null;
 
   const [showModal, setShowModal] = useState(false);
   const [editingRole, setEditingRole] = useState(null);
@@ -57,7 +63,23 @@ const RolePermission = () => {
         response.data.statusCode === 200 &&
         response.data.status === "success"
       ) {
-        setRoles(response.data.data || []);
+        let roleData = response.data.data || [];
+
+        // Get logged-in user
+        const userString = localStorage.getItem("user");
+        const loggedInUser = userString ? JSON.parse(userString) : null;
+
+        if (loggedInUser) {
+          if (loggedInUser.type !== "super_admin") {
+            // Filter out super_admin and the logged-in user themselves
+            roleData = roleData.filter(
+              (role) =>
+                role.name !== "super_admin" && role.name !== loggedInUser.type
+            );
+          }
+          // If super_admin, show everything (no filtering)
+        }
+        setRoles(roleData);
       }
     } catch (error) {
       console.error("Error fetching roles:", error);
@@ -69,32 +91,49 @@ const RolePermission = () => {
 
   const fetchPermissions = async () => {
     try {
-      const response = await apiRequest("GET", "/permissions/list");
-      if (
-        response.data &&
-        response.data.statusCode === 200 &&
-        response.data.status === "success"
-      ) {
-        const permissionsData = response.data.data || [];
-        setPermissions(permissionsData);
+      // Get logged-in user
+      const userString = localStorage.getItem("user");
+      const loggedInUser = userString ? JSON.parse(userString) : null;
 
-        // Group permissions by type
-        const grouped = permissionsData.reduce((acc, permission) => {
-          const type = permission.type || "other";
-          if (!acc[type]) {
-            acc[type] = [];
-          }
-          acc[type].push(permission);
-          return acc;
-        }, {});
-        setGroupedPermissions(grouped);
-
-        // Extract unique types from existing permissions
-        const types = [
-          ...new Set(permissionsData.map((p) => p.type).filter(Boolean)),
-        ];
-        setAvailableTypes(types);
+      if (!loggedInUser) {
+        setError("User not logged in");
+        return;
       }
+
+      let permissionsData = [];
+
+      // If super_admin, fetch everything from API
+      if (loggedInUser.type === "super_admin") {
+        const response = await apiRequest("GET", "/permissions/list");
+        if (
+          response.data &&
+          response.data.statusCode === 200 &&
+          response.data.status === "success"
+        ) {
+          permissionsData = response.data.data || [];
+        }
+      } else {
+        // For other admins, take permissions from role.permissions
+        const rolePerms = loggedInUser.role?.permissions || {};
+        permissionsData = Object.values(rolePerms).flat();
+      }
+
+      // Group permissions by type
+      const grouped = permissionsData.reduce((acc, permission) => {
+        const type = permission.type || "other";
+        if (!acc[type]) acc[type] = [];
+        acc[type].push(permission);
+        return acc;
+      }, {});
+      setGroupedPermissions(grouped);
+
+      // Extract unique types
+      const types = [
+        ...new Set(permissionsData.map((p) => p.type).filter(Boolean)),
+      ];
+      setAvailableTypes(types);
+
+      setPermissions(permissionsData);
     } catch (error) {
       console.error("Error fetching permissions:", error);
       setError("Failed to fetch permissions");
@@ -361,6 +400,61 @@ const RolePermission = () => {
     }
   };
 
+  const handleDelete = (role) => {
+    setRoleToDelete(role);
+    setShowDeleteModal(true);
+  };
+
+  // ✅ FIXED DELETE FUNCTION - Try DELETE first, then GET
+  const confirmDelete = async () => {
+    if (!roleToDelete) return;
+
+    try {
+      setSaving(true);
+      setError("");
+
+      let response;
+      const roleId = roleToDelete._id;
+
+      // Try DELETE method first (REST compliant)
+      try {
+        console.log(`Attempting DELETE /roles/delete/${roleId}`);
+        response = await apiRequest("DELETE", `/roles/delete/${roleId}`);
+      } catch (deleteError) {
+        // If DELETE fails, try GET method as fallback
+        console.log(
+          `DELETE failed, trying GET /roles/delete/${roleId}`,
+          deleteError.message
+        );
+        response = await apiRequest("GET", `/roles/delete/${roleId}`);
+      }
+
+      if (
+        response.data &&
+        response.data.statusCode === 200 &&
+        response.data.status === "success"
+      ) {
+        setSuccess("Role deleted successfully!");
+        await fetchRoles();
+        setShowDeleteModal(false);
+        setRoleToDelete(null);
+      } else {
+        setError(
+          response.data?.message || "Failed to delete role. Please try again."
+        );
+      }
+    } catch (error) {
+      console.error("Error deleting role:", error);
+      setError(
+        error.response?.data?.message ||
+          error.message ||
+          "An error occurred while deleting the role"
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="p-6">
@@ -580,7 +674,6 @@ const RolePermission = () => {
                                 role.permissions &&
                                 typeof role.permissions === "object"
                               ) {
-                                // Handle nested permissions structure
                                 Object.values(role.permissions).forEach(
                                   (permissionArray) => {
                                     if (Array.isArray(permissionArray)) {
@@ -592,35 +685,36 @@ const RolePermission = () => {
                                   }
                                 );
                               } else if (Array.isArray(role.permissions)) {
-                                // Handle flat array structure
                                 rolePermissions = role.permissions;
                               }
 
                               if (rolePermissions.length > 0) {
-                                return rolePermissions.map((permission) => {
-                                  const permissionObj =
-                                    typeof permission === "object"
-                                      ? permission
-                                      : permissions.find(
-                                          (p) =>
-                                            p._id === permission ||
-                                            p.id === permission
-                                        );
-                                  const permissionName =
-                                    permissionObj?.name || permission;
-                                  const permissionType =
-                                    permissionObj?.type || "unknown";
+                                // Extract types and keep only unique
+                                const uniqueTypes = [
+                                  ...new Set(
+                                    rolePermissions.map((permission) => {
+                                      const permissionObj =
+                                        typeof permission === "object"
+                                          ? permission
+                                          : permissions.find(
+                                              (p) =>
+                                                p._id === permission ||
+                                                p.id === permission
+                                            );
+                                      return permissionObj?.type || "unknown";
+                                    })
+                                  ),
+                                ];
 
-                                  return (
-                                    <span
-                                      key={permissionObj?._id || permission}
-                                      className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-gradient-to-r from-indigo-100 to-purple-100 text-indigo-800 border border-indigo-200"
-                                      title={`Type: ${permissionType}`}
-                                    >
-                                      {permissionName}
-                                    </span>
-                                  );
-                                });
+                                return uniqueTypes.map((type) => (
+                                  <span
+                                    key={type}
+                                    className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-gradient-to-r from-indigo-100 to-purple-100 text-indigo-800 border border-indigo-200"
+                                    title={`Type: ${type}`}
+                                  >
+                                    {type}
+                                  </span>
+                                ));
                               } else {
                                 return (
                                   <span className="text-gray-500 text-sm italic">
@@ -631,6 +725,7 @@ const RolePermission = () => {
                             })()}
                           </div>
                         </td>
+
                         <td className="px-8 py-6 whitespace-nowrap text-sm text-gray-600">
                           {role.createdAt
                             ? new Date(role.createdAt).toLocaleDateString(
@@ -660,12 +755,12 @@ const RolePermission = () => {
                             : "N/A"}
                         </td>
                         <td className="px-8 py-6 whitespace-nowrap text-sm font-medium">
-                          {hasPermission(
-                            userPermissions,
-                            "Role Permission",
-                            "role_update"
-                          ) && (
-                            <div className="flex space-x-3">
+                          <div className="flex space-x-3">
+                            {hasPermission(
+                              userPermissions,
+                              "Role Permission",
+                              "role_update"
+                            ) && (
                               <button
                                 onClick={() => handleEdit(role)}
                                 className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-all duration-200 shadow-md hover:shadow-lg flex items-center gap-2 font-semibold"
@@ -685,13 +780,115 @@ const RolePermission = () => {
                                 </svg>
                                 Edit
                               </button>
-                            </div>
-                          )}
+                            )}
+                            {hasPermission(
+                              userPermissions,
+                              "Role Permission",
+                              "role_delete"
+                            ) && (
+                              <button
+                                onClick={() => handleDelete(role)}
+                                className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-all duration-200 shadow-md hover:shadow-lg flex items-center gap-2 font-semibold"
+                              >
+                                <svg
+                                  className="w-4 h-4"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                                  />
+                                </svg>
+                                Delete
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
+              </div>
+            </div>
+          )}
+
+          {/* Delete Confirmation Modal */}
+          {showDeleteModal && (
+            <div className="fixed inset-0 bg-black bg-opacity-50 overflow-y-auto h-full w-full z-50 flex items-center justify-center p-4">
+              <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md">
+                <div className="p-8 text-center">
+                  <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100 mb-6">
+                    <svg
+                      className="h-8 w-8 text-red-600"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"
+                      />
+                    </svg>
+                  </div>
+
+                  <h3 className="text-2xl font-bold text-gray-900 mb-4">
+                    Delete Team Member
+                  </h3>
+                  <p className="text-lg text-gray-600 mb-8">
+                    Are you sure you want to delete{" "}
+                    <span className="font-bold text-indigo-600">
+                      {roleToDelete?.name || roleToDelete?.email}
+                    </span>
+                    ? This action cannot be undone.
+                  </p>
+
+                  <div className="flex space-x-4">
+                    <button
+                      onClick={() => {
+                        setShowDeleteModal(false);
+                        setRoleToDelete(null);
+                      }}
+                      disabled={saving}
+                      className="flex-1 px-6 py-3 text-lg font-bold text-gray-800 bg-gray-200 rounded-xl hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 border-2 border-gray-300"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={confirmDelete}
+                      disabled={saving}
+                      className="flex-1 px-6 py-3 text-lg font-bold text-white bg-red-600 rounded-xl hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition-all duration-200 border-2 border-red-700"
+                    >
+                      {saving && (
+                        <svg
+                          className="animate-spin h-5 w-5"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle
+                            className="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                          ></circle>
+                          <path
+                            className="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                          ></path>
+                        </svg>
+                      )}
+                      {saving ? "Deleting..." : "Delete"}
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -924,6 +1121,7 @@ const RolePermission = () => {
                       }
                       className="w-full border-2 border-indigo-200 rounded-xl px-4 py-4 text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200"
                       placeholder="Enter role name"
+                      disabled={formData.name === "super_admin"} // disable if super_admin
                     />
                   </div>
 
@@ -1170,8 +1368,10 @@ const RolePermission = () => {
                         </option>
                       ))}
 
-                      {/* Custom type option */}
-                      <option value="other">Other (Custom)</option>
+                      {/* Custom type option only for super_admin */}
+                      {loggedInUser?.type === "super_admin" && (
+                        <option value="other">Other (Custom)</option>
+                      )}
                     </select>
                   </div>
 

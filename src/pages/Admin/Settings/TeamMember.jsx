@@ -115,24 +115,34 @@ const TeamMember = () => {
   const fetchTeamMembers = async () => {
     try {
       setLoading(true);
+
       const response = await apiRequest("GET", "/admin/get-admin-team-members");
-      console.log("Team Members Response:", response);
+      //   console.log("Team Members Response:", response);
+
       if (
         response.data &&
         response.data.statusCode === 200 &&
         response.data.status === "success"
       ) {
-        console.log("Team Members:", response.data.data);
-        // Log each member's status fields
-        response.data.data.forEach((member, index) => {
-          console.log(`Member ${index}:`, {
-            name: member.name,
-            isActive: member.isActive,
-            status: member.status,
-            _id: member._id,
-          });
-        });
-        setTeamMembers(response.data.data || []);
+        let members = response.data.data || [];
+
+        // Get logged-in user
+        const userString = localStorage.getItem("user");
+        const loggedInUser = userString ? JSON.parse(userString) : null;
+
+        if (loggedInUser) {
+          if (loggedInUser.type !== "super_admin") {
+            // Filter out super_admin and the logged-in user themselves
+            members = members.filter(
+              (member) =>
+                member.type !== "super_admin" && member._id !== loggedInUser._id
+            );
+          }
+          // If super_admin, show everything (no filtering)
+        }
+
+        ///   console.log("Filtered Team Members:", members);
+        setTeamMembers(members);
       }
     } catch (error) {
       console.error("Error fetching team members:", error);
@@ -149,7 +159,24 @@ const TeamMember = () => {
         response.data.statusCode === 200 &&
         response.data.status === "success"
       ) {
-        setRoles(response.data.data || []);
+        let roleData = response.data.data || [];
+
+        // Get logged-in user
+        const userString = localStorage.getItem("user");
+        const loggedInUser = userString ? JSON.parse(userString) : null;
+
+        if (loggedInUser) {
+          if (loggedInUser.type !== "super_admin") {
+            // Filter out super_admin and the logged-in user themselves
+            roleData = roleData.filter(
+              (role) =>
+                role.name !== "super_admin" && role.name !== loggedInUser.type
+            );
+          }
+          // If super_admin, show everything (no filtering)
+        }
+
+        setRoles(roleData || []);
       }
     } catch (error) {
       console.error("Error fetching roles:", error);
