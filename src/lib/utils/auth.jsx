@@ -12,3 +12,17 @@ export const logOut = (navigate) => {
   }
   navigate("/");
 };
+
+export const isAuthenticated = () => {
+  const token = localStorage.getItem("accessToken");
+  return Boolean(token);
+};
+
+export const getCurrentUser = () => {
+  const userString = localStorage.getItem("user");
+  try {
+    return userString ? JSON.parse(userString) : null;
+  } catch (_) {
+    return null;
+  }
+};

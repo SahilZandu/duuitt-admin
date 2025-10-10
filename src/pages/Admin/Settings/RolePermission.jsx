@@ -405,7 +405,7 @@ const RolePermission = () => {
     setShowDeleteModal(true);
   };
 
-  // ✅ FIXED DELETE FUNCTION - Try DELETE first, then GET
+  //  DELETE FUNCTION - Try DELETE first, then GET
   const confirmDelete = async () => {
     if (!roleToDelete) return;
 
@@ -418,7 +418,7 @@ const RolePermission = () => {
 
       // Try DELETE method first (REST compliant)
       try {
-        console.log(`Attempting DELETE /roles/delete/${roleId}`);
+        // console.log(`Attempting DELETE /roles/delete/${roleId}`);
         response = await apiRequest("DELETE", `/roles/delete/${roleId}`);
       } catch (deleteError) {
         // If DELETE fails, try GET method as fallback

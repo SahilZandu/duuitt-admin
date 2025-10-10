@@ -71,26 +71,30 @@ export const fetchUserPermissions = async () => {
  * @returns {boolean}
  */
 export const hasPermission = (permissions, module, action) => {
-  if (!permissions || !permissions[module]) {
-    console.warn(`No permissions found for module: ${module}`);
+  if (!permissions) return false;
+
+  const actionMatches = (entry) => {
+    if (!entry) return false;
+    if (Array.isArray(entry)) {
+      return entry.some((p) =>
+        typeof p === "string" ? p === action : p?.name === action
+      );
+    }
     return false;
-  }
+  };
 
-  // Handle nested permission objects structure from API
-  const modulePermissions = permissions[module];
+  // 1) Direct exact-key lookup
+  if (permissions[module] && actionMatches(permissions[module])) return true;
 
-  // Check if permissions is an array of objects (from API response)
-  if (
-    Array.isArray(modulePermissions) &&
-    modulePermissions.length > 0 &&
-    modulePermissions[0].name
-  ) {
-    return modulePermissions.some((permission) => permission.name === action);
-  }
+  // 2) Case-insensitive module key lookup
+  const key = Object.keys(permissions).find(
+    (k) => k && typeof k === "string" && k.toLowerCase() === module.toLowerCase()
+  );
+  if (key && actionMatches(permissions[key])) return true;
 
-  // Fallback: if permissions is an array of strings
-  if (Array.isArray(modulePermissions)) {
-    return modulePermissions.includes(action);
+  // 3) Fallback: search across all groups (when server groups by type)
+  for (const value of Object.values(permissions)) {
+    if (actionMatches(value)) return true;
   }
 
   return false;
