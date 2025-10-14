@@ -19,25 +19,63 @@ const Sidebar = () => {
     permissions: {},
   });
 
+  // Map sidebar names to backend permission module keys
+  const moduleMap = {
+    Dashboard: ["Dashboard"],
+    Customers: ["Customers"],
+    Riders: ["Riders"],
+    Vendors: ["Vendors"],
+    Requests: ["Requests", "Vendors"],
+    Restaurants: ["Restaurants List", "Vendors", "Requests", "Dish"],
+    "Restaurants List": ["Restaurants List"],
+    Dish: ["Dish"],
+    Banners: ["Banners"],
+    Coupons: ["Coupons"],
+    "App FeedBacks": ["App FeedBacks"],
+    "Distance Rates Card": ["Distance Rates Card"],
+    "Fees & Orders Settings": ["Fees & Orders Settings"],
+    // FIX: map Rider Reports and its submenu to the correct module
+    "Rider Reports": ["Rider Reports"],
+    "Overall Rider Report": ["Rider Reports"],
+    "Send Mail Weekly": ["Rider Reports"],
+    "Payment Reports": ["Restaurant Payable", "Restaurant Payment Settled"],
+    "Restaurant Payable": ["Restaurant Payable"],
+    "Restaurant Payment Settled": ["Restaurant Payment Settled"],
+    "H3 Polygon": ["Polygon List", "View Polygon Map"],
+    "Polygon List": ["Polygon List"],
+    "View Polygon Map": ["View Polygon Map"],
+    "Role Permission": ["Role Permission"],
+    "Team Member": ["Team Member"],
+    "Support Settings": ["Support Settings"],
+  };
+
   // Logout function
   const handleLogout = () => {
     logOut(navigate);
     navigate("/");
   };
 
-  // Check permission helper
-  const hasPermission = (menuName) => {
-    return user.permissions && user.permissions[menuName]?.length > 0;
+  const hasPermissionByModule = (moduleName) => {
+    const perms = user?.permissions || {};
+    return (
+      perms[moduleName] &&
+      Array.isArray(perms[moduleName]) &&
+      perms[moduleName].length > 0
+    );
   };
 
-  // Fetch user data
+  const canSee = (item) => {
+    if (user?.type === "super_admin") return true;
+    const name = item?.name;
+    if (!name) return false;
+    const candidates = moduleMap[name] || [name];
+    return candidates.some((m) => hasPermissionByModule(m));
+  };
+
   // Fetch user data
   useEffect(() => {
     const accessToken = localStorage.getItem("accessToken");
     const userId = localStorage.getItem("user_id");
-
-    // console.log("Access Token from localStorage:", accessToken);
-    // console.log("User ID from localStorage:", userId);
 
     if (!accessToken || !userId) {
       console.warn("No access token or user ID found, redirecting to login.");
@@ -46,7 +84,6 @@ const Sidebar = () => {
 
     const fetchUser = async () => {
       try {
-        //  console.log("Fetching user data from API...");
         const res = await axios.get(
           `${
             import.meta.env.VITE_BACKEND_BASE_URL
@@ -54,20 +91,17 @@ const Sidebar = () => {
           { headers: { Authorization: `Bearer ${accessToken}` } }
         );
 
-        // console.log("API response object:", res);
-        // console.log("API response data:", res.data);
-
         const fetchedUser = res.data?.data || res.data?.admin;
-        //  console.log("Fetched user object:", fetchedUser);
 
         if (fetchedUser) {
           setUser({
             name: fetchedUser.name || "Admin",
-            type: fetchedUser.role?.name || "Administrator",
+            type: fetchedUser.type || fetchedUser.role?.name || "Administrator",
             avatar:
               fetchedUser.avatar ||
               "https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg",
-            permissions: fetchedUser.role?.permissions || {},
+            permissions:
+              fetchedUser.role?.permissions || fetchedUser.permissions || {},
           });
         } else {
           console.warn(
@@ -76,11 +110,6 @@ const Sidebar = () => {
         }
       } catch (err) {
         console.error("Failed to fetch user:", err);
-        if (err.response) {
-          console.error("Error response data:", err.response.data);
-          console.error("Error response status:", err.response.status);
-          console.error("Error response headers:", err.response.headers);
-        }
         if (err.response?.status === 401) handleLogout();
       }
     };
@@ -168,6 +197,17 @@ const Sidebar = () => {
       ],
     },
     {
+      name: "Orders",
+      icon: "orders",
+      submenu: [
+        {
+          name: "24-Hour Auto Cancel",
+          slug: "/orders/24hrs-auto-cancel",
+          icon: "auto-cancel",
+        },
+      ],
+    },
+    {
       name: "Role Permission",
       slug: "/settings/role-permission",
       icon: "settings",
@@ -230,11 +270,11 @@ const Sidebar = () => {
           {menus.map((menu, index) => {
             if (menu.submenu) {
               const hasSubmenuPermission = menu.submenu.some((sub) =>
-                hasPermission(sub.name)
+                canSee(sub)
               );
               if (!hasSubmenuPermission) return null;
             } else {
-              if (!hasPermission(menu.name)) return null;
+              if (!canSee(menu)) return null;
             }
 
             const isMenuActive = menu.submenu
@@ -269,7 +309,7 @@ const Sidebar = () => {
                     {activeMenu === index && (
                       <ul className="pl-0 mt-2 flex flex-col gap-2">
                         {menu.submenu.map((sub, subIndex) => {
-                          if (!hasPermission(sub.name)) return null;
+                          if (!canSee(sub)) return null;
                           const isSubmenuActive = location.pathname.startsWith(
                             sub.slug
                           );

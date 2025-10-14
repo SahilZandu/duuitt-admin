@@ -40,6 +40,7 @@ import RiderDistanceRateKmList from "./pages/Admin/RiderDistance/RiderDistanceRa
 import RequireAuth from "./components/Require/RequireAuth";
 import RequirePermission from "./components/Require/RequirePermission";
 import Unauthorized from "./pages/Unauthorized/Unauthorized";
+import TwentyFourHourAutoCancel from "./pages/Orders/TwentyFourHourAutoCancel.jsx";
 
 function App() {
   return (
@@ -344,6 +345,10 @@ function App() {
             <Route
               path="/riders/overall-report"
               element={<OverallRiderReport />}
+            />
+            <Route
+              path="/orders/24hrs-auto-cancel"
+              element={<TwentyFourHourAutoCancel />}
             />
 
             <Route path="/unauthorized" element={<Unauthorized />} />
