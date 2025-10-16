@@ -41,6 +41,7 @@ import RequireAuth from "./components/Require/RequireAuth";
 import RequirePermission from "./components/Require/RequirePermission";
 import Unauthorized from "./pages/Unauthorized/Unauthorized";
 import TwentyFourHourAutoCancel from "./pages/Orders/TwentyFourHourAutoCancel.jsx";
+import NotDeliveredOrder from "./pages/Orders/NotDeliveredOrder.jsx";
 
 function App() {
   return (
@@ -349,6 +350,10 @@ function App() {
             <Route
               path="/orders/24hrs-auto-cancel"
               element={<TwentyFourHourAutoCancel />}
+            />
+            <Route
+              path="/orders/not-delivered-orders"
+              element={<NotDeliveredOrder />}
             />
 
             <Route path="/unauthorized" element={<Unauthorized />} />

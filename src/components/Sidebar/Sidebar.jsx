@@ -201,9 +201,14 @@ const Sidebar = () => {
       icon: "orders",
       submenu: [
         {
-          name: "24-Hour Auto Cancel",
+          name: "4-Hour Auto Cancel",
           slug: "/orders/24hrs-auto-cancel",
           icon: "auto-cancel",
+        },
+        {
+          name: "Not Delivered Orders",
+          slug: "/orders/not-delivered-orders",
+          icon: "not-delivered",
         },
       ],
     },
