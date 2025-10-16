@@ -30,6 +30,10 @@ const TeamMember = () => {
     phone: "",
     role: "",
   });
+  // Get logged-in user from localStorage
+  const userString = localStorage.getItem("user");
+  const loggedInUser = userString ? JSON.parse(userString) : null;
+
   // Fetch team members on component mount
   useEffect(() => {
     fetchTeamMembers();
@@ -413,7 +417,6 @@ const TeamMember = () => {
   if (loading) {
     return (
       <div className="p-6">
-        <Header title="Team Member Management" />
         <div className="mt-6 bg-white rounded-lg shadow p-6">
           <div className="flex justify-center items-center">
             <div className="text-gray-500">Loading team members...</div>
@@ -426,8 +429,6 @@ const TeamMember = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
       <div className="p-6">
-        <Header title="Team Member Management" />
-
         {/* Success/Error Messages */}
         {success && (
           <div className="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg flex items-center justify-between">
@@ -575,7 +576,7 @@ const TeamMember = () => {
                 <select
                   value={itemsPerPage}
                   onChange={(e) => handleItemsPerPageChange(e.target.value)}
-                  className="border-2 border-indigo-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-medium"
+                  className="border-2 border-indigo-200 rounded-lg px-8 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-medium"
                 >
                   <option value={5}>5</option>
                   <option value={10}>10</option>
@@ -1020,7 +1021,7 @@ const TeamMember = () => {
                     </div>
                   )}
 
-                  {editingMember && (
+                  {editingMember && loggedInUser.type === "super_admin" ? (
                     <div>
                       <label className="block text-lg font-bold text-gray-800 mb-3">
                         New Password (Optional)
@@ -1050,7 +1051,7 @@ const TeamMember = () => {
                         </p>
                       )}
                     </div>
-                  )}
+                  ) : null}
                 </div>
 
                 <div className="flex justify-end space-x-4 mt-8">

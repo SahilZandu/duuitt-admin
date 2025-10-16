@@ -458,7 +458,6 @@ const RolePermission = () => {
   if (loading) {
     return (
       <div className="p-6">
-        <Header title="Role Permission Management" />
         <div className="mt-6 bg-white rounded-lg shadow p-6">
           <div className="flex justify-center items-center h-64">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
@@ -471,8 +470,6 @@ const RolePermission = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
       <div className="p-6">
-        <Header title="Role Permission Management" />
-
         {/* Success/Error Messages */}
         {success && (
           <div className="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg flex items-center justify-between">

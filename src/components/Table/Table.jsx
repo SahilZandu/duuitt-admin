@@ -72,7 +72,7 @@ const Table = ({
             id="rows"
             value={rowsPerPage}
             onChange={(e) => setRowsPerPage(Number(e.target.value))}
-            className="border rounded bg-white px-2 py-3"
+            className="border rounded bg-white px-6 py-3"
           >
             {[10, 25, 50, 100].map((num) => (
               <option key={num} value={num}>
