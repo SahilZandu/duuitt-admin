@@ -42,6 +42,8 @@ import RequirePermission from "./components/Require/RequirePermission";
 import Unauthorized from "./pages/Unauthorized/Unauthorized";
 import TwentyFourHourAutoCancel from "./pages/Orders/TwentyFourHourAutoCancel.jsx";
 import NotDeliveredOrder from "./pages/Orders/NotDeliveredOrder.jsx";
+import OverAllOrders from "./pages/Orders/OverAllOrders.jsx";
+import ViewCompletedCancelledOrder from "./pages/Orders/ViewCompletedCancelledOrder.jsx";
 
 function App() {
   return (
@@ -348,12 +350,17 @@ function App() {
               element={<OverallRiderReport />}
             />
             <Route
-              path="/orders/24hrs-auto-cancel"
+              path="/orders/4hrs-auto-cancel"
               element={<TwentyFourHourAutoCancel />}
             />
             <Route
               path="/orders/not-delivered-orders"
               element={<NotDeliveredOrder />}
+            />
+            <Route path="/orders/overall-orders" element={<OverAllOrders />} />
+            <Route
+              path="/orders/view/:id"
+              element={<ViewCompletedCancelledOrder />}
             />
 
             <Route path="/unauthorized" element={<Unauthorized />} />

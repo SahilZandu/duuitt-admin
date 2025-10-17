@@ -5,6 +5,7 @@ import Cookies from "js-cookie";
 import Loader from "@/components/Loader/Loader";
 import Images from "../../assets/Images/logo.svg";
 import apiRequest from "../../lib/utils/apiInstance";
+import { FiEye, FiEyeOff } from "react-icons/fi"; // For eye icon
 
 const validatePassword = (password) => {
   const trimmedPassword = password?.trim();
@@ -24,7 +25,9 @@ const validateEmail = (email) => {
 const Login = () => {
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
+  const [globalError, setGlobalError] = useState(""); // <-- For API/global errors
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false); // <-- Toggle password visibility
   const navigate = useNavigate();
 
   const handleChange = ({ target: { name, value } }) => {
@@ -32,6 +35,7 @@ const Login = () => {
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: null }));
     }
+    if (globalError) setGlobalError(""); // Clear global error on change
   };
 
   const validateForm = () => {
@@ -58,10 +62,10 @@ const Login = () => {
         Cookies.set("authToken", response?.data?.data?.access_token);
         navigate(`/dashboard`);
       } else {
-        toast.error(response?.data?.message || "Something went wrong");
+        setGlobalError(response?.data?.message || "Something went wrong"); // <-- Show error above button
       }
     } catch (error) {
-      toast.error("Login failed. Please try again.");
+      setGlobalError("Login failed. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -115,7 +119,7 @@ const Login = () => {
             </div>
 
             {/* Password Input */}
-            <div>
+            <div className="relative">
               <label
                 htmlFor="password"
                 className="block text-sm font-semibold text-gray-700"
@@ -124,19 +128,31 @@ const Login = () => {
               </label>
               <input
                 id="password"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 name="password"
                 value={formData.password}
                 onChange={handleChange}
                 placeholder="Enter your password"
-                className={`mt-2 w-full p-3 rounded-xl border ${
+                className={`mt-2 w-full p-3 pr-12 rounded-xl border ${
                   errors.password ? "border-red-400" : "border-gray-300"
                 } bg-white/70 focus:ring-2 focus:ring-green-400 focus:outline-none transition-all duration-200 shadow-sm`}
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute inset-y-0 right-3 flex items-center px-1 text-gray-500 hover:text-green-600"
+              >
+                {showPassword ? <FiEyeOff size={20} /> : <FiEye size={20} />}
+              </button>
               {errors.password && (
                 <p className="text-red-500 text-sm mt-1">{errors.password}</p>
               )}
             </div>
+
+            {/* Global Error Message */}
+            {globalError && (
+              <p className="text-center text-red-500 text-sm">{globalError}</p>
+            )}
 
             {/* Login Button */}
             <button

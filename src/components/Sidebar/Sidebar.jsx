@@ -201,8 +201,13 @@ const Sidebar = () => {
       icon: "orders",
       submenu: [
         {
+          name: "OverAll Orders",
+          slug: "/orders/overall-orders",
+          icon: "overall-orders",
+        },
+        {
           name: "4-Hour Auto Cancel",
-          slug: "/orders/24hrs-auto-cancel",
+          slug: "/orders/4hrs-auto-cancel",
           icon: "auto-cancel",
         },
         {
