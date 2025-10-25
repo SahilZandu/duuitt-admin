@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Header from "../../../components/Header/Header";
 import apiRequest from "../../../lib/utils/apiInstance";
 import { fetchUserPermissions, hasPermission } from "../../../utils/permission";
+import { FiEye, FiEyeOff } from "react-icons/fi";
+import { toast } from "react-toastify";
 
 const TeamMember = () => {
   const [teamMembers, setTeamMembers] = useState([]);
@@ -23,6 +25,8 @@ const TeamMember = () => {
 
   const [showModal, setShowModal] = useState(false);
   const [editingMember, setEditingMember] = useState(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -41,6 +45,12 @@ const TeamMember = () => {
     loadUserPermissions();
   }, []);
 
+  // Debug team members state
+  useEffect(() => {
+    console.log("Team members state updated:", teamMembers);
+    console.log("Loading state:", loading);
+  }, [teamMembers, loading]);
+
   const loadUserPermissions = async () => {
     try {
       const permissions = await fetchUserPermissions();
@@ -52,18 +62,36 @@ const TeamMember = () => {
     }
   };
 
-  // Filter and paginate team members
-  const filteredMembers = teamMembers.filter(
-    (member) =>
-      member.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      member.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      member.role?.name?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Filter and paginate team members using useMemo for reactivity
+  const filteredMembers = useMemo(() => {
+    console.log("Filtering team members:", teamMembers);
+    return teamMembers.filter(
+      (member) =>
+        member.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        member.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        member.role?.name?.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [teamMembers, searchTerm]);
 
-  const totalPages = Math.ceil(filteredMembers.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const currentMembers = filteredMembers.slice(startIndex, endIndex);
+  const totalPages = useMemo(() => Math.ceil(filteredMembers.length / itemsPerPage), [filteredMembers.length, itemsPerPage]);
+  
+  const currentMembers = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const result = filteredMembers.slice(startIndex, endIndex);
+    console.log("Calculating current members:", {
+      filteredMembers: filteredMembers.length,
+      startIndex,
+      endIndex,
+      result: result.length
+    });
+    return result;
+  }, [filteredMembers, currentPage, itemsPerPage]);
+
+  // Debug current members after they're defined
+  useEffect(() => {
+    console.log("Current members updated:", currentMembers);
+  }, [currentMembers]);
 
   const handlePageChange = (page) => {
     setCurrentPage(page);
@@ -121,12 +149,11 @@ const TeamMember = () => {
       setLoading(true);
 
       const response = await apiRequest("GET", "/admin/get-admin-team-members");
-      //   console.log("Team Members Response:", response);
+      console.log("Team Members Response:", response);
 
       if (
         response.data &&
-        response.data.statusCode === 200 &&
-        response.data.status === "success"
+        (response.data.statusCode === 200 || response.data.status === "success" || response.data.data)
       ) {
         let members = response.data.data || [];
 
@@ -145,11 +172,15 @@ const TeamMember = () => {
           // If super_admin, show everything (no filtering)
         }
 
-        ///   console.log("Filtered Team Members:", members);
+        console.log("Filtered Team Members:", members);
         setTeamMembers(members);
+      } else {
+        console.log("No team members found or invalid response structure");
+        setTeamMembers([]);
       }
     } catch (error) {
       console.error("Error fetching team members:", error);
+      setTeamMembers([]);
     } finally {
       setLoading(false);
     }
@@ -214,6 +245,8 @@ const TeamMember = () => {
           phone: String(memberData.phone || ""),
           role: memberData.role?._id || memberData.role || "",
         });
+        setShowPassword(false);
+        setShowNewPassword(false);
         clearMessages();
         setShowModal(true);
       }
@@ -228,6 +261,8 @@ const TeamMember = () => {
         phone: String(member.phone || ""),
         role: member.role?._id || member.role || "",
       });
+      setShowPassword(false);
+      setShowNewPassword(false);
       clearMessages();
       setShowModal(true);
     }
@@ -262,24 +297,33 @@ const TeamMember = () => {
           `/admin/update-admin-team-member/${editingMember._id}`,
           updateData
         );
+        console.log("Update response:", response.data);
         if (
           response.data &&
-          response.data.statusCode === 200 &&
-          response.data.status === "success"
+          (response.data.statusCode === 200 || response.data.status === "success" || response.data.message?.includes("successfully"))
         ) {
+          toast.success("Team member updated successfully!");
           setSuccess("Team member updated successfully!");
           await fetchTeamMembers(); // Refresh the list
-          setShowModal(false);
-          setEditingMember(null);
-          setFormData({
-            name: "",
-            email: "",
-            password: "",
-            phone: "",
-            role: "",
-          });
+          
+          // Close modal and reset form with a small delay to ensure state updates
+          setTimeout(() => {
+            setShowModal(false);
+            setEditingMember(null);
+            setShowPassword(false);
+            setShowNewPassword(false);
+            setFormData({
+              name: "",
+              email: "",
+              password: "",
+              phone: "",
+              role: "",
+            });
+          }, 100);
         } else {
-          setError(response.data?.message || "Failed to update team member");
+          const errorMsg = response.data?.message || "Failed to update team member";
+          setError(errorMsg);
+          toast.error(errorMsg);
         }
       } else {
         // Create new member
@@ -296,31 +340,40 @@ const TeamMember = () => {
           "/admin/create-admin-team-member",
           newMemberData
         );
+        console.log("Create response:", response.data);
         if (
           response.data &&
-          response.data.statusCode === 200 &&
-          response.data.status === "success"
+          (response.data.statusCode === 200 || response.data.status === "success" || response.data.message?.includes("successfully"))
         ) {
+          toast.success("Team member created successfully!");
           setSuccess("Team member created successfully!");
           await fetchTeamMembers(); // Refresh the list
-          setShowModal(false);
-          setEditingMember(null);
-          setFormData({
-            name: "",
-            email: "",
-            password: "",
-            phone: "",
-            role: "",
-          });
+          
+          // Close modal and reset form with a small delay to ensure state updates
+          setTimeout(() => {
+            setShowModal(false);
+            setEditingMember(null);
+            setShowPassword(false);
+            setShowNewPassword(false);
+            setFormData({
+              name: "",
+              email: "",
+              password: "",
+              phone: "",
+              role: "",
+            });
+          }, 100);
         } else {
-          setError(response.data?.message || "Failed to create team member");
+          const errorMsg = response.data?.message || "Failed to create team member";
+          setError(errorMsg);
+          toast.error(errorMsg);
         }
       }
     } catch (error) {
       console.error("Error saving team member:", error);
-      setError(
-        error.response?.data?.message || "An error occurred while saving"
-      );
+      const errorMsg = error.response?.data?.message || "An error occurred while saving";
+      setError(errorMsg);
+      toast.error(errorMsg);
     } finally {
       setSaving(false);
     }
@@ -362,17 +415,19 @@ const TeamMember = () => {
           )
         );
 
-        setSuccess(
-          `Team member status updated to ${
-            updatedAdmin.isActive ? "active" : "inactive"
-          } successfully!`
-        );
+        const statusMsg = `Team member status updated to ${
+          updatedAdmin.isActive ? "active" : "inactive"
+        } successfully!`;
+        setSuccess(statusMsg);
+        toast.success(statusMsg);
         setShowStatusModal(false);
         setMemberToToggle(null);
       }
     } catch (error) {
       console.error("Error updating member status:", error);
-      setError("Failed to update team member status");
+      const errorMsg = "Failed to update team member status";
+      setError(errorMsg);
+      toast.error(errorMsg);
     } finally {
       setSaving(false);
     }
@@ -397,18 +452,22 @@ const TeamMember = () => {
         response.data.statusCode === 200 &&
         response.data.status === "success"
       ) {
-        setSuccess("Team member deleted successfully!");
+        const successMsg = "Team member deleted successfully!";
+        setSuccess(successMsg);
+        toast.success(successMsg);
         await fetchTeamMembers(); // Refresh the list
         setShowDeleteModal(false);
         setMemberToDelete(null);
       } else {
-        setError(response.data?.message || "Failed to delete team member");
+        const errorMsg = response.data?.message || "Failed to delete team member";
+        setError(errorMsg);
+        toast.error(errorMsg);
       }
     } catch (error) {
       console.error("Error deleting team member:", error);
-      setError(
-        error.response?.data?.message || "An error occurred while deleting"
-      );
+      const errorMsg = error.response?.data?.message || "An error occurred while deleting";
+      setError(errorMsg);
+      toast.error(errorMsg);
     } finally {
       setSaving(false);
     }
@@ -517,6 +576,8 @@ const TeamMember = () => {
                       phone: "",
                       role: "",
                     });
+                    setShowPassword(false);
+                    setShowNewPassword(false);
                     clearMessages();
                     setShowModal(true);
                   }}
@@ -617,7 +678,21 @@ const TeamMember = () => {
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-100">
-                {currentMembers.map((member, index) => (
+                {currentMembers.length === 0 ? (
+                  <tr>
+                    <td colSpan="7" className="px-8 py-12 text-center">
+                      <div className="text-gray-500 text-lg">
+                        {loading ? "Loading team members..." : "No team members found"}
+                      </div>
+                      {!loading && (
+                        <div className="text-sm text-gray-400 mt-2">
+                          Add your first team member using the "Add New Member" button
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ) : (
+                  currentMembers.map((member, index) => (
                   <tr
                     key={member._id || member.id}
                     className={`hover:bg-gradient-to-r hover:from-indigo-50 hover:to-purple-50 transition-all duration-200 ${
@@ -766,7 +841,8 @@ const TeamMember = () => {
                       </div>
                     </td>
                   </tr>
-                ))}
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -990,44 +1066,55 @@ const TeamMember = () => {
                   </div>
 
                   {!editingMember && (
-                    <div>
-                      <label className="block text-lg font-bold text-gray-800 mb-3">
-                        Password <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="password"
-                        value={formData.password}
-                        onChange={(e) => {
-                          setFormData({
-                            ...formData,
-                            password: e.target.value,
-                          });
-                          if (formErrors.password) {
-                            setFormErrors({ ...formErrors, password: "" });
-                          }
-                        }}
-                        className={`w-full border-2 rounded-xl px-4 py-4 text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 ${
-                          formErrors.password
-                            ? "border-red-500 bg-red-50"
-                            : "border-indigo-200"
-                        }`}
-                        placeholder="Enter password (min 6 characters)"
-                      />
-                      {formErrors.password && (
-                        <p className="mt-2 text-sm text-red-600 font-medium">
-                          {formErrors.password}
-                        </p>
-                      )}
-                    </div>
+                     <div>
+                     <label className="block text-lg font-bold text-gray-800 mb-3">
+                       New Password (Optional)
+                     </label>
+                     <div className="relative">
+                       <input
+                         type={showNewPassword ? "text" : "password"}
+                         value={formData.password}
+                         onChange={(e) => {
+                           setFormData({
+                             ...formData,
+                             password: e.target.value,
+                           });
+                           if (formErrors.password) {
+                             setFormErrors({ ...formErrors, password: "" });
+                           }
+                         }}
+                         className={`w-full border-2 rounded-xl px-4 py-4 pr-12 text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 ${
+                           formErrors.password
+                             ? "border-red-500 bg-red-50"
+                             : "border-indigo-200"
+                         }`}
+                         placeholder="Leave blank to keep current password"
+                       />
+                       <button
+                         type="button"
+                         onClick={() => setShowNewPassword(!showNewPassword)}
+                         className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-700 hover:text-indigo-600 transition-colors"
+                         aria-label={showNewPassword ? "Hide password" : "Show password"}
+                       >
+                         {showNewPassword ? <FiEyeOff size={22} /> : <FiEye size={22} />}
+                       </button>
+                     </div>
+                     {formErrors.password && (
+                       <p className="mt-2 text-sm text-red-600 font-medium">
+                         {formErrors.password}
+                       </p>
+                     )}
+                   </div>
                   )}
 
                   {editingMember && loggedInUser.type === "super_admin" ? (
                     <div>
-                      <label className="block text-lg font-bold text-gray-800 mb-3">
-                        New Password (Optional)
-                      </label>
+                    <label className="block text-lg font-bold text-gray-800 mb-3">
+                      New Password (Optional)
+                    </label>
+                    <div className="relative">
                       <input
-                        type="password"
+                        type={showNewPassword ? "text" : "password"}
                         value={formData.password}
                         onChange={(e) => {
                           setFormData({
@@ -1038,19 +1125,28 @@ const TeamMember = () => {
                             setFormErrors({ ...formErrors, password: "" });
                           }
                         }}
-                        className={`w-full border-2 rounded-xl px-4 py-4 text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 ${
+                        className={`w-full border-2 rounded-xl px-4 py-4 pr-12 text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 ${
                           formErrors.password
                             ? "border-red-500 bg-red-50"
                             : "border-indigo-200"
                         }`}
                         placeholder="Leave blank to keep current password"
                       />
-                      {formErrors.password && (
-                        <p className="mt-2 text-sm text-red-600 font-medium">
-                          {formErrors.password}
-                        </p>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => setShowNewPassword(!showNewPassword)}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-800 hover:text-indigo-600 transition-colors z-10"
+                        aria-label={showNewPassword ? "Hide password" : "Show password"}
+                      >
+                        {showNewPassword ? <FiEyeOff size={22} className="stroke-current" /> : <FiEye size={22} className="stroke-current" />}
+                      </button>
                     </div>
+                    {formErrors.password && (
+                      <p className="mt-2 text-sm text-red-600 font-medium">
+                        {formErrors.password}
+                      </p>
+                    )}
+                  </div>
                   ) : null}
                 </div>
 
@@ -1066,6 +1162,8 @@ const TeamMember = () => {
                         phone: "",
                         role: "",
                       });
+                      setShowPassword(false);
+                      setShowNewPassword(false);
                     }}
                     disabled={saving}
                     className="px-8 py-4 text-lg font-bold text-gray-800 bg-gray-200 rounded-xl hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 border-2 border-gray-300"

@@ -85,7 +85,7 @@ const Login = () => {
             className="mx-auto w-20 h-20 object-contain mb-3 drop-shadow-md"
           />
           <h1 className="text-3xl font-extrabold text-gray-800 tracking-tight">
-            Welcome Back 👋
+            Login
           </h1>
           <p className="text-gray-500 mt-2">Login to access your dashboard</p>
         </div>
@@ -119,35 +119,39 @@ const Login = () => {
             </div>
 
             {/* Password Input */}
-            <div className="relative">
-              <label
-                htmlFor="password"
-                className="block text-sm font-semibold text-gray-700"
-              >
-                Password
-              </label>
-              <input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                placeholder="Enter your password"
-                className={`mt-2 w-full p-3 pr-12 rounded-xl border ${
-                  errors.password ? "border-red-400" : "border-gray-300"
-                } bg-white/70 focus:ring-2 focus:ring-green-400 focus:outline-none transition-all duration-200 shadow-sm`}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute inset-y-0 right-3 flex items-center px-1 text-gray-500 hover:text-green-600"
-              >
-                {showPassword ? <FiEyeOff size={20} /> : <FiEye size={20} />}
-              </button>
-              {errors.password && (
-                <p className="text-red-500 text-sm mt-1">{errors.password}</p>
-              )}
-            </div>
+           {/* Password Input */}
+<div className="relative">
+  <label
+    htmlFor="password"
+    className="block text-sm font-semibold text-gray-700"
+  >
+    Password
+  </label>
+  <div className="relative">
+    <input
+      id="password"
+      type={showPassword ? "text" : "password"}
+      name="password"
+      value={formData.password}
+      onChange={handleChange}
+      placeholder="Enter your password"
+      className={`mt-2 w-full p-3 pr-12 rounded-xl border ${
+        errors.password ? "border-red-400" : "border-gray-300"
+      } bg-white/70 focus:ring-2 focus:ring-green-400 focus:outline-none transition-all duration-200 shadow-sm`}
+    />
+    <button
+      type="button"
+      onClick={() => setShowPassword((prev) => !prev)}
+      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-green-600 transition-colors"
+      aria-label={showPassword ? "Hide password" : "Show password"}
+    >
+      {showPassword ? <FiEyeOff size={20} /> : <FiEye size={20} />}
+    </button>
+  </div>
+  {errors.password && (
+    <p className="text-red-500 text-sm mt-1">{errors.password}</p>
+  )}
+</div>
 
             {/* Global Error Message */}
             {globalError && (
