@@ -1,9 +1,8 @@
-import { mdiClose } from "@mdi/js";
+import { mdiClose, mdiLoading } from "@mdi/js";
 import Icon from "@mdi/react";
 import { useState, useEffect } from "react";
 import apiRequest from "../../lib/utils/apiInstance";
 import { toast } from "react-toastify";
-
 const RideInfoModal = ({
   isOpen,
   onClose,
@@ -39,6 +38,7 @@ const RideInfoModal = ({
     pccImageFront: "",
     bankDetails: "",
   });
+  const [isLoading, setIsLoading] = useState(false);
 
   // Validation patterns
   const validationPatterns = {
@@ -148,117 +148,6 @@ const RideInfoModal = ({
     }
     setDocumentData(newData);
   }, [user, docType]);
-
-  // const validateDocumentData = async (docType, documentData) => {
-  //     setIsValidating(true);
-  //     const errors = [];
-
-  //     const validateFile = (file, label) => {
-  //         if (!file) {
-  //             errors.push(`${label} is required.`);
-  //         } else if (file instanceof File && !isValidImage(file)) {
-  //             errors.push(`${label} must be a valid image (JPEG/PNG, 10KB–5MB).`);
-  //         }
-  //     };
-
-  //     try {
-  //         switch (docType) {
-  //             case "profile":
-
-  //                 validateFile(documentData.profile, "Profile image");
-  //                 break;
-
-  //             case "vehicle_info":
-
-  //                 if (!documentData.vehicleDetails?.vehicle_type) {
-  //                     errors.push("Vehicle type is required.");
-  //                 }
-
-  //                 if (!documentData.vehicleDetails?.vehicle_number) {
-  //                     errors.push("Vehicle number is required.");
-  //                 }
-  //                 break;
-
-  //             case "vehicle_license":
-
-  //                 if (!documentData.licenseNumber) errors.push("License number is required.");
-  //                 if (!documentData.expiryDate || !validateDate(documentData.expiryDate, 'expiry')) {
-  //                     errors.push("Valid expiry date is required.");
-  //                 }
-  //                 validateFile(documentData.imageFront, "License front image");
-  //                 validateFile(documentData.imageBack, "License back image");
-
-  //                 if (documentData.imageFront instanceof File) {
-  //                     const text = await extractTextFromImage(documentData.imageFront);
-  //                     if (text && !text.replace(/\s/g, '').includes(documentData.licenseNumber?.replace(/\s/g, ''))) {
-  //                         errors.push("License number mismatch with image.");
-  //                     }
-  //                 }
-  //                 break;
-
-  //             case "aadhar":
-  //                 if (!documentData.aadharDetails?.aadhar_number) {
-  //                     errors.push("Aadhar number is required.");
-  //                 }
-  //                 validateFile(documentData.aadharImageFront, "Aadhar front image");
-  //                 validateFile(documentData.aadharImageBack, "Aadhar back image");
-  //                 break;
-
-  //             case "pan":
-
-  //                 if (!documentData.panDetails?.pan_number) {
-  //                     errors.push("PAN number is required.");
-  //                 }
-  //                 validateFile(documentData.panImageFront, "PAN image");
-  //                 break;
-
-  //             case "rc":
-
-  //                 if (!documentData.rcDetails.expiry_date || !validateDate(documentData.rcDetails.expiry_date, 'expiry')) {
-  //                     errors.push("Valid expiry date is required.");
-  //                 }
-  //                 validateFile(documentData.rcImageFront, "RC front image");
-  //                 validateFile(documentData.rcImageBack, "RC back image");
-  //                 break;
-
-  //             case "vehicle_insurance":
-
-  //                 if (!documentData.insuranceDetails.expiry_date || !validateDate(documentData.insuranceDetails.expiry_date, 'expiry')) {
-  //                     errors.push("Valid expiry date is required.");
-  //                 }
-  //                 validateFile(documentData.insuranceImageFront, "Insurance image");
-  //                 break;
-
-  //             case "pcc":
-  //                 if (!documentData.pccDetails.expiry_date || !validateDate(documentData.pccDetails.expiry_date, 'expiry')) {
-  //                     errors.push("Valid expiry date is required.");
-  //                 }
-  //                 validateFile(documentData.pccImageFront, "PCC image");
-  //                 break;
-
-  //             case "bank_detail":
-  //                 if (!documentData.bankDetails?.account_number) {
-  //                     errors.push("Account number is required.");
-  //                 }
-  //                 if (!documentData.bankDetails?.ifsc_code) {
-  //                     errors.push("IFSC code is required.");
-  //                 }
-  //                 break;
-
-  //             default:
-  //                 errors.push("Unknown document type.");
-  //         }
-  //     } catch (err) {
-  //         console.error("Validation error:", err);
-  //         errors.push("Something went wrong during validation.");
-  //     } finally {
-  //         setIsValidating(false);
-  //     }
-
-  //     setValidationErrors(errors);
-  //     return errors.length ? errors.join(". ") : null;
-  // };
-
   const validateDocumentData = async (docType, documentData) => {
     setIsValidating(true);
     const errors = [];
@@ -465,6 +354,7 @@ const RideInfoModal = ({
     };
 
     try {
+      setIsLoading(true); // 🆕 show loader
       const response = await apiRequest(
         "POST",
         "/riders/admin/update-status",
@@ -928,12 +818,29 @@ const RideInfoModal = ({
             >
               Cancel
             </button>
+            {/* 🆕 Save button with loader */}
             <button
-              className="bg-green-500 text-white py-2 px-4 rounded"
+              className={`bg-green-500 text-white py-2 px-4 rounded flex items-center justify-center gap-2 ${
+                isLoading ? "opacity-70 cursor-not-allowed" : ""
+              }`}
               onClick={handleSave}
-              disabled={isValidating}
+              disabled={isLoading || isValidating}
             >
-              {isValidating ? "Validating..." : "Save"}
+              {isLoading ? (
+                <>
+                  <Icon
+                    path={mdiLoading}
+                    size={1}
+                    spin={1} // 🆕 animate spinner
+                    className="animate-spin"
+                  />
+                  Saving...
+                </>
+              ) : isValidating ? (
+                "Validating..."
+              ) : (
+                "Save"
+              )}
             </button>
           </div>
         )}

@@ -50,6 +50,14 @@ const RideDetails = () => {
   const [allOrders, setAllOrders] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [filteredUsers, setFilteredUsers] = useState([]);
+
+  // Tab state management
+  const [activeTab, setActiveTab] = useState("activeVerified");
+  const [completeOrders, setCompleteOrders] = useState([]);
+  const [pendingDeclinedOrders, setPendingDeclinedOrders] = useState([]);
+  const [activeVerifiedRiders, setActiveVerifiedRiders] = useState([]);
+  const [notCompleteRiders, setNotCompleteRiders] = useState([]);
+
   const [riderStats, setRiderStats] = useState({
     total: 0,
     active: 0,
@@ -125,6 +133,36 @@ const RideDetails = () => {
 
     return stats;
   };
+
+  // Function to categorize riders into tabs based on verification status
+  const categorizeRiders = (riders) => {
+    const activeVerified = riders.filter(
+      (rider) => rider.is_profile_completed && !rider.is_deleted
+    );
+    const notComplete = riders.filter(
+      (rider) => !rider.is_profile_completed || rider.is_deleted
+    );
+
+    return { activeVerified, notComplete };
+  };
+
+  // Function to categorize orders into tabs
+  const categorizeOrders = (orders) => {
+    const complete = orders.filter(
+      (order) => order.status === "completed" || order.status === "delivered"
+    );
+    const pendingDeclined = orders.filter(
+      (order) =>
+        order.status === "pending" ||
+        order.status === "cancelled" ||
+        order.status === "declined" ||
+        order.status === "processing" ||
+        order.status === "failed"
+    );
+
+    return { complete, pendingDeclined };
+  };
+
   const applyFilter = (filter, riders) => {
     if (typeof filter === "object" && filter.type === "rating") {
       return riders.filter((rider) => {
@@ -160,6 +198,11 @@ const RideDetails = () => {
         setAllFetchedRiders(riders);
         setAllRiders(applyFilter(selectedFilter, riders));
 
+        // Categorize riders for tabs
+        const { activeVerified, notComplete } = categorizeRiders(riders);
+        setActiveVerifiedRiders(activeVerified);
+        setNotCompleteRiders(notComplete);
+
         const riderDataMap = {};
         riders.forEach((rider) => {
           riderDataMap[rider._id] = rider;
@@ -167,8 +210,21 @@ const RideDetails = () => {
         const stats = calculateRiderStats(riders);
         setRiderStats(stats);
         setRiderData(riderDataMap);
-        setUsers(applyFilter(selectedFilter, riders));
-        setTotalRows(response.data.data.total || riders.length);
+
+        // Set initial data based on active tab (only for rider documents)
+        if (selectedDataType === "rider_documents") {
+          if (activeTab === "activeVerified") {
+            setUsers(activeVerified);
+            setTotalRows(activeVerified.length);
+          } else {
+            setUsers(notComplete);
+            setTotalRows(notComplete.length);
+          }
+        } else {
+          // For other data types, use all riders
+          setUsers(riders);
+          setTotalRows(riders.length);
+        }
       }
     } catch (err) {
       setError("Failed to fetch riders data.");
@@ -235,18 +291,47 @@ const RideDetails = () => {
     if (allFetchedRiders.length > 0) {
       const filtered = applyFilter(selectedFilter, allFetchedRiders);
       setAllRiders(filtered); // for rider dropdown
-      setUsers(filtered); // for table data
+
+      // Categorize filtered riders for tabs
+      const { activeVerified, notComplete } = categorizeRiders(filtered);
+      setActiveVerifiedRiders(activeVerified);
+      setNotCompleteRiders(notComplete);
+
+      // Set data based on active tab (only for rider documents)
+      if (selectedDataType === "rider_documents") {
+        if (activeTab === "activeVerified") {
+          setUsers(activeVerified);
+          setTotalRows(activeVerified.length);
+        } else {
+          setUsers(notComplete);
+          setTotalRows(notComplete.length);
+        }
+      } else {
+        // For other data types, use all filtered riders
+        setUsers(filtered);
+        setTotalRows(filtered.length);
+      }
+
       setSelectedRider("all"); // reset selected rider
     }
-  }, [selectedFilter]);
+  }, [selectedFilter, activeTab, selectedDataType]);
 
   useEffect(() => {
     if (selectedDataType === "orders" && allOrders.length > 0) {
-      const start = (page - 1) * perPage;
-      const end = start + perPage;
-      setUsers(allOrders.slice(start, end));
+      const { complete, pendingDeclined } = categorizeOrders(allOrders);
+      setCompleteOrders(complete);
+      setPendingDeclinedOrders(pendingDeclined);
+
+      // Set data based on active tab
+      if (activeTab === "complete") {
+        setUsers(complete);
+        setTotalRows(complete.length);
+      } else {
+        setUsers(pendingDeclined);
+        setTotalRows(pendingDeclined.length);
+      }
     }
-  }, [page, perPage, allOrders, selectedDataType]);
+  }, [page, perPage, allOrders, selectedDataType, activeTab]);
 
   const fetchData = async () => {
     setLoading(true);
@@ -289,7 +374,18 @@ const RideDetails = () => {
 
           if (selectedDataType === "orders") {
             setAllOrders(orders);
-            setTotalRows(orders.length);
+            const { complete, pendingDeclined } = categorizeOrders(orders);
+            setCompleteOrders(complete);
+            setPendingDeclinedOrders(pendingDeclined);
+
+            // Set initial data based on active tab
+            if (activeTab === "complete") {
+              setUsers(complete);
+              setTotalRows(complete.length);
+            } else {
+              setUsers(pendingDeclined);
+              setTotalRows(pendingDeclined.length);
+            }
           } else if (selectedDataType === "payments") {
             // Use billing details since payment is null
             const payments = orders.map((order) => ({
@@ -345,6 +441,12 @@ const RideDetails = () => {
   const handleRiderChange = (value) => {
     setSelectedRider(value);
     setPage(1); // Reset to first page when changing rider
+
+    // Reset to appropriate tab when changing rider selection
+    if (selectedDataType === "rider_documents") {
+      setActiveTab("activeVerified"); // Default to active verified tab
+    }
+
     if (
       value === "all" &&
       (selectedDataType === "orders" || selectedDataType === "payments")
@@ -366,7 +468,38 @@ const RideDetails = () => {
       setSelectedDataType(newValue);
     }
 
+    // Reset active tab based on data type
+    if (newValue === "orders") {
+      setActiveTab("complete");
+    } else if (newValue === "rider_documents") {
+      setActiveTab("activeVerified");
+    }
+
     setPage(1); // Reset to first page
+  };
+
+  // Handle tab switching
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    setPage(1); // Reset to first page
+
+    if (selectedDataType === "orders") {
+      if (tab === "complete") {
+        setUsers(completeOrders);
+        setTotalRows(completeOrders.length);
+      } else {
+        setUsers(pendingDeclinedOrders);
+        setTotalRows(pendingDeclinedOrders.length);
+      }
+    } else if (selectedDataType === "rider_documents") {
+      if (tab === "activeVerified") {
+        setUsers(activeVerifiedRiders);
+        setTotalRows(activeVerifiedRiders.length);
+      } else {
+        setUsers(notCompleteRiders);
+        setTotalRows(notCompleteRiders.length);
+      }
+    }
   };
 
   const renderStatus = (status) => {
@@ -654,18 +787,18 @@ const RideDetails = () => {
       cell: (row) => {
         return (
           <div className="flex items-center gap-2">
-            {row.aadhar ? (
+            {row.aadhar && row.aadhar.status ? (
               <>
                 <div>{renderStatus(row.aadhar.status)}</div>
                 <Icon
                   path={mdiPencil}
                   size={0.8}
-                  className="text-blue-500 cursor-pointer"
+                  className="text-blue-500 cursor-pointer hover:text-blue-700 transition-colors"
                   onClick={() => openModal(row, row.aadhar, "aadhar")}
                 />
               </>
             ) : (
-              <span className="text-gray-500">Not Uploaded</span>
+              <span className="text-gray-500 text-sm">Not Uploaded</span>
             )}
           </div>
         );
@@ -679,20 +812,20 @@ const RideDetails = () => {
       cell: (row) => {
         return (
           <div className="flex items-center gap-2">
-            {row.vehicle_info ? (
+            {row.vehicle_info && row.vehicle_info.status ? (
               <>
                 <div>{renderStatus(row.vehicle_info.status)}</div>
                 <Icon
                   path={mdiPencil}
                   size={0.8}
-                  className="text-blue-500 cursor-pointer"
+                  className="text-blue-500 cursor-pointer hover:text-blue-700 transition-colors"
                   onClick={() =>
                     openModal(row, row.vehicle_info, "vehicle_info")
                   }
                 />
               </>
             ) : (
-              <span className="text-gray-500">Not Uploaded</span>
+              <span className="text-gray-500 text-sm">Not Uploaded</span>
             )}
           </div>
         );
@@ -706,20 +839,20 @@ const RideDetails = () => {
       cell: (row) => {
         return (
           <div className="flex items-center gap-2">
-            {row.vehicle_license ? (
+            {row.vehicle_license && row.vehicle_license.status ? (
               <>
                 <div>{renderStatus(row.vehicle_license.status)}</div>
                 <Icon
                   path={mdiPencil}
                   size={0.8}
-                  className="text-blue-500 cursor-pointer"
+                  className="text-blue-500 cursor-pointer hover:text-blue-700 transition-colors"
                   onClick={() =>
                     openModal(row, row.vehicle_license, "vehicle_license")
                   }
                 />
               </>
             ) : (
-              <span className="text-gray-500">Not Uploaded</span>
+              <span className="text-gray-500 text-sm">Not Uploaded</span>
             )}
           </div>
         );
@@ -733,20 +866,20 @@ const RideDetails = () => {
       cell: (row) => {
         return (
           <div className="flex items-center gap-2">
-            {row.vehicle_insurance ? (
+            {row.vehicle_insurance && row.vehicle_insurance.status ? (
               <>
                 <div>{renderStatus(row.vehicle_insurance.status)}</div>
                 <Icon
                   path={mdiPencil}
                   size={0.8}
-                  className="text-blue-500 cursor-pointer"
+                  className="text-blue-500 cursor-pointer hover:text-blue-700 transition-colors"
                   onClick={() =>
                     openModal(row, row.vehicle_insurance, "vehicle_insurance")
                   }
                 />
               </>
             ) : (
-              <span className="text-gray-500">Not Uploaded</span>
+              <span className="text-gray-500 text-sm">Not Uploaded</span>
             )}
           </div>
         );
@@ -760,18 +893,18 @@ const RideDetails = () => {
       cell: (row) => {
         return (
           <div className="flex items-center gap-2">
-            {row.pan ? (
+            {row.pan && row.pan.status ? (
               <>
                 <div>{renderStatus(row.pan.status)}</div>
                 <Icon
                   path={mdiPencil}
                   size={0.8}
-                  className="text-blue-500 cursor-pointer"
+                  className="text-blue-500 cursor-pointer hover:text-blue-700 transition-colors"
                   onClick={() => openModal(row, row.pan, "pan")}
                 />
               </>
             ) : (
-              <span className="text-gray-500">Not Uploaded</span>
+              <span className="text-gray-500 text-sm">Not Uploaded</span>
             )}
           </div>
         );
@@ -785,18 +918,18 @@ const RideDetails = () => {
       cell: (row) => {
         return (
           <div className="flex items-center gap-2">
-            {row.rc ? (
+            {row.rc && row.rc.status ? (
               <>
                 <div>{renderStatus(row.rc.status)}</div>
                 <Icon
                   path={mdiPencil}
                   size={0.8}
-                  className="text-blue-500 cursor-pointer"
+                  className="text-blue-500 cursor-pointer hover:text-blue-700 transition-colors"
                   onClick={() => openModal(row, row.rc, "rc")}
                 />
               </>
             ) : (
-              <span className="text-gray-500">Not Uploaded</span>
+              <span className="text-gray-500 text-sm">Not Uploaded</span>
             )}
           </div>
         );
@@ -811,18 +944,18 @@ const RideDetails = () => {
       cell: (row) => {
         return (
           <div className="flex items-center gap-2">
-            {row.bank_detail ? (
+            {row.bank_detail && row.bank_detail.status ? (
               <>
                 <div>{renderStatus(row.bank_detail.status)}</div>
                 <Icon
                   path={mdiPencil}
                   size={0.8}
-                  className="text-blue-500 cursor-pointer"
+                  className="text-blue-500 cursor-pointer hover:text-blue-700 transition-colors"
                   onClick={() => openModal(row, row.bank_detail, "bank_detail")}
                 />
               </>
             ) : (
-              <span className="text-gray-500">Not Uploaded</span>
+              <span className="text-gray-500 text-sm">Not Uploaded</span>
             )}
           </div>
         );
@@ -1042,6 +1175,13 @@ const RideDetails = () => {
     }
   };
 
+  // Check if we should show tabs (for both rider documents and orders data types)
+  const shouldShowTabs =
+    (selectedDataType === "orders" &&
+      (completeOrders.length > 0 || pendingDeclinedOrders.length > 0)) ||
+    (selectedDataType === "rider_documents" &&
+      (activeVerifiedRiders.length > 0 || notCompleteRiders.length > 0));
+
   return (
     <div className="p-3">
       <h1 className="text-3xl font-semibold mb-4 text-black">{getTitle()}</h1>
@@ -1078,10 +1218,140 @@ const RideDetails = () => {
           color="red"
         />
       </div>
+
+      {/* Tab Navigation - Show for both rider documents and orders */}
+      {shouldShowTabs && (
+        <div className="mb-6 bg-white rounded-lg shadow-sm border border-gray-200 p-1">
+          <div className="border-b border-gray-200">
+            <nav className="-mb-px flex space-x-8">
+              {selectedDataType === "orders" ? (
+                <>
+                  <button
+                    onClick={() => handleTabChange("complete")}
+                    className={`py-3 px-4 border-b-2 font-medium text-sm transition-all duration-300 rounded-t-lg ${
+                      activeTab === "complete"
+                        ? "border-green-500 text-green-600 bg-green-50"
+                        : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 hover:bg-gray-50"
+                    }`}
+                  >
+                    <div className="flex items-center space-x-3">
+                      <div
+                        className={`w-3 h-3 rounded-full transition-colors duration-200 ${
+                          activeTab === "complete"
+                            ? "bg-green-500"
+                            : "bg-gray-400"
+                        }`}
+                      ></div>
+                      <span className="font-semibold">Complete Orders</span>
+                      <span
+                        className={`text-xs font-medium px-2.5 py-1 rounded-full transition-colors duration-200 ${
+                          activeTab === "complete"
+                            ? "bg-green-200 text-green-800"
+                            : "bg-gray-100 text-gray-600"
+                        }`}
+                      >
+                        {completeOrders.length}
+                      </span>
+                    </div>
+                  </button>
+                  <button
+                    onClick={() => handleTabChange("pending")}
+                    className={`py-3 px-4 border-b-2 font-medium text-sm transition-all duration-300 rounded-t-lg ${
+                      activeTab === "pending"
+                        ? "border-orange-500 text-orange-600 bg-orange-50"
+                        : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 hover:bg-gray-50"
+                    }`}
+                  >
+                    <div className="flex items-center space-x-3">
+                      <div
+                        className={`w-3 h-3 rounded-full transition-colors duration-200 ${
+                          activeTab === "pending"
+                            ? "bg-orange-500"
+                            : "bg-gray-400"
+                        }`}
+                      ></div>
+                      <span className="font-semibold">Pending & Declined</span>
+                      <span
+                        className={`text-xs font-medium px-2.5 py-1 rounded-full transition-colors duration-200 ${
+                          activeTab === "pending"
+                            ? "bg-orange-200 text-orange-800"
+                            : "bg-gray-100 text-gray-600"
+                        }`}
+                      >
+                        {pendingDeclinedOrders.length}
+                      </span>
+                    </div>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    onClick={() => handleTabChange("activeVerified")}
+                    className={`py-3 px-4 border-b-2 font-medium text-sm transition-all duration-300 rounded-t-lg ${
+                      activeTab === "activeVerified"
+                        ? "border-green-500 text-green-600 bg-green-50"
+                        : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 hover:bg-gray-50"
+                    }`}
+                  >
+                    <div className="flex items-center space-x-3">
+                      <div
+                        className={`w-3 h-3 rounded-full transition-colors duration-200 ${
+                          activeTab === "activeVerified"
+                            ? "bg-green-500"
+                            : "bg-gray-400"
+                        }`}
+                      ></div>
+                      <span className="font-semibold">Active & Verified</span>
+                      <span
+                        className={`text-xs font-medium px-2.5 py-1 rounded-full transition-colors duration-200 ${
+                          activeTab === "activeVerified"
+                            ? "bg-green-200 text-green-800"
+                            : "bg-gray-100 text-gray-600"
+                        }`}
+                      >
+                        {activeVerifiedRiders.length}
+                      </span>
+                    </div>
+                  </button>
+                  <button
+                    onClick={() => handleTabChange("notComplete")}
+                    className={`py-3 px-4 border-b-2 font-medium text-sm transition-all duration-300 rounded-t-lg ${
+                      activeTab === "notComplete"
+                        ? "border-red-500 text-red-600 bg-red-50"
+                        : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 hover:bg-gray-50"
+                    }`}
+                  >
+                    <div className="flex items-center space-x-3">
+                      <div
+                        className={`w-3 h-3 rounded-full transition-colors duration-200 ${
+                          activeTab === "notComplete"
+                            ? "bg-red-500"
+                            : "bg-gray-400"
+                        }`}
+                      ></div>
+                      <span className="font-semibold">Not Complete</span>
+                      <span
+                        className={`text-xs font-medium px-2.5 py-1 rounded-full transition-colors duration-200 ${
+                          activeTab === "notComplete"
+                            ? "bg-red-200 text-red-800"
+                            : "bg-gray-100 text-gray-600"
+                        }`}
+                      >
+                        {notCompleteRiders.length}
+                      </span>
+                    </div>
+                  </button>
+                </>
+              )}
+            </nav>
+          </div>
+        </div>
+      )}
+
       <div className="bg-white shadow-md rounded-lg p-4 pb-0">
         {/* Filter Controls - Rider selection first */}
         <div className="flex flex-wrap gap-4 mb-6">
-          <div class="flex flex-wrap gap-4 flex-auto">
+          <div className="flex flex-wrap gap-4 flex-auto">
             <div className="w-1/5">
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Select Rider
@@ -1325,52 +1595,138 @@ const RideDetails = () => {
           </div>
         )}
 
-        <DataTable
-          columns={columns}
-          data={searchTerm.trim() ? filteredUsers : users}
-          pagination
-          progressPending={loading}
-          paginationTotalRows={
-            searchTerm.trim() ? filteredUsers.length : totalRows
-          }
-          paginationPerPage={perPage}
-          paginationServer={!searchTerm.trim()}
-          paginationServerOptions={{
-            persistSelectedOnPageChange: true,
-          }}
-          onChangePage={searchTerm.trim() ? undefined : handlePageChange}
-          onChangeRowsPerPage={
-            searchTerm.trim() ? undefined : handlePerRowsChange
-          }
-          noDataComponent={
-            <div className="py-4 text-gray-600">
-              {searchTerm.trim()
-                ? `No results found for "${searchTerm}"`
-                : "No data found"}
-            </div>
-          }
-          customStyles={{
-            rows: {
-              style: {
-                borderBottom: "1px solid #e5e7eb",
-                fontSize: 14,
+        <div
+          className={`transition-all duration-300 ${
+            shouldShowTabs ? "opacity-100" : "opacity-100"
+          }`}
+        >
+          <DataTable
+            columns={columns}
+            data={searchTerm.trim() ? filteredUsers : users}
+            pagination
+            progressPending={loading}
+            paginationTotalRows={
+              searchTerm.trim() ? filteredUsers.length : totalRows
+            }
+            paginationPerPage={perPage}
+            paginationServer={!searchTerm.trim()}
+            paginationServerOptions={{
+              persistSelectedOnPageChange: true,
+            }}
+            onChangePage={searchTerm.trim() ? undefined : handlePageChange}
+            onChangeRowsPerPage={
+              searchTerm.trim() ? undefined : handlePerRowsChange
+            }
+            noDataComponent={
+              <div className="py-12 text-center">
+                {searchTerm.trim() ? (
+                  <div className="text-gray-600">
+                    <svg
+                      className="mx-auto h-12 w-12 text-gray-400"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                      />
+                    </svg>
+                    <h3 className="mt-2 text-sm font-medium text-gray-900">
+                      No results found
+                    </h3>
+                    <p className="mt-1 text-sm text-gray-500">
+                      No results found for "{searchTerm}"
+                    </p>
+                  </div>
+                ) : shouldShowTabs ? (
+                  <div className="text-gray-600">
+                    <svg
+                      className="mx-auto h-12 w-12 text-gray-400"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      />
+                    </svg>
+                    <h3 className="mt-2 text-sm font-medium text-gray-900">
+                      {selectedDataType === "orders"
+                        ? `No ${
+                            activeTab === "complete"
+                              ? "Complete"
+                              : "Pending/Declined"
+                          } Orders`
+                        : `No ${
+                            activeTab === "activeVerified"
+                              ? "Active & Verified"
+                              : "Not Complete"
+                          } Riders`}
+                    </h3>
+                    <p className="mt-1 text-sm text-gray-500">
+                      {selectedDataType === "orders"
+                        ? activeTab === "complete"
+                          ? "No completed orders found for this rider."
+                          : "No pending or declined orders found for this rider."
+                        : activeTab === "activeVerified"
+                        ? "No active and verified riders found."
+                        : "No incomplete riders found."}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="text-gray-600">
+                    <svg
+                      className="mx-auto h-12 w-12 text-gray-400"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      />
+                    </svg>
+                    <h3 className="mt-2 text-sm font-medium text-gray-900">
+                      No data found
+                    </h3>
+                    <p className="mt-1 text-sm text-gray-500">
+                      No data available for the selected criteria.
+                    </p>
+                  </div>
+                )}
+              </div>
+            }
+            customStyles={{
+              rows: {
+                style: {
+                  borderBottom: "1px solid #e5e7eb",
+                  fontSize: 14,
+                },
               },
-            },
-            headRow: {
-              style: {
-                fontWeight: 500,
-                fontSize: 16,
-                color: "#fff",
-                backgroundColor: "#16a34a",
+              headRow: {
+                style: {
+                  fontWeight: 500,
+                  fontSize: 16,
+                  color: "#fff",
+                  backgroundColor: "#16a34a",
+                },
               },
-            },
-            cells: {
-              style: {
-                textAlign: "center",
+              cells: {
+                style: {
+                  textAlign: "center",
+                },
               },
-            },
-          }}
-        />
+            }}
+          />
+        </div>
       </div>
 
       {/* Modal for Updating Document Details */}
