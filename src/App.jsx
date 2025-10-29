@@ -18,6 +18,7 @@ import OrderListing from "./components/RestaurantForms/OrderListing.jsx";
 import ViewOrderDetails from "./pages/Admin/Orders/ViewOrderDetails.jsx";
 import Coupons from "./pages/Admin/Offers/Coupons.jsx";
 import RideDetails from "./pages/Admin/Ride/RideDetails.jsx";
+import WalletDetails from "./pages/Admin/Ride/WalletDetails.jsx";
 import CustomerDetails from "./pages/Admin/Customer/CustomerDetails.jsx";
 import AdminprofileSettings from "./pages/Admin/Settings/AdminprofileSettings.jsx";
 import AppFeedBacks from "./pages/Admin/Feedback/AppFeedBacks.jsx";
@@ -175,10 +176,25 @@ function App() {
             </Route>
 
             {/* Riders/Customers */}
-            <Route
+            {/* <Route
               element={<RequirePermission module="Riders" action="riders" />}
             >
               <Route path="/riders" element={<RideDetails />} />
+              <Route path="/riders/wallet/:riderId" element={<WalletDetails />} />
+            </Route> */}
+            <Route
+              element={
+                <RequirePermission
+                  module="Riders"
+                  action={["riders", "rider_wallet_details"]}
+                />
+              }
+            >
+              <Route path="/riders" element={<RideDetails />} />
+              <Route
+                path="/riders/wallet/:riderId"
+                element={<WalletDetails />}
+              />
             </Route>
             <Route
               element={

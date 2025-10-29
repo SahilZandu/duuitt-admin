@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import DataTable from "react-data-table-component";
 import RideInfoModal from "../../../components/Modal/RideInfoModal";
 import apiRequest from "../../../lib/utils/apiInstance";
@@ -28,6 +29,7 @@ import BlockSuspendModal from "../../../components/Modal/BlockSuspendModal";
 import { toast } from "react-toastify";
 
 const RideDetails = () => {
+  const navigate = useNavigate();
   const [users, setUsers] = useState([]);
   const [selectedFilter, setSelectedFilter] = useState("all");
   const [allFetchedRiders, setAllFetchedRiders] = useState([]);
@@ -106,6 +108,7 @@ const RideDetails = () => {
     rating_to_rider: true,
     reason: true,
     account_block_suspend: true,
+    wallet_balance: true,
   });
   const calculateRiderStats = (riders) => {
     const stats = {
@@ -772,6 +775,35 @@ const RideDetails = () => {
         );
       },
       width: "170px",
+    },
+    {
+      id: "wallet_balance",
+      name: "Wallet Balance",
+      cell: (row) => {
+        const handleWalletClick = () => {
+          if (row.wallet) {
+            navigate(`/riders/wallet/${row._id}`);
+          }
+        };
+
+        return (
+          <div className="flex items-center gap-2">
+            {row.wallet && row.wallet.balance !== undefined ? (
+              <span
+                onClick={handleWalletClick}
+                className="text-green-600 font-semibold cursor-pointer hover:text-green-800 transition-colors"
+                title="Click to view wallet details"
+              >
+                ₹{row.wallet.balance.toFixed(2)}
+              </span>
+            ) : (
+              <span className="text-gray-500 text-sm">N/A</span>
+            )}
+          </div>
+        );
+      },
+      width: "150px",
+      center: true,
     },
   ];
   const handleBlockVendor = (row) => {
