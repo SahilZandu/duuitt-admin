@@ -99,8 +99,11 @@ const RideInfoModal = ({
   useEffect(() => {
     if (!user || !docType) return;
 
-    setStatus(user?.[docType]?.status || "pending");
-    setReason(user?.[docType]?.reason || "");
+    // When opening the modal, `user` may be the whole rider object (with nested doc)
+    // or just the specific document object (as passed from the table cell).
+    // Prefer direct fields from the document object, with a fallback to nested.
+    setStatus(user?.status || user?.[docType]?.status || "pending");
+    setReason(user?.reason || user?.[docType]?.reason || "");
 
     const newData = { ...documentData };
     switch (docType) {

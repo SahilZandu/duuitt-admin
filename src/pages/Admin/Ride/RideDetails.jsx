@@ -566,6 +566,10 @@ const RideDetails = () => {
         },
       }));
     }
+
+    // Fetch latest data from server so tabs (Active & Verified / Not Complete)
+    // reflect any changes that may impact verification state.
+    fetchAllRiders();
   };
 
   const toggleColumnSelector = () => {

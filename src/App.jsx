@@ -176,13 +176,16 @@ function App() {
             </Route>
 
             {/* Riders/Customers */}
-            {/* <Route
+            <Route
               element={<RequirePermission module="Riders" action="riders" />}
             >
               <Route path="/riders" element={<RideDetails />} />
-              <Route path="/riders/wallet/:riderId" element={<WalletDetails />} />
-            </Route> */}
-            <Route
+              <Route
+                path="/riders/wallet/:riderId"
+                element={<WalletDetails />}
+              />
+            </Route>
+            {/* <Route
               element={
                 <RequirePermission
                   module="Riders"
@@ -195,7 +198,7 @@ function App() {
                 path="/riders/wallet/:riderId"
                 element={<WalletDetails />}
               />
-            </Route>
+            </Route> */}
             <Route
               element={
                 <RequirePermission module="Customers" action="customers" />
