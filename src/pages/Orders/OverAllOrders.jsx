@@ -45,6 +45,9 @@ const OverAllOrders = () => {
   const [cancelReason, setCancelReason] = useState("");
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [cancelReasonError, setCancelReasonError] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
   const itemsPerPage = 10;
 
   useEffect(() => {
@@ -109,18 +112,63 @@ const OverAllOrders = () => {
     }
   };
 
+  // ---------------- CLEAR FILTERS ----------------
+  const handleClearFilters = () => {
+    setSearch("");
+    setStartDate("");
+    setEndDate("");
+    setStatusFilter("");
+    setCurrentPage(1);
+  };
+
+  // Get unique statuses from orders
+  const uniqueStatuses = [
+    ...new Set(orders.map((order) => order.status).filter(Boolean)),
+  ].sort();
+
   // ---------------- FILTER & PAGINATION ----------------
   const filteredOrders = orders.filter((order) => {
-    const searchLower = search.toLowerCase();
-    return (
+    const searchLower = search.toLowerCase().trim();
+
+    // Text search filter - if no search term, match all
+    const matchesSearch =
+      !searchLower ||
       order.customer?.name?.toLowerCase().includes(searchLower) ||
       order.rider?.name?.toLowerCase().includes(searchLower) ||
+      order._id?.toLowerCase().includes(searchLower) ||
       order.order_id?.toLowerCase().includes(searchLower) ||
       order.restaurant?.name?.toLowerCase().includes(searchLower) ||
       order.status?.toLowerCase().includes(searchLower) ||
       order.order_type?.toLowerCase().includes(searchLower) ||
-      order.customer?.phone?.toLowerCase().includes(searchLower)
-    );
+      String(order.customer?.phone || "")
+        .toLowerCase()
+        .includes(searchLower) ||
+      String(order.rider?.phone || "")
+        .toLowerCase()
+        .includes(searchLower) ||
+      String(order.restaurant?.phone || "")
+        .toLowerCase()
+        .includes(searchLower);
+
+    // Status filter
+    const matchesStatus = statusFilter
+      ? order.status?.toLowerCase() === statusFilter.toLowerCase()
+      : true;
+
+    // Date range filter
+    const orderDate = new Date(order.createdAt);
+    const start = startDate ? new Date(startDate) : null;
+    const end = endDate ? new Date(endDate) : null;
+
+    // Set end date to end of day for proper comparison
+    if (end) {
+      end.setHours(23, 59, 59, 999);
+    }
+
+    const matchesDateRange =
+      (!start || orderDate >= start) && (!end || orderDate <= end);
+
+    return matchesSearch && matchesStatus && matchesDateRange;
   });
 
   const indexOfLast = currentPage * itemsPerPage;
@@ -135,17 +183,122 @@ const OverAllOrders = () => {
 
   return (
     <div className="p-6 font-sans bg-gray-50 min-h-screen">
-      <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
-        <h1 className="text-3xl font-semibold text-gray-800">
-          📦 OverAll Orders List
-        </h1>
-        <input
-          type="text"
-          placeholder="🔍 Search by Order ID, Customer, Rider..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="border border-gray-300 rounded-xl p-3 w-full md:w-96 focus:ring-2 focus:ring-green-500 focus:outline-none"
-        />
+      <div className="flex flex-col gap-4 mb-6">
+        <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+          <h1 className="text-3xl font-semibold text-gray-800">
+            📦 OverAll Orders List
+          </h1>
+          <input
+            type="text"
+            placeholder="🔍 Search by Order ID, Customer, Rider..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="border border-gray-300 rounded-xl p-3 w-full md:w-96 focus:ring-2 focus:ring-green-500 focus:outline-none"
+          />
+        </div>
+
+        {/* Filter Section */}
+        <div className="bg-white rounded-xl shadow-md p-4 border border-gray-200">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            {/* Start Date */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Start Date
+              </label>
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => {
+                  setStartDate(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="border border-gray-300 rounded-lg p-2 w-full focus:ring-2 focus:ring-green-500 focus:outline-none text-sm"
+              />
+            </div>
+
+            {/* End Date */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                End Date
+              </label>
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => {
+                  setEndDate(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="border border-gray-300 rounded-lg p-2 w-full focus:ring-2 focus:ring-green-500 focus:outline-none text-sm"
+              />
+            </div>
+
+            {/* Status Filter */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Filter by Status
+              </label>
+              <select
+                value={statusFilter}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="border border-gray-300 rounded-lg p-2 w-full focus:ring-2 focus:ring-green-500 focus:outline-none text-sm"
+              >
+                <option value="">All Statuses</option>
+                {uniqueStatuses.map((status) => (
+                  <option key={status} value={status}>
+                    {status}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Clear Filters Button */}
+            <div className="flex items-end">
+              <button
+                onClick={handleClearFilters}
+                className="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-sm font-medium w-full transition-all duration-200"
+              >
+                Clear Filters
+              </button>
+            </div>
+          </div>
+
+          {/* Active Filters Display */}
+          {(search || startDate || endDate || statusFilter) && (
+            <div className="mt-3 pt-3 border-t border-gray-200">
+              <div className="flex flex-wrap gap-2 items-center">
+                <span className="text-sm font-medium text-gray-700">
+                  Active Filters:
+                </span>
+                {search && (
+                  <span className="bg-green-100 text-green-700 px-2 py-1 rounded text-xs">
+                    Search: {search}
+                  </span>
+                )}
+                {startDate && (
+                  <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs">
+                    From: {new Date(startDate).toLocaleDateString()}
+                  </span>
+                )}
+                {endDate && (
+                  <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs">
+                    To: {new Date(endDate).toLocaleDateString()}
+                  </span>
+                )}
+                {statusFilter && (
+                  <span className="bg-purple-100 text-purple-700 px-2 py-1 rounded text-xs">
+                    Status: {statusFilter}
+                  </span>
+                )}
+                <span className="text-sm text-gray-600">
+                  ({filteredOrders.length} results)
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="overflow-x-auto bg-white rounded-2xl shadow-lg border border-gray-200">
@@ -228,7 +381,7 @@ const OverAllOrders = () => {
                     </span>
                   </td>
                   <td className="py-3 px-4 font-semibold text-gray-800">
-                    ₹{order.total_amount || "0.00"}
+                    {order.total_amount || "0.00"}
                   </td>
                   <td className="py-3 px-4 text-gray-600">
                     {formatDate(order.createdAt)}

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Icon from "@mdi/react";
 import { mdiClose, mdiPlus, mdiTrashCan } from "@mdi/js";
 import Button from "@/components/Button/Button";
@@ -14,6 +14,7 @@ const BannerModal = ({ isOpen, onClose, onSubmit, initialData }) => {
   const [imagePreviews, setImagePreviews] = useState([]);
   const [additionalDetails, setAdditionalDetails] = useState([]);
   const [loading, setLoading] = useState(false);
+  const objectUrlsRef = useRef([]);
 
   const MAX_BANNER_IMAGES = 1;
   const MAX_DETAILS = 2;
@@ -32,8 +33,10 @@ const BannerModal = ({ isOpen, onClose, onSubmit, initialData }) => {
         );
         if (initialData.image_urls?.length) {
           setImagePreviews(initialData.image_urls.map((url) => `${url}`));
+          setFiles([]); // Clear files when loading existing data
         } else {
           setImagePreviews([]);
+          setFiles([]);
         }
         setAdditionalDetails(initialData.additional_details || []);
       } else {
@@ -49,16 +52,65 @@ const BannerModal = ({ isOpen, onClose, onSubmit, initialData }) => {
     }
   }, [isOpen, initialData]);
 
+  // Cleanup object URLs when component unmounts
+  useEffect(() => {
+    return () => {
+      objectUrlsRef.current.forEach((url) => {
+        URL.revokeObjectURL(url);
+      });
+      objectUrlsRef.current = [];
+    };
+  }, []);
+
   const handleFileChange = (e) => {
     const selectedFiles = Array.from(e.target.files);
-    const newFiles = [...files, ...selectedFiles].slice(0, MAX_BANNER_IMAGES);
+    if (selectedFiles.length === 0) return;
+
+    // Revoke old URLs to prevent memory leaks
+    objectUrlsRef.current.forEach((url) => {
+      URL.revokeObjectURL(url);
+    });
+    objectUrlsRef.current = [];
+
+    // Replace old files with new ones (don't append)
+    const newFiles = selectedFiles.slice(0, MAX_BANNER_IMAGES);
+    const newPreviews = newFiles.map((file) => {
+      const url = URL.createObjectURL(file);
+      objectUrlsRef.current.push(url);
+      return url;
+    });
+
     setFiles(newFiles);
-    setImagePreviews(newFiles.map((file) => URL.createObjectURL(file)));
+    setImagePreviews(newPreviews);
+  };
+
+  const handleRemoveImage = () => {
+    // Revoke object URLs
+    objectUrlsRef.current.forEach((url) => {
+      URL.revokeObjectURL(url);
+    });
+    objectUrlsRef.current = [];
+
+    setFiles([]);
+    setImagePreviews([]);
   };
 
   const handleDetailChange = (index, field, value) => {
     const newDetails = [...additionalDetails];
-    newDetails[index] = { ...newDetails[index], [field]: value };
+
+    // Special handling for image field to create preview URL
+    if (field === "image" && value instanceof File) {
+      const url = URL.createObjectURL(value);
+      objectUrlsRef.current.push(url);
+      newDetails[index] = {
+        ...newDetails[index],
+        [field]: value,
+        imagePreview: url, // Store preview URL separately
+      };
+    } else {
+      newDetails[index] = { ...newDetails[index], [field]: value };
+    }
+
     setAdditionalDetails(newDetails);
   };
 
@@ -78,8 +130,9 @@ const BannerModal = ({ isOpen, onClose, onSubmit, initialData }) => {
   };
 
   const handleSubmit = async () => {
-    if (!expireAt) {
-      toast.error("Expire date is required.");
+    // Validate that at least one image is present (either new file or existing preview)
+    if (imagePreviews.length === 0) {
+      toast.error("Please upload at least one banner image");
       return;
     }
 
@@ -98,7 +151,10 @@ const BannerModal = ({ isOpen, onClose, onSubmit, initialData }) => {
     formData.append("backgroundColorText", backgroundColorText);
     formData.append("expireAt", expireAt);
 
-    files.forEach((file) => formData.append("banner_images", file));
+    // Only append new files if they exist (for new upload or replacement)
+    if (files.length > 0) {
+      files.forEach((file) => formData.append("banner_images", file));
+    }
 
     if (additionalDetails.length) {
       const detailsPayload = additionalDetails.map((d, i) => ({
@@ -120,10 +176,11 @@ const BannerModal = ({ isOpen, onClose, onSubmit, initialData }) => {
     // Pass the FormData + id if editing
     try {
       await onSubmit(formData, initialData?._id);
+      // Close modal after successful submission
       onClose();
     } catch (err) {
       console.error(err);
-      toast.error("Something went wrong while saving.");
+      // Don't show toast here as parent already shows it
     } finally {
       setLoading(false);
     }
@@ -201,7 +258,7 @@ const BannerModal = ({ isOpen, onClose, onSubmit, initialData }) => {
         </div>
 
         {/* Expire At */}
-        <div className="mb-4">
+        {/* <div className="mb-4">
           <label className="block text-sm font-medium">Expire At</label>
           <input
             type="datetime-local"
@@ -210,31 +267,41 @@ const BannerModal = ({ isOpen, onClose, onSubmit, initialData }) => {
             className="w-full border border-gray-300 px-3 py-2 rounded mt-1"
             min={new Date().toISOString().slice(0, 16)}
           />
-        </div>
+        </div> */}
 
         {/* Banner Images */}
         <div className="mb-6">
           <label className="block text-sm font-medium mb-2">
             Banner Images (max {MAX_BANNER_IMAGES})
           </label>
-          <input
-            type="file"
-            multiple
-            accept="image/*"
-            onChange={handleFileChange}
-            disabled={files.length >= MAX_BANNER_IMAGES}
-            className="mb-2"
-          />
-          <div className="flex gap-3 flex-wrap">
-            {imagePreviews.map((preview, index) => (
-              <img
-                key={index}
-                src={preview}
-                alt={`preview-${index}`}
-                className="w-24 h-24 object-cover rounded"
-              />
-            ))}
-          </div>
+          {imagePreviews.length === 0 ? (
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+              className="mb-2"
+            />
+          ) : (
+            <div className="flex gap-3 flex-wrap items-start">
+              {imagePreviews.map((preview, index) => (
+                <div key={index} className="relative">
+                  <img
+                    src={preview}
+                    alt={`preview-${index}`}
+                    className="w-24 h-24 object-cover rounded"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleRemoveImage}
+                    className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600"
+                    title="Remove image"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Additional Details */}
@@ -327,9 +394,7 @@ const BannerModal = ({ isOpen, onClose, onSubmit, initialData }) => {
                 {detail.image && (
                   <img
                     src={
-                      detail.image instanceof File
-                        ? URL.createObjectURL(detail.image) // Preview for newly uploaded file
-                        : detail.image // Show existing image URL from DB
+                      detail.imagePreview || detail.image // Use stored preview URL or existing DB URL
                     }
                     alt="detail preview"
                     className="w-24 h-24 object-cover rounded mt-2 border border-gray-300 shadow-sm"

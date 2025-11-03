@@ -19,6 +19,10 @@ const BannerList = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingBanner, setEditingBanner] = useState(null);
   const [userPermissions, setUserPermissions] = useState({});
+  const [statusModalOpen, setStatusModalOpen] = useState(false);
+  const [bannerToChangeStatus, setBannerToChangeStatus] = useState(null);
+  const [previewModalOpen, setPreviewModalOpen] = useState(false);
+  const [previewBanner, setPreviewBanner] = useState(null);
 
   const fetchBanners = async () => {
     try {
@@ -79,16 +83,21 @@ const BannerList = () => {
   const handleAddBanner = async (formData) => {
     try {
       const response = await apiRequest("POST", "/admin/banner", formData);
-      if (response?.data?.status === "success") {
+      if (response?.data?.statusCode === 200) {
         toast.success("Banner added successfully");
         fetchBanners();
-        setModalOpen(false);
       } else {
-        toast.error(response?.data?.message || "Failed to add banner");
+        const errorMsg = response?.data?.message || "Failed to add banner";
+        toast.error(errorMsg);
+        throw new Error(errorMsg);
       }
     } catch (err) {
       console.error(err);
-      toast.error("Error while adding banner");
+      // Only show error toast if it wasn't already shown above
+      if (!err.message || err.message === "Failed to add banner") {
+        toast.error("Error while adding banner");
+      }
+      throw err;
     }
   };
 
@@ -114,18 +123,62 @@ const BannerList = () => {
         "/admin/banner/update",
         formData
       );
-      if (response?.data?.status === "success") {
+      if (response?.data?.statusCode === 200) {
         toast.success("Banner updated successfully");
         fetchBanners();
-        setModalOpen(false);
         setEditingBanner(null);
       } else {
-        toast.error(response?.data?.message || "Failed to update banner");
+        const errorMsg = response?.data?.message || "Failed to update banner";
+        toast.error(errorMsg);
+        throw new Error(errorMsg);
       }
     } catch (err) {
       console.error(err);
-      toast.error("Error while updating banner");
+      // Only show error toast if it wasn't already shown above
+      if (!err.message || err.message === "Failed to update banner") {
+        toast.error("Error while updating banner");
+      }
+      throw err;
     }
+  };
+
+  const handleStatusClick = (banner) => {
+    setBannerToChangeStatus(banner);
+    setStatusModalOpen(true);
+  };
+
+  const handleStatusChange = async () => {
+    if (!bannerToChangeStatus) return;
+    setActionLoading(true);
+    try {
+      const newStatus =
+        bannerToChangeStatus.status === "active" ? "inactive" : "active";
+      const response = await apiRequest(
+        "POST",
+        `/admin/change-banner-status/${bannerToChangeStatus._id}`,
+        { status: newStatus }
+      );
+      if (response?.data?.status === "success") {
+        toast.success(`Banner status changed to ${newStatus}`);
+        fetchBanners();
+        setStatusModalOpen(false);
+        setBannerToChangeStatus(null);
+      } else {
+        toast.error(
+          response?.data?.message || "Failed to change banner status"
+        );
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Error while changing banner status");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handlePreviewClick = (banner) => {
+    setPreviewBanner(banner);
+    setPreviewModalOpen(true);
   };
 
   const columns = [
@@ -142,19 +195,28 @@ const BannerList = () => {
     {
       name: "Images",
       cell: (row) => (
-        <div className="flex gap-2 flex-wrap">
-          {row.image_urls?.slice(0, 3).map((url, i) => (
-            <img
-              key={i}
-              src={url}
-              alt={`banner-${i}`}
-              className="w-14 h-14 object-cover rounded"
-              crossOrigin="anonymous"
-            />
-          ))}
+        <div className="flex flex-col gap-1">
+          <div className="flex gap-2 flex-wrap">
+            {row.image_urls?.slice(0, 1).map((url, i) => (
+              <img
+                key={i}
+                src={url}
+                alt={`banner-${i}`}
+                className="w-14 h-14 object-cover rounded cursor-pointer"
+                crossOrigin="anonymous"
+                onClick={() => handlePreviewClick(row)}
+                title="Click to preview"
+              />
+            ))}
+          </div>
+          {row.image_size && (
+            <span className="text-xs text-gray-600">
+              {row.image_size.width} × {row.image_size.height}
+            </span>
+          )}
         </div>
       ),
-      grow: 2,
+      grow: 1.5,
     },
     {
       name: "Created At",
@@ -162,11 +224,28 @@ const BannerList = () => {
       sortable: true,
       width: "160px",
     },
+    // {
+    //   name: "Expires At",
+    //   selector: (row) => OrderDateFormat(row.expireAt),
+    //   sortable: true,
+    //   width: "160px",
+    // },
     {
-      name: "Expires At",
-      selector: (row) => OrderDateFormat(row.expireAt),
+      name: "Status",
+      cell: (row) => (
+        <button
+          onClick={() => handleStatusClick(row)}
+          className={`px-3 py-1 rounded-full text-xs font-semibold ${
+            row.status === "active"
+              ? "bg-green-100 text-green-800 hover:bg-green-200"
+              : "bg-red-100 text-red-800 hover:bg-red-200"
+          }`}
+        >
+          {row.status === "active" ? "Active" : "Inactive"}
+        </button>
+      ),
       sortable: true,
-      width: "160px",
+      width: "120px",
     },
     {
       name: "Actions",
@@ -266,6 +345,142 @@ const BannerList = () => {
         message="Are you sure you want to delete this banner?"
         onDelete={handleDelete}
       />
+
+      <DeleteModal
+        isOpen={statusModalOpen}
+        actionLoading={actionLoading}
+        setActionLoading={setActionLoading}
+        onRequestClose={() => {
+          setStatusModalOpen(false);
+          setBannerToChangeStatus(null);
+        }}
+        title="Change Banner Status"
+        message={`Are you sure you want to change the banner status to ${
+          bannerToChangeStatus?.status === "active" ? "Inactive" : "Active"
+        }?`}
+        onDelete={handleStatusChange}
+        buttonText="Confirm"
+      />
+
+      {/* Preview Modal */}
+      {previewModalOpen && previewBanner && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-[999] px-4">
+          <div className="bg-white p-6 rounded-lg w-full max-w-4xl relative max-h-[90vh] overflow-y-auto">
+            <button
+              onClick={() => {
+                setPreviewModalOpen(false);
+                setPreviewBanner(null);
+              }}
+              className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-2xl font-bold"
+            >
+              ×
+            </button>
+
+            <h2 className="text-2xl font-semibold mb-6">Banner Preview</h2>
+
+            {/* Banner Content with Background - Mobile View Style */}
+            <div
+              style={{
+                backgroundColor: previewBanner.backgroundColor || "#ffffff",
+                color: previewBanner.backgroundColorText || "#000000",
+              }}
+              className="rounded-lg mb-6 overflow-hidden max-w-[375px] mx-auto shadow-lg"
+            >
+              {/* Title and Description */}
+              <div className="p-4">
+                <h3 className="text-lg font-bold mb-2">{previewBanner.title}</h3>
+                <p className="text-sm mb-3">{previewBanner.description}</p>
+              </div>
+
+              {/* Banner Images */}
+              <div className="px-4 pb-3">
+                {previewBanner.image_urls?.map((url, i) => (
+                  <div key={i} className="relative mb-3">
+                    <img
+                      src={url}
+                      alt={`banner-${i}`}
+                      className="w-full rounded-lg"
+                      crossOrigin="anonymous"
+                    />
+                    {previewBanner.image_size && (
+                      <span className="absolute bottom-2 right-2 bg-black bg-opacity-60 text-white text-xs px-2 py-1 rounded">
+                        {previewBanner.image_size.width} × {previewBanner.image_size.height}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {/* Additional Details inside banner area */}
+              {previewBanner.additional_details?.length > 0 && (
+                <div className="px-4 pb-4">
+                  <div className="grid grid-cols-2 gap-3">
+                    {previewBanner.additional_details.map((detail, i) => (
+                      <div
+                        key={i}
+                        className="bg-white bg-opacity-20 backdrop-blur-sm rounded-lg p-3 text-center"
+                      >
+                        {detail.image && (
+                          <img
+                            src={detail.image}
+                            alt={detail.name}
+                            className={`mb-2 object-cover mx-auto ${
+                              detail.box_type === "circle"
+                                ? "rounded-full w-12 h-12"
+                                : "rounded w-full h-20"
+                            }`}
+                            crossOrigin="anonymous"
+                          />
+                        )}
+                        <h5 className="font-semibold text-xs mb-1">{detail.name}</h5>
+                        <p className="text-[10px] opacity-90 line-clamp-2">{detail.details}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Meta Information */}
+            <div className="grid grid-cols-2 gap-4 text-sm">
+              <div>
+                <span className="font-semibold">Status: </span>
+                <span
+                  className={`px-2 py-1 rounded ${
+                    previewBanner.status === "active"
+                      ? "bg-green-100 text-green-800"
+                      : "bg-red-100 text-red-800"
+                  }`}
+                >
+                  {previewBanner.status}
+                </span>
+              </div>
+              <div>
+                <span className="font-semibold">Created At: </span>
+                {OrderDateFormat(previewBanner.createdAt)}
+              </div>
+              {previewBanner.expireAt && (
+                <div>
+                  <span className="font-semibold">Expires At: </span>
+                  {OrderDateFormat(previewBanner.expireAt)}
+                </div>
+              )}
+            </div>
+
+            <div className="mt-6 flex justify-end">
+              <Button
+                onClick={() => {
+                  setPreviewModalOpen(false);
+                  setPreviewBanner(null);
+                }}
+                className="px-6 py-2 bg-gray-600 text-white rounded hover:bg-gray-700"
+              >
+                Close
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
