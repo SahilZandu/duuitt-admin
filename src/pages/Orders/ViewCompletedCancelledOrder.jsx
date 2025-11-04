@@ -120,7 +120,7 @@ const ViewCompletedCancelledOrder = () => {
           <div>
             <p>
               <span className="font-semibold text-gray-700">Total Amount:</span>{" "}
-              ₹{order.total_amount || 0}
+              {order.total_amount || order.billing_detail?.total_amount || 0}
             </p>
             <p>
               <span className="font-semibold text-gray-700">Payment Mode:</span>{" "}
@@ -134,10 +134,64 @@ const ViewCompletedCancelledOrder = () => {
               <span className="font-semibold text-gray-700">Distance:</span>{" "}
               {order.distance ? `${order.distance} km` : "-"}
             </p>
-            <p>
-              <span className="font-semibold text-gray-700">Created At:</span>{" "}
-              {formatDate(order.createdAt)}
-            </p>
+          </div>
+        </div>
+
+        {/* Order Timeline */}
+        <div className="mt-6 bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 p-5 rounded-xl shadow-sm">
+          <h3 className="text-base font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <span className="text-blue-600">📅</span> Order Timeline
+          </h3>
+          <div className="relative">
+            {/* Timeline Line */}
+            <div className="absolute left-[11px] top-[16px] bottom-[16px] w-0.5 bg-gradient-to-b from-blue-400 via-purple-400 to-green-400"></div>
+
+            <div className="space-y-4">
+              {/* Order Date */}
+              <div className="relative flex items-start gap-4 pl-1">
+                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500 border-4 border-blue-100 shadow-md z-10"></div>
+                <div className="flex-1 bg-white rounded-lg p-3 shadow-sm border border-blue-100">
+                  <p className="text-xs font-medium text-blue-600 uppercase tracking-wide">
+                    Order Date
+                  </p>
+                  <p className="text-sm font-semibold text-gray-800 mt-0.5">
+                    {formatDate(order.createdAt)}
+                  </p>
+                </div>
+              </div>
+
+              {/* Customer Pickup Time */}
+              {order.customer_pickup_time && (
+                <div className="relative flex items-start gap-4 pl-1">
+                  <div className="flex-shrink-0 w-6 h-6 rounded-full bg-purple-500 border-4 border-purple-100 shadow-md z-10"></div>
+                  <div className="flex-1 bg-white rounded-lg p-3 shadow-sm border border-purple-100">
+                    <p className="text-xs font-medium text-purple-600 uppercase tracking-wide">
+                      Customer Pickup Time
+                    </p>
+                    <p className="text-sm font-semibold text-gray-800 mt-0.5">
+                      {formatDate(order.customer_pickup_time)}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Order Completed */}
+              {order.updatedAt && (
+                <div className="relative flex items-start gap-4 pl-1">
+                  <div className="flex-shrink-0 w-6 h-6 rounded-full bg-green-500 border-4 border-green-100 shadow-md z-10 flex items-center justify-center">
+                    <span className="text-white text-xs">✓</span>
+                  </div>
+                  <div className="flex-1 bg-white rounded-lg p-3 shadow-sm border border-green-100">
+                    <p className="text-xs font-medium text-green-600 uppercase tracking-wide">
+                      Order Completed
+                    </p>
+                    <p className="text-sm font-semibold text-gray-800 mt-0.5">
+                      {formatDate(order.updatedAt)}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -161,46 +215,120 @@ const ViewCompletedCancelledOrder = () => {
 
         {/* Ride / Parcel Order */}
         {["ride", "parcel"].includes(order.order_type) && (
-          <div className="space-y-3 mb-6">
-            <h2 className="text-lg font-semibold text-gray-800 border-b pb-2">
-              Delivery Details
+          <div className="mb-6">
+            <h2 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <span>🚚</span> Delivery Route
             </h2>
 
-            <div className="grid md:grid-cols-2 gap-4">
-              <div>
-                <p>
-                  <span className="font-semibold text-gray-700">
-                    Sender Address:
-                  </span>{" "}
-                  {order.sender_address?.address || "-"}
+            <div className="bg-white border border-gray-200 rounded-2xl shadow-lg overflow-hidden">
+              <div className="bg-gradient-to-r from-emerald-500 to-teal-500 px-6 py-3">
+                <p className="text-white font-semibold text-sm">
+                  Track Your Delivery
                 </p>
-                {order.sender_address?.geo_location && (
-                  <p className="text-sm text-gray-500 ml-4">
-                    📍 Lat: {order.sender_address.geo_location.lat}, Lng:{" "}
-                    {order.sender_address.geo_location.lng}
-                  </p>
-                )}
               </div>
 
-              <div>
-                <p>
-                  <span className="font-semibold text-gray-700">
-                    Receiver Name:
-                  </span>{" "}
-                  {order.receiver_address?.name || "-"}
-                </p>
-                <p>
-                  <span className="font-semibold text-gray-700">
-                    Receiver Address:
-                  </span>{" "}
-                  {order.receiver_address?.address || "-"}
-                </p>
-                {order.receiver_address?.geo_location && (
-                  <p className="text-sm text-gray-500 ml-4">
-                    📍 Lat: {order.receiver_address.geo_location.lat}, Lng:{" "}
-                    {order.receiver_address.geo_location.lng}
-                  </p>
-                )}
+              <div className="p-6">
+                <div className="relative">
+                  {/* Route Line */}
+                  <div className="absolute left-[23px] top-[50px] bottom-[50px] w-1 bg-gradient-to-b from-emerald-400 via-blue-400 to-rose-400"></div>
+
+                  <div className="space-y-8">
+                    {/* Starting Point */}
+                    <div className="relative flex gap-5">
+                      <div className="flex-shrink-0 flex flex-col items-center z-10">
+                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-xl flex items-center justify-center ring-4 ring-white">
+                          <span className="text-white text-xl font-bold">
+                            A
+                          </span>
+                        </div>
+                        <span className="text-[10px] font-bold text-emerald-700 mt-2 bg-emerald-50 px-2 py-0.5 rounded-full">
+                          PICKUP
+                        </span>
+                      </div>
+
+                      <div className="flex-1 bg-gradient-to-br from-emerald-50 to-white rounded-2xl p-5 shadow-sm border-l-4 border-emerald-500">
+                        <div className="flex items-center gap-2 mb-3">
+                          <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center">
+                            <span className="text-lg">📍</span>
+                          </div>
+                          <p className="text-xs font-bold text-emerald-700 uppercase tracking-wider">
+                            Starting Point
+                          </p>
+                        </div>
+                        <p className="text-sm font-semibold text-gray-800 leading-relaxed">
+                          {order.sender_address?.address || "-"}
+                        </p>
+                        {order.sender_address?.geo_location && (
+                          <div className="mt-3 inline-flex items-center gap-2 text-xs text-gray-600 bg-white px-3 py-2 rounded-lg shadow-sm border border-gray-200">
+                            <span className="text-red-500">📌</span>
+                            <span className="font-mono">
+                              {order.sender_address.geo_location.lat.toFixed(6)}
+                              ,{" "}
+                              {order.sender_address.geo_location.lng.toFixed(6)}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Distance Badge */}
+                    {order.distance && (
+                      <div className="relative flex justify-center -my-2">
+                        <div className="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-2.5 rounded-full shadow-lg border-4 border-white text-sm font-bold flex items-center gap-2 z-10">
+                          <span>🚗</span>
+                          <span>{order.distance} km</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* End Point */}
+                    <div className="relative flex gap-5">
+                      <div className="flex-shrink-0 flex flex-col items-center z-10">
+                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-rose-400 to-rose-600 shadow-xl flex items-center justify-center ring-4 ring-white">
+                          <span className="text-white text-xl font-bold">
+                            B
+                          </span>
+                        </div>
+                        <span className="text-[10px] font-bold text-rose-700 mt-2 bg-rose-50 px-2 py-0.5 rounded-full">
+                          DROPOFF
+                        </span>
+                      </div>
+
+                      <div className="flex-1 bg-gradient-to-br from-rose-50 to-white rounded-2xl p-5 shadow-sm border-l-4 border-rose-500">
+                        <div className="flex items-center gap-2 mb-3">
+                          <div className="w-8 h-8 rounded-full bg-rose-100 flex items-center justify-center">
+                            <span className="text-lg">🎯</span>
+                          </div>
+                          <p className="text-xs font-bold text-rose-700 uppercase tracking-wider">
+                            Destination
+                          </p>
+                        </div>
+                        {order.receiver_address?.name && (
+                          <p className="text-xs font-semibold text-gray-600 mb-2 flex items-center gap-1">
+                            <span>👤</span> {order.receiver_address.name}
+                          </p>
+                        )}
+                        <p className="text-sm font-semibold text-gray-800 leading-relaxed">
+                          {order.receiver_address?.address || "-"}
+                        </p>
+                        {order.receiver_address?.geo_location && (
+                          <div className="mt-3 inline-flex items-center gap-2 text-xs text-gray-600 bg-white px-3 py-2 rounded-lg shadow-sm border border-gray-200">
+                            <span className="text-red-500">📌</span>
+                            <span className="font-mono">
+                              {order.receiver_address.geo_location.lat.toFixed(
+                                6
+                              )}
+                              ,{" "}
+                              {order.receiver_address.geo_location.lng.toFixed(
+                                6
+                              )}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -208,54 +336,140 @@ const ViewCompletedCancelledOrder = () => {
 
         {/* Food Order */}
         {order.order_type === "food" && (
-          <div className="space-y-3 mb-6">
-            <h2 className="text-lg font-semibold text-gray-800 border-b pb-2">
-              Food Order Details
+          <div className="space-y-4 mb-6">
+            <h2 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <span>🍔</span> Food Order Details
             </h2>
-            <p>
-              <span className="font-semibold text-gray-700">Restaurant:</span>{" "}
-              {order.restaurant?.name || "-"} ({order.restaurant?.phone || "-"})
-            </p>
-            <div className="space-y-3 mb-6">
-              <h2 className="text-lg font-semibold text-gray-800 border-b pb-2">
-                Delivery Details
-              </h2>
 
-              <div className="grid md:grid-cols-2 gap-4">
-                <div>
-                  <p>
-                    <span className="font-semibold text-gray-700">
-                      Sender Address:
-                    </span>{" "}
-                    {order.sender_address?.address || "-"}
-                  </p>
-                  {order.sender_address?.geo_location && (
-                    <p className="text-sm text-gray-500 ml-4">
-                      📍 Lat: {order.sender_address.geo_location.lat}, Lng:{" "}
-                      {order.sender_address.geo_location.lng}
-                    </p>
-                  )}
+            {/* Restaurant Info */}
+            <div className="bg-gradient-to-r from-orange-500 to-amber-500 rounded-2xl p-5 shadow-lg">
+              <div className="flex items-center gap-4">
+                <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-md">
+                  <span className="text-4xl">🍽️</span>
                 </div>
+                <div className="flex-1">
+                  <p className="text-xs font-bold text-orange-100 uppercase tracking-wider mb-1">
+                    Restaurant
+                  </p>
+                  <p className="text-lg font-bold text-white">
+                    {order.restaurant?.name || "-"}
+                  </p>
+                  <p className="text-sm text-orange-100 flex items-center gap-1 mt-1">
+                    <span>📞</span> {order.restaurant?.phone || "-"}
+                  </p>
+                </div>
+              </div>
+            </div>
 
-                <div>
-                  <p>
-                    <span className="font-semibold text-gray-700">
-                      Receiver Name:
-                    </span>{" "}
-                    {order.receiver_address?.name || "-"}
-                  </p>
-                  <p>
-                    <span className="font-semibold text-gray-700">
-                      Receiver Address:
-                    </span>{" "}
-                    {order.receiver_address?.address || "-"}
-                  </p>
-                  {order.receiver_address?.geo_location && (
-                    <p className="text-sm text-gray-500 ml-4">
-                      📍 Lat: {order.receiver_address.geo_location.lat}, Lng:{" "}
-                      {order.receiver_address.geo_location.lng}
-                    </p>
-                  )}
+            {/* Delivery Route */}
+            <h3 className="text-lg font-bold text-gray-800 mt-6 mb-3 flex items-center gap-2">
+              <span>🛵</span> Delivery Route
+            </h3>
+
+            <div className="bg-white border border-gray-200 rounded-2xl shadow-lg overflow-hidden">
+              <div className="bg-gradient-to-r from-orange-500 to-amber-500 px-6 py-3">
+                <p className="text-white font-semibold text-sm">
+                  Track Your Food Order
+                </p>
+              </div>
+
+              <div className="p-6">
+                <div className="relative">
+                  {/* Route Line */}
+                  <div className="absolute left-[23px] top-[50px] bottom-[50px] w-1 bg-gradient-to-b from-orange-400 via-amber-400 to-emerald-400"></div>
+
+                  <div className="space-y-8">
+                    {/* Starting Point - Restaurant */}
+                    <div className="relative flex gap-5">
+                      <div className="flex-shrink-0 flex flex-col items-center z-10">
+                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-orange-400 to-orange-600 shadow-xl flex items-center justify-center ring-4 ring-white">
+                          <span className="text-white text-xl">🏪</span>
+                        </div>
+                        <span className="text-[10px] font-bold text-orange-700 mt-2 bg-orange-50 px-2 py-0.5 rounded-full">
+                          RESTAURANT
+                        </span>
+                      </div>
+
+                      <div className="flex-1 bg-gradient-to-br from-orange-50 to-white rounded-2xl p-5 shadow-sm border-l-4 border-orange-500">
+                        <div className="flex items-center gap-2 mb-3">
+                          <div className="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center">
+                            <span className="text-lg">📍</span>
+                          </div>
+                          <p className="text-xs font-bold text-orange-700 uppercase tracking-wider">
+                            Pickup Location
+                          </p>
+                        </div>
+                        <p className="text-sm font-semibold text-gray-800 leading-relaxed">
+                          {order.sender_address?.address || "-"}
+                        </p>
+                        {order.sender_address?.geo_location && (
+                          <div className="mt-3 inline-flex items-center gap-2 text-xs text-gray-600 bg-white px-3 py-2 rounded-lg shadow-sm border border-gray-200">
+                            <span className="text-red-500">📌</span>
+                            <span className="font-mono">
+                              {order.sender_address.geo_location.lat.toFixed(6)}
+                              ,{" "}
+                              {order.sender_address.geo_location.lng.toFixed(6)}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Distance Badge */}
+                    {order.distance && (
+                      <div className="relative flex justify-center -my-2">
+                        <div className="bg-gradient-to-r from-amber-500 to-amber-600 text-white px-6 py-2.5 rounded-full shadow-lg border-4 border-white text-sm font-bold flex items-center gap-2 z-10">
+                          <span>🛵</span>
+                          <span>{order.distance} km</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* End Point - Customer */}
+                    <div className="relative flex gap-5">
+                      <div className="flex-shrink-0 flex flex-col items-center z-10">
+                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-xl flex items-center justify-center ring-4 ring-white">
+                          <span className="text-white text-xl">🏠</span>
+                        </div>
+                        <span className="text-[10px] font-bold text-emerald-700 mt-2 bg-emerald-50 px-2 py-0.5 rounded-full">
+                          CUSTOMER
+                        </span>
+                      </div>
+
+                      <div className="flex-1 bg-gradient-to-br from-emerald-50 to-white rounded-2xl p-5 shadow-sm border-l-4 border-emerald-500">
+                        <div className="flex items-center gap-2 mb-3">
+                          <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center">
+                            <span className="text-lg">🎯</span>
+                          </div>
+                          <p className="text-xs font-bold text-emerald-700 uppercase tracking-wider">
+                            Delivery Address
+                          </p>
+                        </div>
+                        {order.receiver_address?.name && (
+                          <p className="text-xs font-semibold text-gray-600 mb-2 flex items-center gap-1">
+                            <span>👤</span> {order.receiver_address.name}
+                          </p>
+                        )}
+                        <p className="text-sm font-semibold text-gray-800 leading-relaxed">
+                          {order.receiver_address?.address || "-"}
+                        </p>
+                        {order.receiver_address?.geo_location && (
+                          <div className="mt-3 inline-flex items-center gap-2 text-xs text-gray-600 bg-white px-3 py-2 rounded-lg shadow-sm border border-gray-200">
+                            <span className="text-red-500">📌</span>
+                            <span className="font-mono">
+                              {order.receiver_address.geo_location.lat.toFixed(
+                                6
+                              )}
+                              ,{" "}
+                              {order.receiver_address.geo_location.lng.toFixed(
+                                6
+                              )}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -302,13 +516,13 @@ const ViewCompletedCancelledOrder = () => {
                             </span>
                           </td>
                           <td className="py-2 px-3 text-right text-gray-700">
-                            ₹{item.varient_price}
+                            {item.varient_price}
                           </td>
                           <td className="py-2 px-3 text-right text-gray-700">
                             {item.quantity}
                           </td>
                           <td className="py-2 px-3 text-right font-semibold text-gray-800">
-                            ₹{(item.varient_price * item.quantity).toFixed(2)}
+                            {(item.varient_price * item.quantity).toFixed(2)}
                           </td>
                         </tr>
                       ))}
@@ -337,7 +551,6 @@ const ViewCompletedCancelledOrder = () => {
                     <tr className="border-b">
                       <td className="py-2 px-3 font-semibold">Item Subtotal</td>
                       <td className="py-2 px-3 text-right">
-                        ₹
                         {order.billing_detail.item_sub_total_amount?.toFixed(
                           2
                         ) || 0}
@@ -346,7 +559,7 @@ const ViewCompletedCancelledOrder = () => {
                     <tr className="border-b">
                       <td className="py-2 px-3 font-semibold">Discount</td>
                       <td className="py-2 px-3 text-right text-green-600">
-                        - ₹{order.billing_detail.discount?.toFixed(2) || 0}
+                        -{order.billing_detail.discount?.toFixed(2) || 0}
                       </td>
                     </tr>
                     {order.billing_detail.coupon_code && (
@@ -362,7 +575,6 @@ const ViewCompletedCancelledOrder = () => {
                         Restaurant Charge
                       </td>
                       <td className="py-2 px-3 text-right">
-                        ₹
                         {order.billing_detail.restaurant_charge_amount?.toFixed(
                           2
                         ) || 0}
@@ -371,27 +583,40 @@ const ViewCompletedCancelledOrder = () => {
                     <tr className="border-b">
                       <td className="py-2 px-3 font-semibold">Platform Fee</td>
                       <td className="py-2 px-3 text-right">
-                        ₹{order.billing_detail.platform_fee?.toFixed(2) || 0}
+                        {order.billing_detail.platform_fee?.toFixed(2) || 0}
                       </td>
                     </tr>
                     <tr className="border-b">
                       <td className="py-2 px-3 font-semibold">GST</td>
                       <td className="py-2 px-3 text-right">
-                        ₹{order.billing_detail.gst_fee?.toFixed(2) || 0}
+                        {order.billing_detail.gst_fee?.toFixed(2) || 0}
                       </td>
                     </tr>
                     <tr className="border-b">
                       <td className="py-2 px-3 font-semibold">Delivery Fee</td>
                       <td className="py-2 px-3 text-right">
-                        ₹{order.billing_detail.delivery_fee?.toFixed(2) || 0}
+                        {order.billing_detail.delivery_fee?.toFixed(2) || 0}
                       </td>
                     </tr>
-                    <tr>
-                      <td className="py-3 px-3 font-bold text-gray-800 text-base">
-                        Total Amount
+                    {order.billing_detail.admin_commission_amount !==
+                      undefined && (
+                      <tr className="border-b bg-yellow-50">
+                        <td className="py-2 px-3 font-semibold flex items-center gap-2">
+                          <span>👑</span> Admin Commission
+                        </td>
+                        <td className="py-2 px-3 text-right font-semibold text-yellow-700">
+                          {order.billing_detail.admin_commission_amount?.toFixed(
+                            2
+                          ) || 0}
+                        </td>
+                      </tr>
+                    )}
+                    <tr className="bg-gradient-to-r from-green-50 to-emerald-50">
+                      <td className="py-3 px-3 font-bold text-gray-800 text-base flex items-center gap-2">
+                        <span>💵</span> Total Amount
                       </td>
                       <td className="py-3 px-3 text-right font-bold text-green-700 text-base">
-                        ₹{order.billing_detail.total_amount?.toFixed(2) || 0}
+                        {order.billing_detail.total_amount?.toFixed(2) || 0}
                       </td>
                     </tr>
                   </tbody>
@@ -422,33 +647,105 @@ const ViewCompletedCancelledOrder = () => {
               </div>
             ) : (
               // 🚚 Logistics / Ride Billing
-              <div className="grid md:grid-cols-3 gap-3 text-gray-700">
-                <p>
-                  <span className="font-semibold">Delivery Fee:</span> ₹
-                  {order.billing_detail.delivery_fee || 0}
-                </p>
-                <p>
-                  <span className="font-semibold">Distance Fee:</span> ₹
-                  {order.billing_detail.distance_fee || 0}
-                </p>
-                <p>
-                  <span className="font-semibold">Platform Fee:</span> ₹
-                  {order.billing_detail.platform_fee || 0}
-                </p>
-                <p>
-                  <span className="font-semibold">Discount:</span> ₹
-                  {order.billing_detail.discount || 0}
-                </p>
-                <p>
-                  <span className="font-semibold">GST Fee:</span> ₹
-                  {order.billing_detail.gst_fee || 0}
-                </p>
-                <p>
-                  <span className="font-semibold">Total:</span>{" "}
-                  <span className="font-bold text-green-700">
-                    ₹{order.billing_detail.total_amount || 0}
-                  </span>
-                </p>
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                <div className="bg-gradient-to-r from-blue-500 to-indigo-500 px-5 py-3">
+                  <h3 className="text-white font-semibold text-sm flex items-center gap-2">
+                    <span>💰</span> Payment Breakdown
+                  </h3>
+                </div>
+
+                <div className="p-5 space-y-3">
+                  {/* Fee Items */}
+                  <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                    <div className="flex items-center gap-2">
+                      <span className="text-blue-500">🚚</span>
+                      <span className="text-sm font-medium text-gray-700">
+                        Delivery Fee
+                      </span>
+                    </div>
+                    <span className="text-sm font-semibold text-gray-800">
+                      {order.billing_detail.delivery_fee || 0}
+                    </span>
+                  </div>
+
+                  <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                    <div className="flex items-center gap-2">
+                      <span className="text-purple-500">📏</span>
+                      <span className="text-sm font-medium text-gray-700">
+                        Distance Fee
+                      </span>
+                    </div>
+                    <span className="text-sm font-semibold text-gray-800">
+                      {order.billing_detail.distance_fee || 0}
+                    </span>
+                  </div>
+
+                  <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                    <div className="flex items-center gap-2">
+                      <span className="text-indigo-500">⚡</span>
+                      <span className="text-sm font-medium text-gray-700">
+                        Platform Fee
+                      </span>
+                    </div>
+                    <span className="text-sm font-semibold text-gray-800">
+                      {order.billing_detail.platform_fee || 0}
+                    </span>
+                  </div>
+
+                  {order.billing_detail.discount > 0 && (
+                    <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                      <div className="flex items-center gap-2">
+                        <span className="text-green-500">🎁</span>
+                        <span className="text-sm font-medium text-gray-700">
+                          Discount
+                        </span>
+                      </div>
+                      <span className="text-sm font-semibold text-green-600">
+                        -{order.billing_detail.discount || 0}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                    <div className="flex items-center gap-2">
+                      <span className="text-orange-500">📊</span>
+                      <span className="text-sm font-medium text-gray-700">
+                        GST Fee
+                      </span>
+                    </div>
+                    <span className="text-sm font-semibold text-gray-800">
+                      {order.billing_detail.gst_fee || 0}
+                    </span>
+                  </div>
+
+                  {/* Total */}
+                  <div className="flex justify-between items-center py-3 mt-2 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg px-4 border-2 border-green-200">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xl">💵</span>
+                      <span className="text-base font-bold text-gray-800">
+                        Total Amount
+                      </span>
+                    </div>
+                    <span className="text-lg font-bold text-green-600">
+                      {order.total_amount ||
+                        order.billing_detail.total_amount ||
+                        0}
+                    </span>
+                  </div>
+                  {order.admin_commission_amount !== undefined && (
+                    <div className="flex justify-between items-center py-2 border-b border-gray-100">
+                      <div className="flex items-center gap-2">
+                        <span className="text-yellow-500">👑</span>
+                        <span className="text-sm font-medium text-gray-700">
+                          Admin Commission
+                        </span>
+                      </div>
+                      <span className="text-sm font-semibold text-gray-800">
+                        {order.admin_commission_amount || 0}
+                      </span>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </div>

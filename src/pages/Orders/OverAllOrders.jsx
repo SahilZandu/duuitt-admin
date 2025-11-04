@@ -313,8 +313,9 @@ const OverAllOrders = () => {
                 "Type",
                 "Status",
                 "Amount",
-                "Created",
-                "Updated",
+                "Order Created",
+                "Order Picked",
+                "Order Completed",
                 "Action",
               ].map((title) => (
                 <th key={title} className="py-3 px-4 text-left font-medium">
@@ -385,6 +386,9 @@ const OverAllOrders = () => {
                   </td>
                   <td className="py-3 px-4 text-gray-600">
                     {formatDate(order.createdAt)}
+                  </td>
+                  <td className="py-3 px-4 text-gray-600">
+                    {formatDate(order.customer_pickup_time)}
                   </td>
                   <td className="py-3 px-4 text-gray-600">
                     {formatDate(order.updatedAt)}
