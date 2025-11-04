@@ -166,7 +166,7 @@ const ViewCompletedCancelledOrder = () => {
                   <div className="flex-shrink-0 w-6 h-6 rounded-full bg-purple-500 border-4 border-purple-100 shadow-md z-10"></div>
                   <div className="flex-1 bg-white rounded-lg p-3 shadow-sm border border-purple-100">
                     <p className="text-xs font-medium text-purple-600 uppercase tracking-wide">
-                      Customer Pickup Time
+                      Pickup Time
                     </p>
                     <p className="text-sm font-semibold text-gray-800 mt-0.5">
                       {formatDate(order.customer_pickup_time)}
@@ -175,15 +175,47 @@ const ViewCompletedCancelledOrder = () => {
                 </div>
               )}
 
-              {/* Order Completed */}
+              {/* Order Status - Completed/Cancelled/etc */}
               {order.updatedAt && (
                 <div className="relative flex items-start gap-4 pl-1">
-                  <div className="flex-shrink-0 w-6 h-6 rounded-full bg-green-500 border-4 border-green-100 shadow-md z-10 flex items-center justify-center">
-                    <span className="text-white text-xs">✓</span>
+                  <div
+                    className={`flex-shrink-0 w-6 h-6 rounded-full border-4 shadow-md z-10 flex items-center justify-center ${
+                      order.status?.toLowerCase() === "completed"
+                        ? "bg-green-500 border-green-100"
+                        : order.status?.toLowerCase() === "cancelled"
+                        ? "bg-red-500 border-red-100"
+                        : order.status?.toLowerCase() === "declined"
+                        ? "bg-red-600 border-red-100"
+                        : "bg-gray-500 border-gray-100"
+                    }`}
+                  >
+                    <span className="text-white text-xs">
+                      {order.status?.toLowerCase() === "completed" ? "✓" : "✕"}
+                    </span>
                   </div>
-                  <div className="flex-1 bg-white rounded-lg p-3 shadow-sm border border-green-100">
-                    <p className="text-xs font-medium text-green-600 uppercase tracking-wide">
-                      Order Completed
+                  <div
+                    className={`flex-1 bg-white rounded-lg p-3 shadow-sm border ${
+                      order.status?.toLowerCase() === "completed"
+                        ? "border-green-100"
+                        : order.status?.toLowerCase() === "cancelled"
+                        ? "border-red-100"
+                        : order.status?.toLowerCase() === "declined"
+                        ? "border-red-100"
+                        : "border-gray-100"
+                    }`}
+                  >
+                    <p
+                      className={`text-xs font-medium uppercase tracking-wide ${
+                        order.status?.toLowerCase() === "completed"
+                          ? "text-green-600"
+                          : order.status?.toLowerCase() === "cancelled"
+                          ? "text-red-600"
+                          : order.status?.toLowerCase() === "declined"
+                          ? "text-red-600"
+                          : "text-gray-600"
+                      }`}
+                    >
+                      Order {order.status || "Updated"}
                     </p>
                     <p className="text-sm font-semibold text-gray-800 mt-0.5">
                       {formatDate(order.updatedAt)}
@@ -262,9 +294,13 @@ const ViewCompletedCancelledOrder = () => {
                           <div className="mt-3 inline-flex items-center gap-2 text-xs text-gray-600 bg-white px-3 py-2 rounded-lg shadow-sm border border-gray-200">
                             <span className="text-red-500">📌</span>
                             <span className="font-mono">
-                              {order.sender_address.geo_location.lat.toFixed(6)}
+                              {Number(
+                                order.sender_address.geo_location.lat
+                              ).toFixed(6)}
                               ,{" "}
-                              {order.sender_address.geo_location.lng.toFixed(6)}
+                              {Number(
+                                order.sender_address.geo_location.lng
+                              ).toFixed(6)}
                             </span>
                           </div>
                         )}
@@ -315,13 +351,13 @@ const ViewCompletedCancelledOrder = () => {
                           <div className="mt-3 inline-flex items-center gap-2 text-xs text-gray-600 bg-white px-3 py-2 rounded-lg shadow-sm border border-gray-200">
                             <span className="text-red-500">📌</span>
                             <span className="font-mono">
-                              {order.receiver_address.geo_location.lat.toFixed(
-                                6
-                              )}
+                              {Number(
+                                order.receiver_address.geo_location.lat
+                              ).toFixed(6)}
                               ,{" "}
-                              {order.receiver_address.geo_location.lng.toFixed(
-                                6
-                              )}
+                              {Number(
+                                order.receiver_address.geo_location.lng
+                              ).toFixed(6)}
                             </span>
                           </div>
                         )}
@@ -406,9 +442,13 @@ const ViewCompletedCancelledOrder = () => {
                           <div className="mt-3 inline-flex items-center gap-2 text-xs text-gray-600 bg-white px-3 py-2 rounded-lg shadow-sm border border-gray-200">
                             <span className="text-red-500">📌</span>
                             <span className="font-mono">
-                              {order.sender_address.geo_location.lat.toFixed(6)}
+                              {Number(
+                                order.sender_address.geo_location.lat
+                              ).toFixed(6)}
                               ,{" "}
-                              {order.sender_address.geo_location.lng.toFixed(6)}
+                              {Number(
+                                order.sender_address.geo_location.lng
+                              ).toFixed(6)}
                             </span>
                           </div>
                         )}
@@ -457,13 +497,13 @@ const ViewCompletedCancelledOrder = () => {
                           <div className="mt-3 inline-flex items-center gap-2 text-xs text-gray-600 bg-white px-3 py-2 rounded-lg shadow-sm border border-gray-200">
                             <span className="text-red-500">📌</span>
                             <span className="font-mono">
-                              {order.receiver_address.geo_location.lat.toFixed(
-                                6
-                              )}
+                              {Number(
+                                order.receiver_address.geo_location.lat
+                              ).toFixed(6)}
                               ,{" "}
-                              {order.receiver_address.geo_location.lng.toFixed(
-                                6
-                              )}
+                              {Number(
+                                order.receiver_address.geo_location.lng
+                              ).toFixed(6)}
                             </span>
                           </div>
                         )}
