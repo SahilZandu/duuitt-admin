@@ -2,11 +2,14 @@ import React, { useEffect, useState } from "react";
 import {
   LineChart,
   Line,
+  BarChart,
+  Bar,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
+  Legend,
 } from "recharts";
 import {
   Bell,
@@ -24,9 +27,9 @@ import DataTable from "react-data-table-component";
 import StatCard from "../../../components/StateCard/StatCard";
 
 const Dashboard = () => {
-  const [timeframe, setTimeframe] = useState("Weekly");
-  const [filterType, setFilterType] = useState("Today");
-  const [chartData, setChartData] = useState({ Weekly: [], Monthly: [] });
+  const [chartType, setChartType] = useState("line");
+  const [filterType, setFilterType] = useState("Overall");
+  const [filteredChartData, setFilteredChartData] = useState([]);
   const [stats, setStats] = useState({
     riders: 0,
     restaurants: 0,
@@ -104,10 +107,8 @@ const Dashboard = () => {
       );
       const apiData = response.data.data;
 
-      setChartData({
-        Weekly: apiData.weekly_sales || [],
-        Monthly: apiData.monthly_sales || [],
-      });
+      // Set filtered chart data based on the selected date range
+      setFilteredChartData(apiData.daily_sales || apiData.weekly_sales || []);
 
       setStats({
         orders: apiData.totalOrders || 0,
@@ -122,6 +123,7 @@ const Dashboard = () => {
           (order) => (
             console.log(order.customer_id.name, "hello chand"),
             {
+              _id: order._id,
               id: order.order_id || order.order_id || "N/A",
               customer: order.customer || "N/A",
               date: new Date(order.createdAt).toLocaleDateString(),
@@ -184,7 +186,7 @@ const Dashboard = () => {
     },
     {
       name: "Date",
-      selector: (row) => row.date || formatDate(row.createdAt),
+      selector: (row) => row.date,
     },
     {
       name: "Payment Method",
@@ -195,6 +197,20 @@ const Dashboard = () => {
       name: "Status",
       selector: (row) => row.status,
       sortable: true,
+    },
+    {
+      name: "Actions",
+      cell: (row) => (
+        <a
+          href={`/orders/view/${row._id}`}
+          className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded-md text-xs font-medium shadow text-center"
+        >
+          View
+        </a>
+      ),
+      ignoreRowClick: true,
+      allowOverflow: true,
+      button: true,
     },
   ];
 
@@ -297,20 +313,130 @@ const Dashboard = () => {
       </div>
 
       {/* Sales Chart */}
-      <div className="bg-white p-4 rounded shadow mb-6">
-        <ResponsiveContainer width="100%" height={300}>
-          <LineChart data={chartData[timeframe]}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="name" />
-            <YAxis />
-            <Tooltip />
-            <Line
-              type="monotone"
-              dataKey="sales"
-              stroke="#4f46e5"
-              strokeWidth={2}
-            />
-          </LineChart>
+      <div className="bg-white p-4 md:p-6 rounded-lg shadow-md mb-6">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
+          <h4 className="font-semibold text-xl text-gray-800">
+            Sales Analytics - {filterType}
+          </h4>
+
+          <div className="flex gap-2 bg-gray-100 p-1 rounded-lg">
+            <button
+              onClick={() => setChartType("line")}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
+                chartType === "line"
+                  ? "bg-white text-green-600 shadow-sm"
+                  : "text-gray-600 hover:text-gray-800"
+              }`}
+            >
+              Line
+            </button>
+            <button
+              onClick={() => setChartType("bar")}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
+                chartType === "bar"
+                  ? "bg-white text-green-600 shadow-sm"
+                  : "text-gray-600 hover:text-gray-800"
+              }`}
+            >
+              Bar
+            </button>
+          </div>
+        </div>
+
+        <ResponsiveContainer width="100%" height={350}>
+          {chartType === "line" ? (
+            <LineChart data={filteredChartData}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+              <XAxis
+                dataKey="name"
+                stroke="#6b7280"
+                style={{ fontSize: "12px" }}
+              />
+              <YAxis
+                yAxisId="left"
+                stroke="#6b7280"
+                style={{ fontSize: "12px" }}
+              />
+              <YAxis
+                yAxisId="right"
+                orientation="right"
+                stroke="#6b7280"
+                style={{ fontSize: "12px" }}
+              />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: "#fff",
+                  border: "1px solid #e5e7eb",
+                  borderRadius: "8px",
+                  boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                }}
+              />
+              <Legend wrapperStyle={{ paddingTop: "20px" }} iconType="line" />
+              <Line
+                yAxisId="left"
+                type="monotone"
+                dataKey="sales"
+                stroke="#10b981"
+                strokeWidth={3}
+                name="Sales (₹)"
+                dot={{ fill: "#10b981", r: 4 }}
+                activeDot={{ r: 6 }}
+              />
+              <Line
+                yAxisId="right"
+                type="monotone"
+                dataKey="orders"
+                stroke="#3b82f6"
+                strokeWidth={3}
+                name="Orders"
+                dot={{ fill: "#3b82f6", r: 4 }}
+                activeDot={{ r: 6 }}
+              />
+            </LineChart>
+          ) : (
+            <BarChart data={filteredChartData}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+              <XAxis
+                dataKey="name"
+                stroke="#6b7280"
+                style={{ fontSize: "12px" }}
+              />
+              <YAxis
+                yAxisId="left"
+                stroke="#6b7280"
+                style={{ fontSize: "12px" }}
+              />
+              <YAxis
+                yAxisId="right"
+                orientation="right"
+                stroke="#6b7280"
+                style={{ fontSize: "12px" }}
+              />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: "#fff",
+                  border: "1px solid #e5e7eb",
+                  borderRadius: "8px",
+                  boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                }}
+              />
+              <Legend wrapperStyle={{ paddingTop: "20px" }} iconType="rect" />
+              <Bar
+                yAxisId="left"
+                dataKey="sales"
+                fill="#10b981"
+                name="Sales (₹)"
+                radius={[8, 8, 0, 0]}
+              />
+              <Bar
+                yAxisId="right"
+                dataKey="orders"
+                fill="#3b82f6"
+                name="Orders"
+                radius={[8, 8, 0, 0]}
+              />
+            </BarChart>
+          )}
         </ResponsiveContainer>
       </div>
       <div className="bg-white shadow-md rounded-lg overflow-hidden">
