@@ -596,17 +596,31 @@ const ViewCompletedCancelledOrder = () => {
                         ) || 0}
                       </td>
                     </tr>
-                    <tr className="border-b">
-                      <td className="py-2 px-3 font-semibold">Discount</td>
-                      <td className="py-2 px-3 text-right text-green-600">
-                        -{order.billing_detail.discount?.toFixed(2) || 0}
-                      </td>
-                    </tr>
-                    {order.billing_detail.coupon_code && (
+                    {order.billing_detail.discount > 0 && (
+                      <>
+                        <tr className="border-b bg-green-50">
+                          <td className="py-2 px-3 font-semibold flex items-center gap-2">
+                            <span>🎟️</span> Coupon Code
+                          </td>
+                          <td className="py-2 px-3 text-right font-semibold text-green-700">
+                            {order.billing_detail.coupon_code || "N/A"}
+                          </td>
+                        </tr>
+                        <tr className="border-b bg-green-50">
+                          <td className="py-2 px-3 font-semibold flex items-center gap-2">
+                            <span>💰</span> Discount Applied
+                          </td>
+                          <td className="py-2 px-3 text-right font-semibold text-green-600">
+                            -{order.billing_detail.discount?.toFixed(2) || 0}
+                          </td>
+                        </tr>
+                      </>
+                    )}
+                    {order.billing_detail.discount === 0 && (
                       <tr className="border-b">
-                        <td className="py-2 px-3 font-semibold">Coupon Code</td>
-                        <td className="py-2 px-3 text-right">
-                          {order.billing_detail.coupon_code}
+                        <td className="py-2 px-3 font-semibold">Discount</td>
+                        <td className="py-2 px-3 text-right text-gray-500">
+                          0.00
                         </td>
                       </tr>
                     )}
@@ -733,17 +747,30 @@ const ViewCompletedCancelledOrder = () => {
                   </div>
 
                   {order.billing_detail.discount > 0 && (
-                    <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                      <div className="flex items-center gap-2">
-                        <span className="text-green-500">🎁</span>
-                        <span className="text-sm font-medium text-gray-700">
-                          Discount
+                    <>
+                      <div className="flex justify-between items-center py-2 border-b border-gray-100 bg-green-50">
+                        <div className="flex items-center gap-2">
+                          <span className="text-green-500">🎟️</span>
+                          <span className="text-sm font-medium text-gray-700">
+                            Coupon Code
+                          </span>
+                        </div>
+                        <span className="text-sm font-semibold text-green-700">
+                          {order.billing_detail.coupon_code || "N/A"}
                         </span>
                       </div>
-                      <span className="text-sm font-semibold text-green-600">
-                        -{order.billing_detail.discount || 0}
-                      </span>
-                    </div>
+                      <div className="flex justify-between items-center py-2 border-b border-gray-100 bg-green-50">
+                        <div className="flex items-center gap-2">
+                          <span className="text-green-500">🎁</span>
+                          <span className="text-sm font-medium text-gray-700">
+                            Discount Applied
+                          </span>
+                        </div>
+                        <span className="text-sm font-semibold text-green-600">
+                          -{order.billing_detail.discount || 0}
+                        </span>
+                      </div>
+                    </>
                   )}
 
                   <div className="flex justify-between items-center py-2 border-b border-gray-100">

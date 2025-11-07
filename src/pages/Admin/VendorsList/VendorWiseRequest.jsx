@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState, useCallback } from "react";
-import { useLocation } from "react-router-dom";
-import { FaSearch } from "react-icons/fa";
+import { useLocation, useNavigate } from "react-router-dom";
+import { FaSearch, FaArrowLeft } from "react-icons/fa";
 import apiRequest from "@/lib/utils/apiInstance";
+import { toast } from "react-toastify";
 
 function VendorWiseRequest() {
   const location = useLocation();
+  const navigate = useNavigate();
   const queryParams = new URLSearchParams(location.search);
   const vendorId = queryParams.get("vendorId");
 
@@ -24,6 +26,7 @@ function VendorWiseRequest() {
   const [currentPage, setCurrentPage] = useState(1);
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [updatingRequestId, setUpdatingRequestId] = useState(null);
 
   const rowsPerPage = 10;
 
@@ -68,43 +71,92 @@ function VendorWiseRequest() {
   const getStatusColor = (status) => {
     switch (status) {
       case "approved":
-        return "text-green-500";
+        return "text-green-600 bg-green-50 px-3 py-1 rounded-full font-medium capitalize inline-block";
       case "pending":
-        return "text-yellow-500";
+        return "text-yellow-600 bg-yellow-50 px-3 py-1 rounded-full font-medium capitalize inline-block";
       case "declined":
-        return "text-red-500";
+        return "text-red-600 bg-red-50 px-3 py-1 rounded-full font-medium capitalize inline-block";
       default:
         return "";
     }
   };
 
+  const handleStatusUpdate = async (requestId, newStatus) => {
+    try {
+      setUpdatingRequestId(requestId);
+      const payload = {
+        vendor_id: vendorId,
+        request_id: requestId,
+        status: newStatus,
+        type: activeCategory,
+      };
+
+      const response = await apiRequest(
+        "POST",
+        "/admin/requests/update",
+        payload
+      );
+      toast.success(response?.data?.message || "Status updated successfully");
+
+      // Refresh data after successful update
+      await fetchData();
+    } catch (error) {
+      console.error("Error updating status:", error);
+      toast.error(error?.response?.data?.message || "Failed to update status");
+    } finally {
+      setUpdatingRequestId(null);
+    }
+  };
+
   const renderRow = (row) => {
     const vendor = row.vendor?.[0] || {};
-    const restaurantDetail = row.restaurant?.[0] || {};
 
     switch (activeCategory) {
       case "pan_detail":
         return (
           <>
-            <td className="border p-2">{row._id}</td>
-            <td className="border p-2">
+            <td className="px-6 py-4 text-sm text-gray-600">{row._id}</td>
+            <td className="px-6 py-4 text-sm font-medium text-gray-900">
               {vendor.pan_detail?.pan_number || "-"}
             </td>
-            <td className="border p-2">
-              {vendor.pan_detail?.image && (
+            <td className="px-6 py-4">
+              {vendor.pan_detail?.image ? (
                 <img
-                  src={`${import.meta.env.VITE_BACKEND_BASE_URL}/${
-                    vendor.pan_detail.image
-                  }`}
+                  src={`${vendor.pan_detail.image}`}
                   alt="PAN"
-                  className="w-16 h-16 object-cover"
+                  className="w-20 h-20 object-cover rounded-lg border-2 border-gray-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+                  onClick={() => window.open(vendor.pan_detail.image, '_blank')}
                 />
+              ) : (
+                <span className="text-gray-400">-</span>
               )}
             </td>
-            <td
-              className={`border p-2 capitalize ${getStatusColor(row.status)}`}
-            >
-              {row.status}
+            <td className="px-6 py-4">
+              <span className={getStatusColor(row.status)}>
+                {row.status}
+              </span>
+            </td>
+            <td className="px-6 py-4">
+              {row.status === "pending" ? (
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => handleStatusUpdate(row._id, "approved")}
+                    disabled={updatingRequestId === row._id}
+                    className="px-4 py-2 bg-gradient-to-r from-green-500 to-green-600 text-white text-sm font-medium rounded-lg hover:shadow-lg hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                  >
+                    {updatingRequestId === row._id ? "Updating..." : "Approve"}
+                  </button>
+                  <button
+                    onClick={() => handleStatusUpdate(row._id, "declined")}
+                    disabled={updatingRequestId === row._id}
+                    className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 text-white text-sm font-medium rounded-lg hover:shadow-lg hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                  >
+                    {updatingRequestId === row._id ? "Updating..." : "Decline"}
+                  </button>
+                </div>
+              ) : (
+                <span className="text-gray-400">No actions available</span>
+              )}
             </td>
           </>
         );
@@ -112,28 +164,51 @@ function VendorWiseRequest() {
       case "gstn_detail":
         return (
           <>
-            <td className="border p-2">{row._id}</td>
-            <td className="border p-2">
+            <td className="px-6 py-4 text-sm text-gray-600">{row._id}</td>
+            <td className="px-6 py-4 text-sm font-medium text-gray-900">
               {vendor.gstn_detail?.gstn_number || "-"}
             </td>
-            <td className="border p-2">
+            <td className="px-6 py-4 text-sm text-gray-600">
               {vendor.gstn_detail?.expiration_date || "-"}
             </td>
-            <td className="border p-2">
-              {vendor.gstn_detail?.image && (
+            <td className="px-6 py-4">
+              {vendor.gstn_detail?.image ? (
                 <img
-                  src={`${import.meta.env.VITE_BACKEND_BASE_URL}/${
-                    vendor.gstn_detail.image
-                  }`}
+                  src={`${vendor.gstn_detail.image}`}
                   alt="GSTN"
-                  className="w-16 h-16 object-cover"
+                  className="w-20 h-20 object-cover rounded-lg border-2 border-gray-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+                  onClick={() => window.open(vendor.gstn_detail.image, '_blank')}
                 />
+              ) : (
+                <span className="text-gray-400">-</span>
               )}
             </td>
-            <td
-              className={`border p-2 capitalize ${getStatusColor(row.status)}`}
-            >
-              {row.status}
+            <td className="px-6 py-4">
+              <span className={getStatusColor(row.status)}>
+                {row.status}
+              </span>
+            </td>
+            <td className="px-6 py-4">
+              {row.status === "pending" ? (
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => handleStatusUpdate(row._id, "approved")}
+                    disabled={updatingRequestId === row._id}
+                    className="px-4 py-2 bg-gradient-to-r from-green-500 to-green-600 text-white text-sm font-medium rounded-lg hover:shadow-lg hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                  >
+                    {updatingRequestId === row._id ? "Updating..." : "Approve"}
+                  </button>
+                  <button
+                    onClick={() => handleStatusUpdate(row._id, "declined")}
+                    disabled={updatingRequestId === row._id}
+                    className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 text-white text-sm font-medium rounded-lg hover:shadow-lg hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                  >
+                    {updatingRequestId === row._id ? "Updating..." : "Decline"}
+                  </button>
+                </div>
+              ) : (
+                <span className="text-gray-400">No actions available</span>
+              )}
             </td>
           </>
         );
@@ -141,20 +216,42 @@ function VendorWiseRequest() {
       case "bank_detail":
         return (
           <>
-            <td className="border p-2">{row._id}</td>
-            <td className="border p-2">
+            <td className="px-6 py-4 text-sm text-gray-600">{row._id}</td>
+            <td className="px-6 py-4 text-sm font-medium text-gray-900">
               {vendor.bank_detail?.bank_name || "-"}
             </td>
-            <td className="border p-2">
+            <td className="px-6 py-4 text-sm text-gray-600">
               {vendor.bank_detail?.account_number || "-"}
             </td>
-            <td className="border p-2">
+            <td className="px-6 py-4 text-sm text-gray-600">
               {vendor.bank_detail?.ifsc_code || "-"}
             </td>
-            <td
-              className={`border p-2 capitalize ${getStatusColor(row.status)}`}
-            >
-              {row.status}
+            <td className="px-6 py-4">
+              <span className={getStatusColor(row.status)}>
+                {row.status}
+              </span>
+            </td>
+            <td className="px-6 py-4">
+              {row.status === "pending" ? (
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => handleStatusUpdate(row._id, "approved")}
+                    disabled={updatingRequestId === row._id}
+                    className="px-4 py-2 bg-gradient-to-r from-green-500 to-green-600 text-white text-sm font-medium rounded-lg hover:shadow-lg hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                  >
+                    {updatingRequestId === row._id ? "Updating..." : "Approve"}
+                  </button>
+                  <button
+                    onClick={() => handleStatusUpdate(row._id, "declined")}
+                    disabled={updatingRequestId === row._id}
+                    className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 text-white text-sm font-medium rounded-lg hover:shadow-lg hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                  >
+                    {updatingRequestId === row._id ? "Updating..." : "Decline"}
+                  </button>
+                </div>
+              ) : (
+                <span className="text-gray-400">No actions available</span>
+              )}
             </td>
           </>
         );
@@ -162,28 +259,51 @@ function VendorWiseRequest() {
       case "fssai_detail":
         return (
           <>
-            <td className="border p-2">{row._id}</td>
-            <td className="border p-2">
+            <td className="px-6 py-4 text-sm text-gray-600">{row._id}</td>
+            <td className="px-6 py-4 text-sm font-medium text-gray-900">
               {vendor.fssai_detail?.account_number || "-"}
             </td>
-            <td className="border p-2">
+            <td className="px-6 py-4 text-sm text-gray-600">
               {vendor.fssai_detail?.expiration_date || "-"}
             </td>
-            <td className="border p-2">
-              {vendor.fssai_detail?.image && (
+            <td className="px-6 py-4">
+              {vendor.fssai_detail?.image ? (
                 <img
-                  src={`${import.meta.env.VITE_BACKEND_BASE_URL}/${
-                    vendor.fssai_detail.image
-                  }`}
+                  src={`${vendor.fssai_detail.image}`}
                   alt="FSSAI"
-                  className="w-16 h-16 object-cover"
+                  className="w-20 h-20 object-cover rounded-lg border-2 border-gray-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+                  onClick={() => window.open(vendor.fssai_detail.image, '_blank')}
                 />
+              ) : (
+                <span className="text-gray-400">-</span>
               )}
             </td>
-            <td
-              className={`border p-2 capitalize ${getStatusColor(row.status)}`}
-            >
-              {row.status}
+            <td className="px-6 py-4">
+              <span className={getStatusColor(row.status)}>
+                {row.status}
+              </span>
+            </td>
+            <td className="px-6 py-4">
+              {row.status === "pending" ? (
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => handleStatusUpdate(row._id, "approved")}
+                    disabled={updatingRequestId === row._id}
+                    className="px-4 py-2 bg-gradient-to-r from-green-500 to-green-600 text-white text-sm font-medium rounded-lg hover:shadow-lg hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                  >
+                    {updatingRequestId === row._id ? "Updating..." : "Approve"}
+                  </button>
+                  <button
+                    onClick={() => handleStatusUpdate(row._id, "declined")}
+                    disabled={updatingRequestId === row._id}
+                    className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 text-white text-sm font-medium rounded-lg hover:shadow-lg hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                  >
+                    {updatingRequestId === row._id ? "Updating..." : "Decline"}
+                  </button>
+                </div>
+              ) : (
+                <span className="text-gray-400">No actions available</span>
+              )}
             </td>
           </>
         );
@@ -191,140 +311,213 @@ function VendorWiseRequest() {
       case "restaurant_profile":
         return (
           <>
-            <td className="border p-2">{row._id}</td>
-            <td className="border p-2">{row.request.name || "-"}</td>
-            <td className="border p-2">{row.request.address || "-"}</td>
-            <td className="border p-2">{row.request.phone || "-"}</td>
-            <td
-              className={`border p-2 capitalize ${getStatusColor(row.status)}`}
-            >
-              {row.status}
+            <td className="px-6 py-4 text-sm text-gray-600">{row._id}</td>
+            <td className="px-6 py-4 text-sm font-medium text-gray-900">{row.request?.name || "-"}</td>
+            <td className="px-6 py-4 text-sm text-gray-600">{row.request?.address || "-"}</td>
+            <td className="px-6 py-4 text-sm text-gray-600">{row.request?.phone || "-"}</td>
+            <td className="px-6 py-4">
+              <span className={getStatusColor(row.status)}>
+                {row.status}
+              </span>
+            </td>
+            <td className="px-6 py-4">
+              {row.status === "pending" ? (
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => handleStatusUpdate(row._id, "approved")}
+                    disabled={updatingRequestId === row._id}
+                    className="px-4 py-2 bg-gradient-to-r from-green-500 to-green-600 text-white text-sm font-medium rounded-lg hover:shadow-lg hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                  >
+                    {updatingRequestId === row._id ? "Updating..." : "Approve"}
+                  </button>
+                  <button
+                    onClick={() => handleStatusUpdate(row._id, "declined")}
+                    disabled={updatingRequestId === row._id}
+                    className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 text-white text-sm font-medium rounded-lg hover:shadow-lg hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                  >
+                    {updatingRequestId === row._id ? "Updating..." : "Decline"}
+                  </button>
+                </div>
+              ) : (
+                <span className="text-gray-400">No actions available</span>
+              )}
             </td>
           </>
         );
 
       default:
         return (
-          <td className={`border p-2 capitalize ${getStatusColor(row.status)}`}>
-            {row.status}
+          <td className="px-6 py-4">
+            <span className={getStatusColor(row.status)}>
+              {row.status}
+            </span>
           </td>
         );
     }
   };
 
   return (
-    <div className="p-4">
-      <h1 className="text-xl font-bold mb-4">Vendor Requests</h1>
-
-      <div className="flex gap-2 mb-4">
-        {categories.map((category) => (
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
+      <div className="max-w-7xl mx-auto">
+        {/* Header Section */}
+        <div className="mb-8">
           <button
-            key={category.key}
-            onClick={() => setActiveCategory(category.key)}
-            className={`px-4 py-2 rounded ${
-              activeCategory === category.key
-                ? "bg-blue-500 text-white"
-                : "bg-gray-200"
-            }`}
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-2 text-gray-600 hover:text-gray-800 mb-4 group transition-all duration-200"
           >
-            {category.label}
+            <FaArrowLeft className="group-hover:-translate-x-1 transition-transform duration-200" />
+            <span className="font-medium">Back</span>
           </button>
-        ))}
-      </div>
+          <h1 className="text-3xl font-bold text-gray-800 mb-2">Vendor Requests Management</h1>
+          <p className="text-gray-600">Review and manage vendor documentation requests</p>
+        </div>
 
-      <div className="flex gap-2 mb-4">
-        {statuses.map((status) => (
-          <button
-            key={status}
-            onClick={() => setActiveStatus(status)}
-            className={`px-4 py-2 rounded capitalize ${
-              activeStatus === status
-                ? "bg-green-500 text-white"
-                : "bg-gray-200"
-            }`}
-          >
-            {status}
-          </button>
-        ))}
-      </div>
+        {/* Category Tabs */}
+        <div className="bg-white rounded-xl shadow-md p-4 mb-6">
+          <h2 className="text-sm font-semibold text-gray-600 uppercase tracking-wide mb-3">Document Categories</h2>
+          <div className="flex flex-wrap gap-3">
+            {categories.map((category) => (
+              <button
+                key={category.key}
+                onClick={() => setActiveCategory(category.key)}
+                className={`px-5 py-2.5 rounded-lg font-medium transition-all duration-200 transform hover:scale-105 ${
+                  activeCategory === category.key
+                    ? "bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg shadow-blue-200"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
+              >
+                {category.label}
+              </button>
+            ))}
+          </div>
+        </div>
 
-      <div className="flex items-center border rounded mb-4 px-2">
-        <FaSearch className="text-gray-400" />
-        <input
-          type="text"
-          placeholder="Search..."
-          className="flex-1 p-2 outline-none"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-        />
-      </div>
+        {/* Status Filter & Search */}
+        <div className="bg-white rounded-xl shadow-md p-4 mb-6">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            {/* Status Filters */}
+            <div>
+              <h2 className="text-sm font-semibold text-gray-600 uppercase tracking-wide mb-3">Status Filter</h2>
+              <div className="flex flex-wrap gap-2">
+                {statuses.map((status) => (
+                  <button
+                    key={status}
+                    onClick={() => setActiveStatus(status)}
+                    className={`px-4 py-2 rounded-lg capitalize font-medium transition-all duration-200 transform hover:scale-105 ${
+                      activeStatus === status
+                        ? status === "approved"
+                          ? "bg-gradient-to-r from-green-500 to-green-600 text-white shadow-lg shadow-green-200"
+                          : status === "pending"
+                          ? "bg-gradient-to-r from-yellow-500 to-yellow-600 text-white shadow-lg shadow-yellow-200"
+                          : "bg-gradient-to-r from-red-500 to-red-600 text-white shadow-lg shadow-red-200"
+                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                    }`}
+                  >
+                    {status}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse border">
-          <thead>
-            <tr>
+            {/* Search Bar */}
+            <div className="md:w-80">
+              <h2 className="text-sm font-semibold text-gray-600 uppercase tracking-wide mb-3">Search</h2>
+              <div className="relative">
+                <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder="Search requests..."
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Table Section */}
+        <div className="bg-white rounded-xl shadow-md overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
+                <tr>
               {activeCategory === "pan_detail" && (
                 <>
-                  <th className="border p-2">ID</th>
-                  <th className="border p-2">PAN Number</th>
-                  <th className="border p-2">Image</th>
-                  <th className="border p-2">Status</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">ID</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">PAN Number</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Image</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Status</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Actions</th>
                 </>
               )}
               {activeCategory === "gstn_detail" && (
                 <>
-                  <th className="border p-2">ID</th>
-                  <th className="border p-2">GSTN Number</th>
-                  <th className="border p-2">Expiration Date</th>
-                  <th className="border p-2">Image</th>
-                  <th className="border p-2">Status</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">ID</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">GSTN Number</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Expiration Date</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Image</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Status</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Actions</th>
                 </>
               )}
               {activeCategory === "bank_detail" && (
                 <>
-                  <th className="border p-2">ID</th>
-                  <th className="border p-2">Bank Name</th>
-                  <th className="border p-2">Account Number</th>
-                  <th className="border p-2">IFSC</th>
-                  <th className="border p-2">Status</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">ID</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Bank Name</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Account Number</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">IFSC</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Status</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Actions</th>
                 </>
               )}
               {activeCategory === "fssai_detail" && (
                 <>
-                  <th className="border p-2">ID</th>
-                  <th className="border p-2">Account Number</th>
-                  <th className="border p-2">Expiration Date</th>
-                  <th className="border p-2">Image</th>
-                  <th className="border p-2">Status</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">ID</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Account Number</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Expiration Date</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Image</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Status</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Actions</th>
                 </>
               )}
               {activeCategory === "restaurant_profile" && (
                 <>
-                  <th className="border p-2">ID</th>
-                  <th className="border p-2">Name</th>
-                  <th className="border p-2">Address</th>
-                  <th className="border p-2">Phone</th>
-                  <th className="border p-2">Status</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">ID</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Name</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Address</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Phone</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Status</th>
+                  <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Actions</th>
                 </>
               )}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-gray-200">
             {loading ? (
               <tr>
-                <td colSpan="5" className="text-center p-4">
-                  Loading...
+                <td colSpan="6" className="text-center py-12">
+                  <div className="flex flex-col items-center justify-center">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mb-4"></div>
+                    <p className="text-gray-600 font-medium">Loading requests...</p>
+                  </div>
                 </td>
               </tr>
             ) : paginatedData.length === 0 ? (
               <tr>
-                <td colSpan="5" className="text-center p-4">
-                  No data found
+                <td colSpan="6" className="text-center py-12">
+                  <div className="flex flex-col items-center justify-center">
+                    <svg className="w-16 h-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                    </svg>
+                    <p className="text-gray-600 font-medium text-lg">No requests found</p>
+                    <p className="text-gray-400 text-sm mt-1">Try adjusting your filters or search criteria</p>
+                  </div>
                 </td>
               </tr>
             ) : (
               paginatedData.map((row) => (
-                <tr key={row._id} className="hover:bg-gray-100">
+                <tr key={row._id} className="hover:bg-gray-50 transition-colors duration-150">
                   {renderRow(row)}
                 </tr>
               ))
@@ -333,24 +526,62 @@ function VendorWiseRequest() {
         </table>
       </div>
 
-      <div className="flex justify-between items-center mt-4">
-        <button
-          onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-          disabled={currentPage === 1}
-          className="px-4 py-2 bg-gray-300 rounded disabled:opacity-50"
-        >
-          Previous
-        </button>
-        <span>
-          Page {currentPage} of {totalPages}
-        </span>
-        <button
-          onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-          disabled={currentPage === totalPages}
-          className="px-4 py-2 bg-gray-300 rounded disabled:opacity-50"
-        >
-          Next
-        </button>
+      {/* Pagination */}
+      <div className="flex flex-col sm:flex-row justify-between items-center gap-4 p-4 border-t border-gray-200">
+        <div className="text-sm text-gray-600">
+          Showing <span className="font-medium">{paginatedData.length > 0 ? (currentPage - 1) * rowsPerPage + 1 : 0}</span> to{" "}
+          <span className="font-medium">{Math.min(currentPage * rowsPerPage, filteredData.length)}</span> of{" "}
+          <span className="font-medium">{filteredData.length}</span> results
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+            disabled={currentPage === 1}
+            className="px-4 py-2 bg-white border border-gray-300 rounded-lg font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+          >
+            Previous
+          </button>
+
+          <div className="flex items-center gap-1">
+            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+              let pageNum;
+              if (totalPages <= 5) {
+                pageNum = i + 1;
+              } else if (currentPage <= 3) {
+                pageNum = i + 1;
+              } else if (currentPage >= totalPages - 2) {
+                pageNum = totalPages - 4 + i;
+              } else {
+                pageNum = currentPage - 2 + i;
+              }
+
+              return (
+                <button
+                  key={pageNum}
+                  onClick={() => setCurrentPage(pageNum)}
+                  className={`px-3 py-2 rounded-lg font-medium transition-all duration-200 ${
+                    currentPage === pageNum
+                      ? "bg-blue-500 text-white shadow-md"
+                      : "bg-white border border-gray-300 text-gray-700 hover:bg-gray-50"
+                  }`}
+                >
+                  {pageNum}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+            disabled={currentPage === totalPages}
+            className="px-4 py-2 bg-white border border-gray-300 rounded-lg font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
       </div>
     </div>
   );

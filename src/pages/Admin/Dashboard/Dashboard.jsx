@@ -204,6 +204,7 @@ const Dashboard = () => {
         <a
           href={`/orders/view/${row._id}`}
           className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded-md text-xs font-medium shadow text-center"
+          target="_blank"
         >
           View
         </a>
@@ -474,84 +475,6 @@ const Dashboard = () => {
           }}
         />
       </div>
-
-      {/* Alerts & Recent Orders */}
-      <div className="grid grid-cols-1 md:grid-cols-1 gap-4 mb-6">
-        {/* <div className="bg-white p-4 rounded shadow">
-                    <h4 className="font-semibold mb-2">Alerts</h4>
-                    <ul className="list-disc list-inside text-sm">
-                        {alerts.length ? (
-                            alerts.map((alert, index) => <li key={index}>{alert}</li>)
-                        ) : (
-                            <li>No alerts</li>
-                        )}
-                    </ul>
-                </div> */}
-
-        {/* <div className="bg-white p-4 rounded shadow">
-                    <h4 className="font-semibold mb-2">Recent Orders</h4>
-                    <table className="w-full text-sm">
-                        <thead>
-                            <tr className="text-left border-b">
-                                <th>Order ID</th>
-                                <th>Customer Name</th>
-                                <th>Date</th>
-                                <th>Amount (₹)</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {recentOrders.length ? (
-                                recentOrders.map(order => (
-                                    console.log("Order data:", recentOrders),
-                                    <tr key={order.id} className="border-b py-2 px-2">
-                                        <td>{order.id}</td>
-                                        <td>{order.customer}</td>
-                                        <td>{order.date}</td>
-                                        <td>{order.amount.toFixed(2)}</td>
-                                        <td>{order.status}</td>
-                                    </tr>
-                                ))
-                            ) : (
-                                <tr><td colSpan="4">No recent orders</td></tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div> */}
-      </div>
-
-      {/* Rider Management */}
-      {/* <div className="bg-white p-4 rounded shadow">
-        <h4 className="font-semibold mb-4">Rider Management</h4>
-        <span className="text-center font-semibold mb-4">Coming Soon...</span>
-
-        <table className="w-full text-sm">
-                    <thead>
-                        <tr className="text-left border-b">
-                            <th>Name</th>
-                            <th>Phone</th>
-                            <th>Total Rides</th>
-                            <th>Rating</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {riders.length ? (
-                            riders.map((rider, index) => (
-                                <tr key={index} className="border-b">
-                                    <td>{rider.name}</td>
-                                    <td>{rider.phone}</td>
-                                    <td>{rider.rides}</td>
-                                    <td>{rider.rating}</td>
-                                    <td>{rider.status}</td>
-                                </tr>
-                            ))
-                        ) : (
-                            <tr><td colSpan="5">No rider data</td></tr>
-                        )}
-                    </tbody>
-                </table>
-      </div> */}
     </div>
   );
 };
