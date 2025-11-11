@@ -215,6 +215,11 @@ const Sidebar = () => {
           slug: "/orders/not-delivered-orders",
           icon: "not-delivered",
         },
+        {
+          name: "Google Map Logs",
+          slug: "/orders/googlemap-logs-without-order",
+          icon: "map-pin",
+        },
       ],
     },
     {

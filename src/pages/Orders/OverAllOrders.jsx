@@ -401,6 +401,13 @@ const OverAllOrders = () => {
                     >
                       View
                     </a>
+                    <a
+                      href={`/orders/googlemap-logs/${order._id}`}
+                      className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded-md text-xs font-medium shadow text-center"
+                      target="_blank"
+                    >
+                      View Logs
+                    </a>
                     {![
                       "cancelled",
                       "completed",

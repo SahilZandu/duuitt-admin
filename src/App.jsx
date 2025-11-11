@@ -45,6 +45,8 @@ import TwentyFourHourAutoCancel from "./pages/Orders/TwentyFourHourAutoCancel.js
 import NotDeliveredOrder from "./pages/Orders/NotDeliveredOrder.jsx";
 import OverAllOrders from "./pages/Orders/OverAllOrders.jsx";
 import ViewCompletedCancelledOrder from "./pages/Orders/ViewCompletedCancelledOrder.jsx";
+import GoogleMapLogs from "./pages/Orders/GoogleMapLogs.jsx";
+import GoogleMapLogsWithoutOrder from "./pages/Orders/GoogleMapLogsWithoutOrder.jsx";
 
 function App() {
   return (
@@ -380,6 +382,14 @@ function App() {
             <Route
               path="/orders/view/:id"
               element={<ViewCompletedCancelledOrder />}
+            />
+            <Route
+              path="/orders/googlemap-logs/:orderId"
+              element={<GoogleMapLogs />}
+            />
+            <Route
+              path="/orders/googlemap-logs-without-order"
+              element={<GoogleMapLogsWithoutOrder />}
             />
 
             <Route path="/unauthorized" element={<Unauthorized />} />
