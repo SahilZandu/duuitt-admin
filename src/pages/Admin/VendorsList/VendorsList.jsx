@@ -25,7 +25,6 @@ const VendorList = () => {
   const [currentVendorId, setCurrentVendorId] = useState(null);
 
   // Status Change Modal State
-
   const [blockVendorModalOpen, setBlockVendorModalOpen] = useState(false);
   const [statusModalOpen, setStatusModalOpen] = useState(false);
   const [statusVendorId, setStatusVendorId] = useState(null);
@@ -44,7 +43,6 @@ const VendorList = () => {
       setUserPermissions(permissions);
     } catch (error) {
       console.error("Error loading user permissions:", error);
-      // Set empty permissions object as fallback
       setUserPermissions({});
     }
   };
@@ -94,7 +92,6 @@ const VendorList = () => {
     navigate("/vendors/add-vendor");
   };
 
-  // Handle delete confirmation modal
   const handleDeleteVendorModal = (id) => {
     setCurrentVendorId(id);
     setDeleteModalOpen(true);
@@ -120,7 +117,6 @@ const VendorList = () => {
     }
   };
 
-  // Handle status change confirmation modal
   const handleStatusToggle = (vendorID, status) => {
     setStatusVendorId(vendorID);
     setNewStatus(status);
@@ -157,43 +153,66 @@ const VendorList = () => {
     setSearchText("");
   };
 
+  const handleBlockVendor = (row) => {
+    setCurrentVendorId(row.id);
+    setExistingData(row);
+    setBlockVendorModalOpen(true);
+  };
+
   const columns = [
     {
       name: "Sr. No",
       selector: (row) => row.sr_no,
       sortable: true,
       width: "80px",
+      omit: window.innerWidth < 768,
     },
     {
       name: "Name",
       selector: (row) => row.name,
       sortable: true,
+      grow: 1,
     },
     {
       name: "Email",
       selector: (row) => row.email,
+      omit: window.innerWidth < 1024,
+      grow: 1.5,
     },
     {
       name: "Phone",
       selector: (row) => row.phone,
+      omit: window.innerWidth < 640,
     },
     {
-      name: "Restaurant Name",
+      name: "Restaurant",
       selector: (row) => row.restaurant_name,
+      omit: window.innerWidth < 1280,
     },
     {
-      name: "Account Status",
+      name: "Account",
       cell: (row) => {
         if (row.is_blocked) {
-          return <span className="text-red-500 font-semibold">Blocked</span>;
+          return (
+            <span className="text-red-500 font-semibold text-xs sm:text-sm">
+              Blocked
+            </span>
+          );
         } else if (row.is_suspended) {
           return (
-            <span className="text-yellow-500 font-semibold">Suspended</span>
+            <span className="text-yellow-500 font-semibold text-xs sm:text-sm">
+              Suspended
+            </span>
           );
         } else {
-          return <span className="text-green-500 font-semibold">Active</span>;
+          return (
+            <span className="text-green-500 font-semibold text-xs sm:text-sm">
+              Active
+            </span>
+          );
         }
       },
+      omit: window.innerWidth < 768,
     },
     {
       name: "Reason",
@@ -204,12 +223,16 @@ const VendorList = () => {
         else if (row.is_suspended)
           reason = row?.suspended_reason || "No reason provided";
 
-        return reason.length > 15 ? (
-          <span title={reason}>{reason.slice(0, 15)}...</span>
+        const maxLength = window.innerWidth < 768 ? 10 : 15;
+        return reason.length > maxLength ? (
+          <span title={reason} className="text-xs sm:text-sm">
+            {reason.slice(0, maxLength)}...
+          </span>
         ) : (
-          <span>{reason}</span>
+          <span className="text-xs sm:text-sm">{reason}</span>
         );
       },
+      omit: window.innerWidth < 1024,
     },
     {
       name: "Status",
@@ -217,7 +240,7 @@ const VendorList = () => {
         if (!hasPermission(userPermissions, "Vendors", "vendor_update")) {
           return (
             <span
-              className={`font-semibold ${
+              className={`font-semibold text-xs sm:text-sm ${
                 row.is_active ? "text-green-500" : "text-red-500"
               }`}
             >
@@ -232,20 +255,17 @@ const VendorList = () => {
           />
         );
       },
+      width: "100px",
     },
     {
       name: "Actions",
       cell: (row) => {
         const handleBlockClick = () => {
-          // if (!row?.is_kyc_completed) {
-          //     toast.error("User profile is not completed or activated.");
-          //     return;
-          // }
-          handleBlockVendor(row); // only runs if profile is completed
+          handleBlockVendor(row);
         };
 
         return (
-          <div className="flex gap-3">
+          <div className="flex gap-2 sm:gap-3 flex-wrap">
             {hasPermission(userPermissions, "Vendors", "vendor_update") && (
               <div
                 onClick={() =>
@@ -253,7 +273,12 @@ const VendorList = () => {
                 }
                 className="cursor-pointer"
               >
-                <Icon path={mdiPencil} size={1} color="green" />
+                <Icon
+                  path={mdiPencil}
+                  size={0.8}
+                  color="green"
+                  className="sm:w-6 sm:h-6"
+                />
               </div>
             )}
             {hasPermission(userPermissions, "Vendors", "vendor_delete") && (
@@ -261,7 +286,12 @@ const VendorList = () => {
                 onClick={() => handleDeleteVendorModal(row.id)}
                 className="cursor-pointer"
               >
-                <Icon path={mdiTrashCan} size={1} color="red" />
+                <Icon
+                  path={mdiTrashCan}
+                  size={0.8}
+                  color="red"
+                  className="sm:w-6 sm:h-6"
+                />
               </div>
             )}
             {hasPermission(
@@ -272,9 +302,10 @@ const VendorList = () => {
               <div onClick={handleBlockClick} className="cursor-pointer">
                 <Icon
                   path={mdiBlockHelper}
-                  size={1}
+                  size={0.8}
                   color="#f59e0b"
                   title="Block Suspended Vendor"
+                  className="sm:w-6 sm:h-6"
                 />
               </div>
             )}
@@ -291,15 +322,18 @@ const VendorList = () => {
               >
                 <Icon
                   path={mdiMagnify}
-                  size={1}
+                  size={0.8}
                   color="#4CAF50"
                   title="View Requests"
+                  className="sm:w-6 sm:h-6"
                 />
               </div>
             )}
           </div>
         );
       },
+      width: "150px",
+      right: true,
     },
   ];
 
@@ -310,17 +344,14 @@ const VendorList = () => {
       </div>
     );
   }
-  const handleBlockVendor = (row) => {
-    setCurrentVendorId(row.id);
-    setExistingData(row);
-    setBlockVendorModalOpen(true);
-  };
+
   return (
     <>
-      <div className="page">
-        <div className="page-header mb-7 flex flex-wrap">
+      <div className="page px-2 sm:px-4 lg:px-6">
+        {/* Header */}
+        <div className="page-header mb-4 sm:mb-7 flex flex-col sm:flex-row gap-4 sm:gap-0">
           <div className="flex-auto">
-            <h1 className="text-[24px] 2xl:text-[32px] font-semibold text-left mb-0">
+            <h1 className="text-xl sm:text-2xl 2xl:text-[32px] font-semibold text-left mb-0">
               Vendor List
             </h1>
           </div>
@@ -328,7 +359,7 @@ const VendorList = () => {
             <div className="flex-initial">
               <Button
                 onClick={handleAddVendor}
-                className="flex items-center px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition"
+                className="w-full sm:w-auto flex items-center justify-center px-4 py-2 bg-green-600 text-white text-sm sm:text-base rounded-md hover:bg-green-700 transition"
               >
                 Add Vendor
               </Button>
@@ -337,67 +368,109 @@ const VendorList = () => {
         </div>
 
         {/* Search Filter */}
-        <div className="mb-4 flex flex-wrap gap-4 items-center">
-          <div className="relative flex-1 min-w-[300px]">
+        <div className="mb-4 flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch sm:items-center">
+          <div className="relative flex-1 min-w-full sm:min-w-[300px]">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <Icon path={mdiMagnify} size={0.8} color="#6b7280" />
             </div>
             <input
               type="text"
-              placeholder="Search..."
+              placeholder="Search by name, email, phone..."
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              className="w-2/5 pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-colors"
+              className="w-full sm:w-2/5 pl-10 pr-4 py-2 text-sm sm:text-base border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-colors"
             />
           </div>
-          {searchText && (
-            <Button
-              onClick={handleClearSearch}
-              className="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 transition"
-            >
-              Clear
-            </Button>
-          )}
-          <div className="text-sm text-gray-600">
-            Showing {filteredVendors.length} of {vendorsData.length} vendors
+          <div className="flex gap-2 sm:gap-4 items-center flex-wrap">
+            {searchText && (
+              <Button
+                onClick={handleClearSearch}
+                className="px-4 py-2 text-sm sm:text-base bg-gray-500 text-white rounded-md hover:bg-gray-600 transition"
+              >
+                Clear
+              </Button>
+            )}
+            <div className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">
+              Showing {filteredVendors.length} of {vendorsData.length} vendors
+            </div>
           </div>
         </div>
 
-        <DataTable
-          columns={columns}
-          data={filteredVendors}
-          pagination
-          paginationPerPage={25}
-          highlightOnHover
-          noDataComponent={
-            <div className="py-4 text-gray-600">
-              {searchText
-                ? `No vendors found matching "${searchText}"`
-                : "No vendors found"}
-            </div>
-          }
-          paginationRowsPerPageOptions={[10, 25, 50]}
-          paginationComponentOptions={{
-            rowsPerPageText: "Rows per page:",
-            rangeSeparatorText: "of",
-          }}
-          customStyles={{
-            rows: {
-              style: {
-                borderBottom: "1px solid #e5e7eb",
-                fontSize: 14,
+        {/* Data Table */}
+        <div className="overflow-x-auto -mx-2 sm:mx-0">
+          <DataTable
+            columns={columns}
+            data={filteredVendors}
+            pagination
+            paginationPerPage={25}
+            highlightOnHover
+            responsive
+            dense={window.innerWidth < 640}
+            noDataComponent={
+              <div className="py-6 sm:py-8 text-gray-600 text-sm sm:text-base text-center">
+                {searchText
+                  ? `No vendors found matching "${searchText}"`
+                  : "No vendors found"}
+              </div>
+            }
+            paginationRowsPerPageOptions={[10, 25, 50]}
+            paginationComponentOptions={{
+              rowsPerPageText:
+                window.innerWidth < 640 ? "Rows:" : "Rows per page:",
+              rangeSeparatorText: "of",
+            }}
+            customStyles={{
+              table: {
+                style: {
+                  minWidth: window.innerWidth < 640 ? "100%" : "800px",
+                },
               },
-            },
-            headRow: {
-              style: {
-                fontWeight: 500,
-                fontSize: 18,
-                color: "#fff",
-                backgroundColor: "green",
+              rows: {
+                style: {
+                  borderBottom: "1px solid #e5e7eb",
+                  fontSize: window.innerWidth < 640 ? "12px" : "14px",
+                  minHeight: window.innerWidth < 640 ? "48px" : "56px",
+                  paddingLeft: "8px",
+                  paddingRight: "8px",
+                },
               },
-            },
-          }}
-        />
+              headRow: {
+                style: {
+                  fontWeight: 500,
+                  fontSize:
+                    window.innerWidth < 640
+                      ? "13px"
+                      : window.innerWidth < 1024
+                      ? "15px"
+                      : "18px",
+                  color: "#fff",
+                  backgroundColor: "green",
+                  minHeight: window.innerWidth < 640 ? "44px" : "56px",
+                  paddingLeft: "8px",
+                  paddingRight: "8px",
+                },
+              },
+              headCells: {
+                style: {
+                  paddingLeft: "8px",
+                  paddingRight: "8px",
+                },
+              },
+              cells: {
+                style: {
+                  paddingLeft: "8px",
+                  paddingRight: "8px",
+                },
+              },
+              pagination: {
+                style: {
+                  fontSize: window.innerWidth < 640 ? "12px" : "14px",
+                  minHeight: window.innerWidth < 640 ? "48px" : "56px",
+                },
+              },
+            }}
+          />
+        </div>
       </div>
 
       {/* Delete Confirmation Modal */}
@@ -424,6 +497,8 @@ const VendorList = () => {
         } this vendor?`}
         onDelete={confirmStatusChange}
       />
+
+      {/* Block/Suspend Modal */}
       {blockVendorModalOpen && (
         <BlockSuspendModal
           isOpen={blockVendorModalOpen}

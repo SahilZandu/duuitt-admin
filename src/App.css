@@ -79,3 +79,39 @@ input[type="checkbox"]:checked + .toggle-switch {
 input[type="checkbox"]:checked + .toggle-switch::before {
   left: 25px; /* Move the slider to the right when active */
 }
+
+/* Mobile: Add padding for hamburger button to prevent title overlap */
+@media (max-width: 767px) {
+  /* Target ALL page headers and titles - very comprehensive */
+  .mobile-content-wrapper .page-header,
+  .mobile-content-wrapper .page-header *,
+  .mobile-content-wrapper .page-header h1,
+  .mobile-content-wrapper .page-header h2,
+  .mobile-content-wrapper .container-fluid,
+  .mobile-content-wrapper .container-fluid .page-header,
+  .mobile-content-wrapper .container-fluid .page-header h1,
+  .mobile-content-wrapper .content-inner,
+  .mobile-content-wrapper .content-inner .page-header,
+  .mobile-content-wrapper .content-inner .page-header h1,
+  .mobile-content-wrapper .page,
+  .mobile-content-wrapper .page h1,
+  .mobile-content-wrapper h1,
+  .mobile-content-wrapper h1.text-3xl,
+  .mobile-content-wrapper h1[class*="text-"],
+  .mobile-content-wrapper h1.font-semibold,
+  .mobile-content-wrapper > div:first-child,
+  .mobile-content-wrapper > div:first-child > .page-header,
+  .mobile-content-wrapper > div:first-child > .page-header h1,
+  .mobile-content-wrapper > div:first-child > .container-fluid,
+  .mobile-content-wrapper > div:first-child > .container-fluid .page-header,
+  .mobile-content-wrapper > div:first-child > .container-fluid .page-header h1,
+  .mobile-content-wrapper > div:first-child > h1 {
+    padding-left: 3.5rem !important;
+  }
+  
+  /* Reset padding for nested elements that shouldn't have extra padding */
+  .mobile-content-wrapper .page-header *:not(h1):not(h2),
+  .mobile-content-wrapper .container-fluid *:not(.page-header):not(h1) {
+    padding-left: 0 !important;
+  }
+}

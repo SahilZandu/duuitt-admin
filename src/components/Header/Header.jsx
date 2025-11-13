@@ -5,7 +5,7 @@ import { logOut } from "../../lib/utils/auth";
 import logo from '@/assets/Images/logo.png';
 import Profile from '../../assets/Images/profile.jpg';
 
-const Header = () => {
+const Header = ({ onMenuClick }) => {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null); // Create a reference for the dropdown menu
@@ -45,10 +45,11 @@ const Header = () => {
       <div className="mx-auto py-2 px-4 sm:px-6 lg:px-8">
         <div className="relative flex items-center justify-between">
           {/* Mobile menu button */}
-          <div className="flex items-center ">
+          <div className="flex items-center">
             <button
               type="button"
-              className="relative inline-flex items-center justify-center bg-white rounded-md p-2 text-gray-400 hover:bg-gray-700 hover:text-white focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
+              onClick={onMenuClick}
+              className="relative inline-flex items-center justify-center bg-white rounded-md p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-gray-300 md:hidden"
               aria-controls="mobile-menu"
               aria-expanded="false"
             >

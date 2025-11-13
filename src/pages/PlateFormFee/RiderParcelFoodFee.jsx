@@ -30,6 +30,15 @@ const RiderParcelFoodFee = () => {
   const [smallOrderErros, setSmallOrderErros] = useState({});
   const [smallOrderLoading, setSmallOrderLoading] = useState(false);
 
+  // Ride & Delivery Settings states
+  const [rideDeliveryData, setRideDeliveryData] = useState({
+    max_free_rides: "",
+    min_balance_required: "",
+    max_delivery_distance_km: "",
+  });
+  const [rideDeliveryErrors, setRideDeliveryErrors] = useState({});
+  const [rideDeliveryLoading, setRideDeliveryLoading] = useState(false);
+
   // Fetch data
   useEffect(() => {
     fetchAdminSettings();
@@ -72,6 +81,13 @@ const RiderParcelFoodFee = () => {
         setSmallOrderedAmtData({
           small_order_fee: data.small_order_fee || "",
           small_order_min_amount: data.small_order_min_amount || "",
+        });
+
+        // Ride & Delivery Settings
+        setRideDeliveryData({
+          max_free_rides: data.max_free_rides || "",
+          min_balance_required: data.min_balance_required || "",
+          max_delivery_distance_km: data.max_delivery_distance_km || "",
         });
       }
     } catch (err) {
@@ -187,6 +203,64 @@ const RiderParcelFoodFee = () => {
     }
   };
 
+  // Ride & Delivery Settings Handlers
+  const handleRideDeliveryInputChange = (e) => {
+    const { name, value } = e.target;
+    setRideDeliveryData((prev) => ({ ...prev, [name]: value }));
+
+    if (rideDeliveryErrors[name]) {
+      setRideDeliveryErrors((prev) => ({ ...prev, [name]: "" }));
+    }
+  };
+
+  const validateRideDeliveryForm = () => {
+    const errors = {};
+    if (!rideDeliveryData.max_free_rides) {
+      errors.max_free_rides = "Max free rides is required";
+    }
+    if (!rideDeliveryData.min_balance_required) {
+      errors.min_balance_required = "Minimum balance required is required";
+    }
+    if (!rideDeliveryData.max_delivery_distance_km) {
+      errors.max_delivery_distance_km = "Max delivery distance is required";
+    }
+    setRideDeliveryErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const handleRideDeliverySubmit = async (e) => {
+    e.preventDefault();
+
+    if (!validateRideDeliveryForm()) {
+      toast.error("Please fix the errors before submitting");
+      return;
+    }
+
+    try {
+      setRideDeliveryLoading(true);
+
+      await apiRequest("POST", "/contact/setup-config", {
+        contact_id: contactId,
+        max_free_rides: Number(rideDeliveryData.max_free_rides),
+        min_balance_required: Number(rideDeliveryData.min_balance_required),
+        max_delivery_distance_km: Number(
+          rideDeliveryData.max_delivery_distance_km
+        ),
+      });
+
+      toast.success("Ride & Delivery settings updated successfully");
+      fetchAdminSettings();
+    } catch (error) {
+      console.error("Error updating Ride & Delivery settings:", error);
+      toast.error(
+        error.response?.data?.message ||
+          "Failed to update Ride & Delivery settings"
+      );
+    } finally {
+      setRideDeliveryLoading(false);
+    }
+  };
+
   if (loading)
     return (
       <div className="flex items-center justify-center h-screen">
@@ -199,7 +273,7 @@ const RiderParcelFoodFee = () => {
       <div className="flex flex-col h-full">
         {/* Header */}
         <div className="bg-green-600 text-white p-6 shadow-md flex justify-between items-center">
-          <h2 className="text-2xl font-semibold">Platform Fee Settings</h2>
+          <h2 className="text-2xl font-semibold">Configuration Settings</h2>
 
           {hasPermission(
             userPermissions,
@@ -207,7 +281,8 @@ const RiderParcelFoodFee = () => {
             "fee_order_update"
           ) &&
             !isEditing &&
-            activeTab !== "small_order" && (
+            activeTab !== "small_order" &&
+            activeTab !== "ride_delivery" && (
               <button
                 onClick={() => setIsEditing(true)}
                 className="flex items-center bg-white text-green-600 px-4 py-2 rounded shadow hover:bg-gray-100"
@@ -246,6 +321,16 @@ const RiderParcelFoodFee = () => {
             onClick={() => setActiveTab("small_order")}
           >
             Small Order Fee
+          </button>
+          <button
+            className={`pb-2 px-4 rounded-t-lg font-medium ${
+              activeTab === "ride_delivery"
+                ? "bg-green-600 text-white"
+                : "text-gray-600"
+            }`}
+            onClick={() => setActiveTab("ride_delivery")}
+          >
+            Service Config
           </button>
         </div>
 
@@ -333,7 +418,6 @@ const RiderParcelFoodFee = () => {
                     <tr>
                       <th className="text-left px-4 py-2 border">Field</th>
                       <th className="text-left px-4 py-2 border">Value</th>
-                      {/* <th className="text-left px-4 py-2 border">Error</th> */}
                     </tr>
                   </thead>
                   <tbody>
@@ -354,9 +438,6 @@ const RiderParcelFoodFee = () => {
                           }`}
                         />
                       </td>
-                      {/* <td className="px-4 py-2 border text-red-600 text-sm">
-                        {smallOrderErros.small_order_min_amount}
-                      </td> */}
                     </tr>
                     <tr>
                       <td className="px-4 py-2 border font-medium">
@@ -375,9 +456,6 @@ const RiderParcelFoodFee = () => {
                           }`}
                         />
                       </td>
-                      <td className="px-4 py-2 border text-red-600 text-sm">
-                        {smallOrderErros.small_order_fee}
-                      </td>
                     </tr>
                   </tbody>
                 </table>
@@ -394,6 +472,104 @@ const RiderParcelFoodFee = () => {
                       className="bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-md disabled:opacity-50"
                     >
                       {smallOrderLoading ? "Saving..." : "Save Small Order Fee"}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={fetchAdminSettings}
+                    className="bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-md"
+                  >
+                    Reset
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* Ride & Delivery Settings */}
+          {activeTab === "ride_delivery" && (
+            <div className="bg-white p-6 rounded-lg shadow-sm border max-w-2xl mx-auto">
+              <h3 className="text-xl font-semibold mb-4">
+                Ride & Delivery Settings
+              </h3>
+              <form onSubmit={handleRideDeliverySubmit}>
+                <table className="w-full border border-gray-200 rounded-lg overflow-hidden">
+                  <thead className="bg-gray-100">
+                    <tr>
+                      <th className="text-left px-4 py-2 border">Field</th>
+                      <th className="text-left px-4 py-2 border">Value</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td className="px-4 py-2 border font-medium">
+                        Max Free Rides *
+                      </td>
+                      <td className="px-4 py-2 border">
+                        <input
+                          type="number"
+                          name="max_free_rides"
+                          value={rideDeliveryData.max_free_rides}
+                          onChange={handleRideDeliveryInputChange}
+                          className={`w-full px-3 py-2 border rounded-md shadow-sm ${
+                            rideDeliveryErrors.max_free_rides
+                              ? "border-red-500"
+                              : "border-gray-300"
+                          }`}
+                        />
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-2 border font-medium">
+                        Minimum Balance Required *
+                      </td>
+                      <td className="px-4 py-2 border">
+                        <input
+                          type="number"
+                          name="min_balance_required"
+                          value={rideDeliveryData.min_balance_required}
+                          onChange={handleRideDeliveryInputChange}
+                          className={`w-full px-3 py-2 border rounded-md shadow-sm ${
+                            rideDeliveryErrors.min_balance_required
+                              ? "border-red-500"
+                              : "border-gray-300"
+                          }`}
+                        />
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-2 border font-medium">
+                        Max Delivery Distance (KM) *
+                      </td>
+                      <td className="px-4 py-2 border">
+                        <input
+                          type="number"
+                          name="max_delivery_distance_km"
+                          value={rideDeliveryData.max_delivery_distance_km}
+                          onChange={handleRideDeliveryInputChange}
+                          className={`w-full px-3 py-2 border rounded-md shadow-sm ${
+                            rideDeliveryErrors.max_delivery_distance_km
+                              ? "border-red-500"
+                              : "border-gray-300"
+                          }`}
+                        />
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <div className="flex gap-4 pt-4">
+                  {hasPermission(
+                    userPermissions,
+                    "Fees & Orders Settings",
+                    "fee_order_update"
+                  ) && (
+                    <button
+                      type="submit"
+                      disabled={rideDeliveryLoading}
+                      className="bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-md disabled:opacity-50"
+                    >
+                      {rideDeliveryLoading ? "Saving..." : "Save Settings"}
                     </button>
                   )}
                   <button

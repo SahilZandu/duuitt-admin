@@ -39,4 +39,34 @@ input[type="checkbox"]:checked + .toggle-switch::before {
 
 input.form-control.w-full.px-3.py-2.border.border-gray-300.rounded-md.shadow-sm.focus\:outline-none.focus\:ring-blue-500 {
     padding-left: 53px;
+}
+
+/* Mobile: Add padding for hamburger button to prevent title overlap */
+@media (max-width: 767px) {
+  /* Target ALL page headers and titles - very comprehensive */
+  .mobile-content-wrapper .page-header,
+  .mobile-content-wrapper .page-header h1,
+  .mobile-content-wrapper .page-header h2,
+  .mobile-content-wrapper .container-fluid,
+  .mobile-content-wrapper .container-fluid .page-header,
+  .mobile-content-wrapper .container-fluid .page-header h1,
+  .mobile-content-wrapper .content-inner,
+  .mobile-content-wrapper .content-inner .page-header,
+  .mobile-content-wrapper .content-inner .page-header h1,
+  .mobile-content-wrapper .page,
+  .mobile-content-wrapper .page h1,
+  .mobile-content-wrapper h1,
+  .mobile-content-wrapper h1.text-3xl,
+  .mobile-content-wrapper h1[class*="text-"],
+  .mobile-content-wrapper h1.font-semibold,
+  .mobile-content-wrapper > div:first-child,
+  .mobile-content-wrapper > div:first-child .page-header,
+  .mobile-content-wrapper > div:first-child .page-header h1,
+  .mobile-content-wrapper > div:first-child .container-fluid,
+  .mobile-content-wrapper > div:first-child .container-fluid .page-header,
+  .mobile-content-wrapper > div:first-child .container-fluid .page-header h1,
+  .mobile-content-wrapper > div:first-child h1:first-of-type {
+    padding-left: 3rem !important;
+    margin-left: 0 !important;
   }
+}
