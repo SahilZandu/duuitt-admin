@@ -247,13 +247,13 @@ const RestaurantPaymentSettled = () => {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-3 sm:p-4 md:p-6">
       {/* Header with Filters */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 p-4 rounded bg-gray-50">
-        <h2 className="text-2xl font-bold text-black">
+      <div className="flex flex-col gap-3 sm:gap-4 mb-4 sm:mb-6 p-3 sm:p-4 rounded bg-gray-50">
+        <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-black">
           Restaurant Payouts (Settled Payments)
         </h2>
-        <div className="flex flex-col sm:flex-row gap-2 items-center">
+        <div className="flex flex-col gap-2 sm:gap-3">
           <input
             type="text"
             placeholder="Search by restaurant or vendor..."
@@ -262,106 +262,111 @@ const RestaurantPaymentSettled = () => {
               setSearch(e.target.value);
               setCurrentPage(1);
             }}
-            className="border rounded px-3 py-2 text-black focus:outline focus:ring-2 focus:ring-green-400"
+            className="w-full border rounded px-3 py-2 text-xs sm:text-sm text-black focus:outline focus:ring-2 focus:ring-green-400 touch-manipulation"
           />
-          <select
-            value={dateFilter}
-            onChange={(e) => setDateFilter(e.target.value)}
-            className="border rounded px-3 py-2 text-black"
-          >
-            <option value="all">All</option>
-            <option value="day">Today</option>
-            <option value="week">This Week</option>
-            <option value="month">This Month</option>
-            <option value="year">This Year</option>
-            <option value="custom">Custom</option>
-          </select>
-          {dateFilter === "custom" && (
-            <>
-              <input
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="border rounded px-2 py-1"
-              />
-              <input
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="border rounded px-2 py-1"
-              />
-            </>
-          )}
-
-          {dateFilter && (
-            <button
-              onClick={handleFilterSubmit}
-              className="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600"
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+            <select
+              value={dateFilter}
+              onChange={(e) => setDateFilter(e.target.value)}
+              className="w-full sm:w-auto border rounded px-3 py-2 text-xs sm:text-sm text-black touch-manipulation"
             >
-              Apply Filter
-            </button>
-          )}
+              <option value="all">All</option>
+              <option value="day">Today</option>
+              <option value="week">This Week</option>
+              <option value="month">This Month</option>
+              <option value="year">This Year</option>
+              <option value="custom">Custom</option>
+            </select>
+            {dateFilter === "custom" && (
+              <>
+                <input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="w-full sm:w-auto border rounded px-2 sm:px-3 py-2 text-xs sm:text-sm touch-manipulation"
+                />
+                <input
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="w-full sm:w-auto border rounded px-2 sm:px-3 py-2 text-xs sm:text-sm touch-manipulation"
+                />
+              </>
+            )}
+
+            {dateFilter && (
+              <button
+                onClick={handleFilterSubmit}
+                className="w-full sm:w-auto px-3 sm:px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600 active:bg-green-700 transition text-xs sm:text-sm font-medium touch-manipulation"
+              >
+                Apply Filter
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Loading */}
       {loading ? (
-        <p className="text-gray-500">Loading...</p>
+        <div className="bg-white shadow-md rounded-lg p-4 sm:p-6 text-center">
+          <div className="animate-spin rounded-full h-10 w-10 sm:h-12 sm:w-12 border-b-2 border-green-600 mx-auto"></div>
+          <p className="mt-3 sm:mt-4 text-gray-600 text-xs sm:text-sm">Loading settled payments...</p>
+        </div>
       ) : (
         <>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto bg-white rounded-lg shadow">
             <table className="w-full border border-green-600 text-left">
               <thead className="bg-green-500 text-white">
                 <tr>
-                  <th className="p-2 border border-green-600 text-center">#</th>
-                  <th className="p-2 border border-green-600">Restaurant</th>
-                  <th className="p-2 border border-green-600">Vendor</th>
-                  <th className="p-2 border border-green-600">Payout Cycle</th>
-                  <th className="p-2 border border-green-600">Orders</th>
-                  <th className="p-2 border border-green-600">Payout Date</th>
-                  <th className="p-2 border border-green-600">Amount</th>
-                  <th className="p-2 border border-green-600">Status</th>
-                  <th className="p-2 border border-green-600">UTR</th>
-                  <th className="p-2 border border-green-600">
+                  <th className="p-2 sm:p-2.5 md:p-3 border border-green-600 text-center text-[10px] sm:text-xs md:text-sm">#</th>
+                  <th className="p-2 sm:p-2.5 md:p-3 border border-green-600 text-[10px] sm:text-xs md:text-sm">Restaurant</th>
+                  <th className="p-2 sm:p-2.5 md:p-3 border border-green-600 text-[10px] sm:text-xs md:text-sm">Vendor</th>
+                  <th className="p-2 sm:p-2.5 md:p-3 border border-green-600 text-[10px] sm:text-xs md:text-sm">Payout Cycle</th>
+                  <th className="p-2 sm:p-2.5 md:p-3 border border-green-600 text-[10px] sm:text-xs md:text-sm">Orders</th>
+                  <th className="p-2 sm:p-2.5 md:p-3 border border-green-600 text-[10px] sm:text-xs md:text-sm">Payout Date</th>
+                  <th className="p-2 sm:p-2.5 md:p-3 border border-green-600 text-[10px] sm:text-xs md:text-sm">Amount</th>
+                  <th className="p-2 sm:p-2.5 md:p-3 border border-green-600 text-[10px] sm:text-xs md:text-sm">Status</th>
+                  <th className="p-2 sm:p-2.5 md:p-3 border border-green-600 text-[10px] sm:text-xs md:text-sm">UTR</th>
+                  <th className="p-2 sm:p-2.5 md:p-3 border border-green-600 text-[10px] sm:text-xs md:text-sm">
                     Transaction Id
                   </th>
-                  <th className="p-2 border border-green-600">Actions</th>
+                  <th className="p-2 sm:p-2.5 md:p-3 border border-green-600 text-[10px] sm:text-xs md:text-sm">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {currentRows.length > 0 ? (
                   currentRows.map((row, index) => (
-                    <tr key={row._id} className="odd:bg-white even:bg-gray-50">
-                      <td className="p-2 border border-green-600 text-center">
+                    <tr key={row._id} className="odd:bg-white even:bg-gray-50 hover:bg-gray-100 transition">
+                      <td className="p-2 sm:p-2.5 md:p-3 border border-green-600 text-center text-[10px] sm:text-xs md:text-sm">
                         {indexOfFirstRow + index + 1}
                       </td>
-                      <td className="p-2 border border-green-600">
+                      <td className="p-2 sm:p-2.5 md:p-3 border border-green-600 text-[10px] sm:text-xs md:text-sm">
                         {row.restaurant_id?.name}
-                        <div className="text-sm text-gray-500">
+                        <div className="text-[9px] sm:text-[10px] md:text-xs text-gray-500 mt-0.5">
                           {row.restaurant_id?.address}
                         </div>
                       </td>
-                      <td className="p-2 border border-green-600">
+                      <td className="p-2 sm:p-2.5 md:p-3 border border-green-600 text-[10px] sm:text-xs md:text-sm">
                         {row.vendor_id?.name}
-                        <div className="text-sm text-gray-500">
+                        <div className="text-[9px] sm:text-[10px] md:text-xs text-gray-500 mt-0.5">
                           {row.vendor_id?.email} <br /> {row.vendor_id?.phone}
                         </div>
                       </td>
-                      <td className="p-2 border border-green-600">
+                      <td className="p-2 sm:p-2.5 md:p-3 border border-green-600 text-[10px] sm:text-xs md:text-sm">
                         {row.payout_cycle}
                       </td>
-                      <td className="p-2 border border-green-600 text-center">
+                      <td className="p-2 sm:p-2.5 md:p-3 border border-green-600 text-center text-[10px] sm:text-xs md:text-sm">
                         {row.total_week_order}
                       </td>
-                      <td className="p-2 border border-green-600">
+                      <td className="p-2 sm:p-2.5 md:p-3 border border-green-600 text-[10px] sm:text-xs md:text-sm">
                         {new Date(row.payout_date).toLocaleDateString()}
                       </td>
-                      <td className="p-2 border border-green-600 font-semibold">
+                      <td className="p-2 sm:p-2.5 md:p-3 border border-green-600 font-semibold text-[10px] sm:text-xs md:text-sm">
                         ₹{row.payout_amt?.toFixed(2)}
                       </td>
-                      <td className="p-2 border border-green-600">
+                      <td className="p-2 sm:p-2.5 md:p-3 border border-green-600">
                         <span
-                          className={`px-2 py-1 text-sm rounded ${
+                          className={`px-1.5 sm:px-2 py-0.5 sm:py-1 text-[10px] sm:text-xs md:text-sm rounded ${
                             row.status.toLowerCase() === "failed"
                               ? "bg-red-100 text-red-700"
                               : row.status.toLowerCase() === "pending"
@@ -374,36 +379,38 @@ const RestaurantPaymentSettled = () => {
                       </td>
 
                       {/* UTR */}
-                      <td className="p-2 border border-green-600 text-sm">
+                      <td className="p-2 sm:p-2.5 md:p-3 border border-green-600 text-[10px] sm:text-xs md:text-sm">
                         {row.utr || "-"}
                       </td>
 
                       {/* Transaction Id */}
-                      <td className="p-2 border border-green-600 text-sm">
+                      <td className="p-2 sm:p-2.5 md:p-3 border border-green-600 text-[10px] sm:text-xs md:text-sm">
                         {row.transaction_id || "-"}
                       </td>
 
-                      <td className="p-2 border border-green-600 text-center">
-                        <button
-                          onClick={() => openOrderLog(row)}
-                          className="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 mr-2"
-                        >
-                          View Orders
-                        </button>
-                        <button
-                          onClick={() => exportPDF(row)}
-                          className="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600"
-                        >
-                          Download PDF
-                        </button>
+                      <td className="p-2 sm:p-2.5 md:p-3 border border-green-600">
+                        <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-2">
+                          <button
+                            onClick={() => openOrderLog(row)}
+                            className="px-2 sm:px-3 py-1 sm:py-1.5 bg-green-500 text-white rounded hover:bg-green-600 active:bg-green-700 transition text-[10px] sm:text-xs touch-manipulation"
+                          >
+                            View Orders
+                          </button>
+                          <button
+                            onClick={() => exportPDF(row)}
+                            className="px-2 sm:px-3 py-1 sm:py-1.5 bg-blue-500 text-white rounded hover:bg-blue-600 active:bg-blue-700 transition text-[10px] sm:text-xs touch-manipulation"
+                          >
+                            Download PDF
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
                     <td
-                      colSpan={9}
-                      className="p-4 text-center text-gray-500 border border-green-600"
+                      colSpan={11}
+                      className="p-4 sm:p-6 text-center text-gray-500 border border-green-600 text-xs sm:text-sm"
                     >
                       No settled payments found
                     </td>
@@ -415,21 +422,21 @@ const RestaurantPaymentSettled = () => {
 
           {/* Pagination for Main Table */}
           {totalPages > 1 && (
-            <div className="flex justify-between items-center mt-4">
+            <div className="flex justify-between items-center mt-4 sm:mt-6 gap-2 sm:gap-3">
               <button
                 onClick={() => handlePageChange(currentPage - 1)}
                 disabled={currentPage === 1}
-                className="px-3 py-1 bg-gray-200 rounded disabled:opacity-50"
+                className="px-2.5 sm:px-3 md:px-4 py-1.5 sm:py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 active:bg-gray-400 disabled:opacity-50 disabled:cursor-not-allowed transition text-xs sm:text-sm touch-manipulation"
               >
                 Prev
               </button>
-              <span>
+              <span className="text-xs sm:text-sm md:text-base text-gray-700">
                 Page {currentPage} of {totalPages}
               </span>
               <button
                 onClick={() => handlePageChange(currentPage + 1)}
                 disabled={currentPage === totalPages}
-                className="px-3 py-1 bg-gray-200 rounded disabled:opacity-50"
+                className="px-2.5 sm:px-3 md:px-4 py-1.5 sm:py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 active:bg-gray-400 disabled:opacity-50 disabled:cursor-not-allowed transition text-xs sm:text-sm touch-manipulation"
               >
                 Next
               </button>
@@ -438,95 +445,99 @@ const RestaurantPaymentSettled = () => {
 
           {/* ===== Modal for Orders ===== */}
           {showModal && (
-            <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
-              <div className="bg-white rounded-lg shadow-lg w-full max-w-3xl p-6 relative">
-                <h3 className="text-xl font-bold mb-4">
-                  Orders for {selectedRestaurant?.name}
-                </h3>
+            <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 p-3 sm:p-4">
+              <div className="bg-white rounded-lg shadow-lg w-full max-w-[95%] sm:max-w-[90%] md:max-w-3xl max-h-[90vh] overflow-y-auto">
+                <div className="sticky top-0 bg-white z-10 flex justify-between items-center p-3 sm:p-4 md:p-6 border-b border-gray-200">
+                  <h3 className="text-base sm:text-lg md:text-xl font-bold pr-8">
+                    Orders for {selectedRestaurant?.name}
+                  </h3>
 
-                <button
-                  onClick={closeModal}
-                  className="absolute top-3 right-3 text-gray-500 hover:text-black"
-                >
-                  ✕
-                </button>
-
-                {/* Search inside modal */}
-                <input
-                  type="text"
-                  placeholder="Search orders..."
-                  value={logSearch}
-                  onChange={(e) => {
-                    setLogSearch(e.target.value);
-                    setLogPage(1);
-                  }}
-                  className="mb-3 px-3 py-2 border rounded w-full"
-                />
-
-                <div className="overflow-x-auto">
-                  <table className="w-full border border-gray-300">
-                    <thead className="bg-gray-100">
-                      <tr>
-                        <th className="p-2 border">#</th>
-                        <th className="p-2 border">Order ID</th>
-                        <th className="p-2 border">Invoice ID</th>
-                        <th className="p-2 border">Payment ID</th>
-                        <th className="p-2 border">Amount</th>
-                        <th className="p-2 border">Date</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {currentLogs.length > 0 ? (
-                        currentLogs.map((log, i) => (
-                          <tr key={i} className="text-center">
-                            <td className="p-2 border">{logStart + i + 1}</td>
-                            <td className="p-2 border">{log.order_id}</td>
-                            <td className="p-2 border">{log.invoice_id}</td>
-                            <td className="p-2 border">{log.payment_id}</td>
-                            <td className="p-2 border">
-                              ₹{log.food_order_details?.total_amount ?? "0.00"}
-                            </td>
-                            <td className="p-2 border">
-                              {new Date(log.order_date).toLocaleDateString()}
-                            </td>
-                          </tr>
-                        ))
-                      ) : (
-                        <tr>
-                          <td
-                            colSpan={6}
-                            className="p-4 text-center text-gray-500"
-                          >
-                            No order logs found
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
+                  <button
+                    onClick={closeModal}
+                    className="absolute top-3 right-3 sm:top-4 sm:right-4 text-gray-500 hover:text-black text-xl sm:text-2xl w-8 h-8 flex items-center justify-center touch-manipulation"
+                  >
+                    ✕
+                  </button>
                 </div>
 
-                {/* Pagination for logs */}
-                {logTotalPages > 1 && (
-                  <div className="flex justify-between items-center mt-4">
-                    <button
-                      onClick={() => setLogPage(logPage - 1)}
-                      disabled={logPage === 1}
-                      className="px-3 py-1 bg-gray-200 rounded disabled:opacity-50"
-                    >
-                      Prev
-                    </button>
-                    <span>
-                      Page {logPage} of {logTotalPages}
-                    </span>
-                    <button
-                      onClick={() => setLogPage(logPage + 1)}
-                      disabled={logPage === logTotalPages}
-                      className="px-3 py-1 bg-gray-200 rounded disabled:opacity-50"
-                    >
-                      Next
-                    </button>
+                <div className="p-3 sm:p-4 md:p-6">
+                  {/* Search inside modal */}
+                  <input
+                    type="text"
+                    placeholder="Search orders..."
+                    value={logSearch}
+                    onChange={(e) => {
+                      setLogSearch(e.target.value);
+                      setLogPage(1);
+                    }}
+                    className="mb-3 sm:mb-4 px-3 py-2 border rounded w-full text-xs sm:text-sm touch-manipulation focus:outline-none focus:ring-2 focus:ring-green-400"
+                  />
+
+                  <div className="overflow-x-auto -mx-3 sm:-mx-4 md:-mx-6 px-3 sm:px-4 md:px-6">
+                    <table className="w-full border border-gray-300">
+                      <thead className="bg-gray-100">
+                        <tr>
+                          <th className="p-2 sm:p-2.5 border text-[10px] sm:text-xs md:text-sm">#</th>
+                          <th className="p-2 sm:p-2.5 border text-[10px] sm:text-xs md:text-sm">Order ID</th>
+                          <th className="p-2 sm:p-2.5 border text-[10px] sm:text-xs md:text-sm">Invoice ID</th>
+                          <th className="p-2 sm:p-2.5 border text-[10px] sm:text-xs md:text-sm">Payment ID</th>
+                          <th className="p-2 sm:p-2.5 border text-[10px] sm:text-xs md:text-sm">Amount</th>
+                          <th className="p-2 sm:p-2.5 border text-[10px] sm:text-xs md:text-sm">Date</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {currentLogs.length > 0 ? (
+                          currentLogs.map((log, i) => (
+                            <tr key={i} className="text-center hover:bg-gray-50 transition">
+                              <td className="p-2 sm:p-2.5 border text-[10px] sm:text-xs md:text-sm">{logStart + i + 1}</td>
+                              <td className="p-2 sm:p-2.5 border text-[10px] sm:text-xs md:text-sm">{log.order_id}</td>
+                              <td className="p-2 sm:p-2.5 border text-[10px] sm:text-xs md:text-sm">{log.invoice_id}</td>
+                              <td className="p-2 sm:p-2.5 border text-[10px] sm:text-xs md:text-sm">{log.payment_id}</td>
+                              <td className="p-2 sm:p-2.5 border text-[10px] sm:text-xs md:text-sm">
+                                ₹{log.food_order_details?.total_amount ?? "0.00"}
+                              </td>
+                              <td className="p-2 sm:p-2.5 border text-[10px] sm:text-xs md:text-sm">
+                                {new Date(log.order_date).toLocaleDateString()}
+                              </td>
+                            </tr>
+                          ))
+                        ) : (
+                          <tr>
+                            <td
+                              colSpan={6}
+                              className="p-4 sm:p-6 text-center text-gray-500 text-xs sm:text-sm"
+                            >
+                              No order logs found
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
                   </div>
-                )}
+
+                  {/* Pagination for logs */}
+                  {logTotalPages > 1 && (
+                    <div className="flex justify-between items-center mt-4 sm:mt-5 gap-2">
+                      <button
+                        onClick={() => setLogPage(logPage - 1)}
+                        disabled={logPage === 1}
+                        className="px-2.5 sm:px-3 md:px-4 py-1.5 sm:py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 active:bg-gray-400 disabled:opacity-50 disabled:cursor-not-allowed transition text-xs sm:text-sm touch-manipulation"
+                      >
+                        Prev
+                      </button>
+                      <span className="text-xs sm:text-sm md:text-base text-gray-700">
+                        Page {logPage} of {logTotalPages}
+                      </span>
+                      <button
+                        onClick={() => setLogPage(logPage + 1)}
+                        disabled={logPage === logTotalPages}
+                        className="px-2.5 sm:px-3 md:px-4 py-1.5 sm:py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 active:bg-gray-400 disabled:opacity-50 disabled:cursor-not-allowed transition text-xs sm:text-sm touch-manipulation"
+                      >
+                        Next
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           )}

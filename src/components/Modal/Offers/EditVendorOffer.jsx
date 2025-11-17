@@ -135,13 +135,13 @@ const EditVendorOffer = () => {
   };
 
   return (
-    <div className="p-6">
+    <div className="min-h-screen bg-gray-50 p-3 sm:p-4 md:p-6">
       {/* Header with Back Button */}
-      <div className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-bold">Vendor Offers</h1>
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
+        <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900">Vendor Offers</h1>
         <button
           onClick={() => navigate(-1)}
-          className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400"
+          className="w-full sm:w-auto px-3 sm:px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400 active:bg-gray-500 transition text-xs sm:text-sm touch-manipulation"
         >
           &larr; Back
         </button>
@@ -149,7 +149,7 @@ const EditVendorOffer = () => {
 
       {/* Tabs */}
       {/* Tabs with counts */}
-      <div className="flex gap-4 mb-4 border-b pb-2">
+      <div className="flex flex-wrap gap-2 sm:gap-3 md:gap-4 mb-4 sm:mb-6 border-b pb-2 sm:pb-3">
         {["pending", "active", "deactivated"].map((tab) => {
           // Count vendors for this tab
           const count = offers.reduce((acc, offer) => {
@@ -169,11 +169,11 @@ const EditVendorOffer = () => {
           // Tab color
           let bgColor = "";
           if (activeTab === tab) {
-            if (tab === "pending") bgColor = "bg-yellow-500 text-white";
-            if (tab === "active") bgColor = "bg-green-500 text-white";
-            if (tab === "deactivated") bgColor = "bg-red-500 text-white";
+            if (tab === "pending") bgColor = "bg-yellow-500 text-white shadow-md";
+            if (tab === "active") bgColor = "bg-green-500 text-white shadow-md";
+            if (tab === "deactivated") bgColor = "bg-red-500 text-white shadow-md";
           } else {
-            bgColor = "bg-gray-100 text-gray-700";
+            bgColor = "bg-gray-100 text-gray-700 hover:bg-gray-200";
           }
 
           return (
@@ -183,7 +183,7 @@ const EditVendorOffer = () => {
                 setActiveTab(tab);
                 setCurrentPage(1);
               }}
-              className={`capitalize px-4 py-2 rounded-t-lg ${bgColor}`}
+              className={`capitalize px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all touch-manipulation ${bgColor}`}
             >
               {tab} ({count})
             </button>
@@ -192,11 +192,11 @@ const EditVendorOffer = () => {
       </div>
 
       {/* Search */}
-      <div className="mb-4">
+      <div className="mb-4 sm:mb-6">
         <input
           type="text"
           placeholder="Search by vendor or restaurant..."
-          className="border rounded px-3 py-2 w-full"
+          className="border border-gray-300 rounded-lg px-3 py-2 sm:py-2.5 w-full text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
           value={searchTerm}
           onChange={(e) => {
             setSearchTerm(e.target.value);
@@ -206,65 +206,132 @@ const EditVendorOffer = () => {
       </div>
 
       {/* Offer List */}
-      <div className="bg-white shadow rounded-lg p-4">
+      <div className="bg-white shadow-md rounded-lg overflow-hidden">
         {loading ? (
-          <p className="text-gray-500">Loading offers...</p>
+          <div className="p-8 sm:p-12 text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto"></div>
+            <p className="mt-4 text-gray-600 text-sm sm:text-base">Loading offers...</p>
+          </div>
         ) : paginatedOffers.length === 0 ? (
-          <p className="text-gray-500">No offers found for this status.</p>
+          <div className="p-8 sm:p-12 text-center">
+            <p className="text-gray-500 text-sm sm:text-base">No offers found for this status.</p>
+          </div>
         ) : (
           <>
-            <table className="w-full border-collapse">
-              <thead>
-                <tr className="bg-green-600 text-white">
-                  <th className="text-left p-2">S.No.</th>
-                  <th className="text-left p-2">Offer Title</th>
-                  <th className="text-left p-2">Vendor ID</th>
-                  <th className="text-left p-2">Restaurant Name</th>
-                  <th className="text-left p-2">Vendor Status</th>
-                  <th className="p-2">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {paginatedOffers.map(({ offer, vendorEntry }, index) => (
-                  <tr
-                    key={vendorEntry._id}
-                    className="border-b hover:bg-green-50"
-                  >
-                    <td className="p-2">
-                      {(currentPage - 1) * itemsPerPage + index + 1}
-                    </td>
-                    <td className="p-2">{offer.title}</td>
-                    <td className="p-2">{vendorEntry.vendor_id}</td>
-                    <td className="p-2">{vendorEntry.restaurant_name}</td>
-                    <td className="p-2">{vendorEntry.status}</td>
-                    <td className="p-2 text-center">
-                      <button
-                        onClick={() => setSelectedOffer({ offer, vendorEntry })}
-                        className="cursor-pointer"
-                        title="Edit Offer"
-                      >
-                        <Icon
-                          path={mdiFileDocumentEditOutline}
-                          size={1}
-                          color="green"
-                        />
-                      </button>
-                    </td>
+            {/* Mobile Card View */}
+            <div className="block md:hidden">
+              {paginatedOffers.map(({ offer, vendorEntry }, index) => (
+                <div
+                  key={vendorEntry._id}
+                  className="border-b border-gray-200 p-3 sm:p-4 hover:bg-gray-50"
+                >
+                  <div className="flex justify-between items-start mb-2">
+                    <span className="text-xs font-medium text-gray-500">
+                      #{(currentPage - 1) * itemsPerPage + index + 1}
+                    </span>
+                    <button
+                      onClick={() => setSelectedOffer({ offer, vendorEntry })}
+                      className="touch-manipulation"
+                      title="Edit Offer"
+                    >
+                      <Icon
+                        path={mdiFileDocumentEditOutline}
+                        size={0.8}
+                        color="green"
+                      />
+                    </button>
+                  </div>
+                  <div className="space-y-1.5">
+                    <div>
+                      <span className="text-xs text-gray-500">Offer: </span>
+                      <span className="text-xs sm:text-sm font-medium text-gray-900">{offer.title}</span>
+                    </div>
+                    <div>
+                      <span className="text-xs text-gray-500">Vendor ID: </span>
+                      <span className="text-xs sm:text-sm text-gray-900">{vendorEntry.vendor_id}</span>
+                    </div>
+                    <div>
+                      <span className="text-xs text-gray-500">Restaurant: </span>
+                      <span className="text-xs sm:text-sm text-gray-900">{vendorEntry.restaurant_name}</span>
+                    </div>
+                    <div>
+                      <span className="text-xs text-gray-500">Status: </span>
+                      <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${
+                        vendorEntry.status === "pending" ? "bg-yellow-100 text-yellow-800" :
+                        vendorEntry.status === "active" ? "bg-green-100 text-green-800" :
+                        "bg-red-100 text-red-800"
+                      }`}>
+                        {vendorEntry.status}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full border-collapse">
+                <thead>
+                  <tr className="bg-green-600 text-white">
+                    <th className="text-left p-2 md:p-3 text-xs md:text-sm font-semibold">S.No.</th>
+                    <th className="text-left p-2 md:p-3 text-xs md:text-sm font-semibold">Offer Title</th>
+                    <th className="text-left p-2 md:p-3 text-xs md:text-sm font-semibold">Vendor ID</th>
+                    <th className="text-left p-2 md:p-3 text-xs md:text-sm font-semibold">Restaurant Name</th>
+                    <th className="text-left p-2 md:p-3 text-xs md:text-sm font-semibold">Vendor Status</th>
+                    <th className="p-2 md:p-3 text-xs md:text-sm font-semibold">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {paginatedOffers.map(({ offer, vendorEntry }, index) => (
+                    <tr
+                      key={vendorEntry._id}
+                      className="border-b hover:bg-green-50 transition"
+                    >
+                      <td className="p-2 md:p-3 text-xs md:text-sm text-gray-900">
+                        {(currentPage - 1) * itemsPerPage + index + 1}
+                      </td>
+                      <td className="p-2 md:p-3 text-xs md:text-sm text-gray-900">{offer.title}</td>
+                      <td className="p-2 md:p-3 text-xs md:text-sm text-gray-600">{vendorEntry.vendor_id}</td>
+                      <td className="p-2 md:p-3 text-xs md:text-sm text-gray-900">{vendorEntry.restaurant_name}</td>
+                      <td className="p-2 md:p-3">
+                        <span className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${
+                          vendorEntry.status === "pending" ? "bg-yellow-100 text-yellow-800" :
+                          vendorEntry.status === "active" ? "bg-green-100 text-green-800" :
+                          "bg-red-100 text-red-800"
+                        }`}>
+                          {vendorEntry.status}
+                        </span>
+                      </td>
+                      <td className="p-2 md:p-3 text-center">
+                        <button
+                          onClick={() => setSelectedOffer({ offer, vendorEntry })}
+                          className="cursor-pointer touch-manipulation inline-flex items-center justify-center"
+                          title="Edit Offer"
+                        >
+                          <Icon
+                            path={mdiFileDocumentEditOutline}
+                            size={1}
+                            color="green"
+                          />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
             {/* Pagination */}
-            <div className="flex justify-between items-center mt-4">
+            <div className="flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4 p-3 sm:p-4 border-t border-gray-200 bg-gray-50">
               <button
                 onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
                 disabled={currentPage === 1}
-                className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 disabled:opacity-50"
+                className="w-full sm:w-auto px-3 sm:px-4 py-2 bg-white border border-gray-300 rounded-lg text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all touch-manipulation"
               >
                 Previous
               </button>
-              <span>
+              <span className="text-xs sm:text-sm text-gray-600 font-medium">
                 Page {currentPage} of {totalPages}
               </span>
               <button
@@ -272,7 +339,7 @@ const EditVendorOffer = () => {
                   setCurrentPage((prev) => Math.min(prev + 1, totalPages))
                 }
                 disabled={currentPage === totalPages}
-                className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 disabled:opacity-50"
+                className="w-full sm:w-auto px-3 sm:px-4 py-2 bg-white border border-gray-300 rounded-lg text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all touch-manipulation"
               >
                 Next
               </button>
@@ -283,16 +350,16 @@ const EditVendorOffer = () => {
 
       {/* Status Change Modal */}
       {selectedOffer && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
-          <div className="bg-white rounded-lg shadow-lg p-6 w-96">
-            <h2 className="text-xl font-bold mb-4">Edit Offer Status</h2>
-            <p className="mb-2 font-semibold">{selectedOffer.offer.title}</p>
-            <p className="mb-4 text-gray-600">
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 p-3 sm:p-4 z-50">
+          <div className="bg-white rounded-lg shadow-lg p-4 sm:p-6 w-full max-w-md mx-2">
+            <h2 className="text-base sm:text-lg md:text-xl font-bold mb-3 sm:mb-4 text-gray-900">Edit Offer Status</h2>
+            <p className="mb-2 font-semibold text-sm sm:text-base text-gray-900">{selectedOffer.offer.title}</p>
+            <p className="mb-4 sm:mb-6 text-gray-600 text-xs sm:text-sm">
               Current Status:{" "}
-              <strong>{selectedOffer.vendorEntry.status}</strong>
+              <strong className="text-gray-900">{selectedOffer.vendorEntry.status}</strong>
             </p>
 
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 mb-4">
               <button
                 onClick={() =>
                   updateOfferStatus(
@@ -301,7 +368,7 @@ const EditVendorOffer = () => {
                     selectedOffer.vendorEntry.vendor_id
                   )
                 }
-                className="bg-green-500 text-white px-4 py-2 rounded"
+                className="w-full sm:flex-1 bg-green-500 text-white px-3 sm:px-4 py-2 rounded-lg hover:bg-green-600 active:bg-green-700 transition text-xs sm:text-sm touch-manipulation"
               >
                 Activate
               </button>
@@ -313,7 +380,7 @@ const EditVendorOffer = () => {
                     selectedOffer.vendorEntry.vendor_id
                   )
                 }
-                className="bg-red-500 text-white px-4 py-2 rounded"
+                className="w-full sm:flex-1 bg-red-500 text-white px-3 sm:px-4 py-2 rounded-lg hover:bg-red-600 active:bg-red-700 transition text-xs sm:text-sm touch-manipulation"
               >
                 Deactivate
               </button>
@@ -325,7 +392,7 @@ const EditVendorOffer = () => {
                     selectedOffer.vendorEntry.vendor_id
                   )
                 }
-                className="bg-yellow-500 text-white px-4 py-2 rounded"
+                className="w-full sm:flex-1 bg-yellow-500 text-white px-3 sm:px-4 py-2 rounded-lg hover:bg-yellow-600 active:bg-yellow-700 transition text-xs sm:text-sm touch-manipulation"
               >
                 Pending
               </button>
@@ -333,7 +400,7 @@ const EditVendorOffer = () => {
 
             <button
               onClick={() => setSelectedOffer(null)}
-              className="mt-4 text-gray-600 hover:underline"
+              className="w-full text-center text-gray-600 hover:text-gray-800 hover:underline text-xs sm:text-sm touch-manipulation"
             >
               Cancel
             </button>

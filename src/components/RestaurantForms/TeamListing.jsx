@@ -13,6 +13,8 @@ const TeamListing = ({ restaurant_id }) => {
     const [error, setError] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedPermissions, setSelectedPermissions] = useState([]);
+    const [isMobile, setIsMobile] = useState(window.innerWidth < 640);
+    const [isTablet, setIsTablet] = useState(window.innerWidth < 768);
 
     const fetchTeam = async () => {
         setLoading(true);
@@ -51,27 +53,71 @@ const TeamListing = ({ restaurant_id }) => {
             setFilteredData(filteredResults);
         }
     }, [searchValue, teamData]);
+
+    useEffect(() => {
+        const handleResize = () => {
+            setIsMobile(window.innerWidth < 640);
+            setIsTablet(window.innerWidth < 768);
+        };
+
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
     const columns = [
         {
             name: 'Sr. No',
             selector: (row, index) => index + 1,
             sortable: true,
+            omit: isMobile || isTablet,
+            width: '70px',
+            cell: (row, index) => (
+                <span className="text-xs sm:text-sm">{index + 1}</span>
+            )
         },
         {
             name: 'Name',
             selector: (row) =>
                 `${row.first_name || ""} ${row.last_name || ""}`.trim() || "N/A",
             sortable: true,
+            grow: isMobile ? 2 : 1,
+            wrap: true,
+            cell: (row) => (
+                <div className="py-1">
+                    <span className="text-xs sm:text-sm md:text-base font-medium block break-words">
+                        {`${row.first_name || ""} ${row.last_name || ""}`.trim() || "N/A"}
+                    </span>
+                    {isMobile && (
+                        <span className="text-[10px] sm:text-xs text-gray-500 block mt-0.5">
+                            {row.roles?.name ? row.roles.name.charAt(0).toUpperCase() + row.roles.name.slice(1) : ""}
+                        </span>
+                    )}
+                </div>
+            )
         },
         {
             name: 'Email',
             selector: (row) => row.email || "N/A",
             sortable: true,
+            omit: isMobile || isTablet,
+            minWidth: '180px',
+            wrap: true,
+            cell: (row) => (
+                <span className="text-[10px] sm:text-xs md:text-sm break-all">
+                    {row.email || "N/A"}
+                </span>
+            )
         },
         {
             name: 'Phone',
             selector: (row) => row.phone || "N/A",
             sortable: true,
+            omit: isMobile,
+            width: isTablet ? '110px' : '130px',
+            cell: (row) => (
+                <span className="text-[10px] sm:text-xs md:text-sm">
+                    {row.phone || "N/A"}
+                </span>
+            )
         },
         {
             name: 'Role',
@@ -80,32 +126,45 @@ const TeamListing = ({ restaurant_id }) => {
                 return role.charAt(0).toUpperCase() + role.slice(1);
             },
             sortable: true,
+            omit: isMobile,
+            width: isTablet ? '90px' : '120px',
+            cell: (row) => {
+                const role = row.roles?.name || "N/A";
+                const displayRole = role.charAt(0).toUpperCase() + role.slice(1);
+                return (
+                    <span className="text-[10px] sm:text-xs md:text-sm font-medium">
+                        {displayRole}
+                    </span>
+                );
+            }
         },
 
         {
             name: 'Status',
             selector: (row) => row.is_active ? "Active" : "Non-active",
             sortable: true,
+            width: isMobile ? '85px' : isTablet ? '95px' : '110px',
             cell: (row) => (
-                <span className={row.is_active ? "text-green-500 font-semibold" : "text-red-500 font-semibold"}>
-                    {row.is_active ? "Active" : "Non-active"}
+                <span className={`text-[10px] sm:text-xs font-semibold ${row.is_active ? "text-green-500" : "text-red-500"}`}>
+                    {row.is_active ? "Active" : "Inactive"}
                 </span>
             )
         },
         {
-            name: 'Permissions',
+            name: isMobile ? '' : 'Permissions',
             selector: (row) => row.permissions?.length || 0,
             sortable: false,
-            width: '180px',
+            right: true,
+            width: isMobile ? '70px' : isTablet ? '100px' : '140px',
             cell: (row) => (
                 <button
                     onClick={() => {
                         setSelectedPermissions(row.permissions || []);
                         setIsModalOpen(true);
                     }}
-                    className="text-sm text-blue-600 underline hover:text-blue-800"
+                    className="text-[10px] sm:text-xs text-blue-600 hover:text-blue-800 py-1 px-1 sm:px-2 md:px-3 underline font-medium whitespace-nowrap"
                 >
-                    View Permissions
+                    {isMobile ? 'View' : 'Permissions'}
                 </button>
             )
         }
@@ -119,44 +178,93 @@ const TeamListing = ({ restaurant_id }) => {
         );
     }
     return (
-        <div className="page">
-            <div className="page-header mb-7 flex flex-wrap justify-between items-center">
-                <span className="text-xl font-semibold mt-4">Team Members</span>
+        <div className="page p-3 sm:p-4 md:p-6">
+            <div className="page-header mb-3 sm:mb-4 md:mb-6 flex flex-wrap justify-between items-center gap-2 sm:gap-4">
+                <span className="text-lg sm:text-xl md:text-2xl font-semibold">Team Members</span>
             </div>
 
-            {error && <div className="text-red-500 font-semibold mb-4">{error}</div>}
+            {error && <div className="text-xs sm:text-sm md:text-base text-red-500 font-semibold mb-3 sm:mb-4 p-2 sm:p-3 bg-red-50 rounded">{error}</div>}
 
 
-            <div className="bg-white shadow-md rounded-lg overflow-hidden">
+            <div className="bg-white shadow-sm sm:shadow-md rounded-lg overflow-hidden">
                 <DataTable
                     columns={columns}
                     data={filteredData.length > 0 ? filteredData : []} // Ensures headers stay even when no data
                     pagination
-                    paginationPerPage={25}
+                    paginationPerPage={isMobile ? 10 : 25}
                     highlightOnHover
+                    dense={isMobile}
+                    responsive
                     subHeader
-                    subHeaderComponent={<SearchFilter setSearchValue={setSearchValue} searchValue={searchValue} />}
-                    noDataComponent={
-                        <div className="py-4 text-gray-600 font-semibold text-center">No matching team members found</div>
+                    subHeaderComponent={
+                        <div className="p-2 sm:p-3 md:p-4">
+                            <SearchFilter setSearchValue={setSearchValue} searchValue={searchValue} />
+                        </div>
                     }
-                    paginationRowsPerPageOptions={[10, 25, 50]}
+                    noDataComponent={
+                        <div className="py-6 sm:py-8 md:py-10 px-4 text-xs sm:text-sm md:text-base text-gray-600 font-medium text-center">No matching team members found</div>
+                    }
+                    paginationRowsPerPageOptions={isMobile ? [10, 25] : [10, 25, 50]}
                     paginationComponentOptions={{
-                        rowsPerPageText: 'Rows per page:',
+                        rowsPerPageText: isMobile ? 'Rows:' : 'Rows per page:',
                         rangeSeparatorText: 'of',
+                        noRowsPerPage: isMobile,
                     }}
                     customStyles={{
+                        table: {
+                            style: {
+                                minWidth: isMobile ? '100%' : 'auto',
+                            },
+                        },
+                        tableWrapper: {
+                            style: {
+                                display: 'block',
+                                overflowX: 'auto',
+                            },
+                        },
                         rows: {
                             style: {
                                 borderBottom: '1px solid #e5e7eb',
-                                fontSize: 14,
+                                fontSize: isMobile ? '11px' : isTablet ? '12px' : '14px',
+                                minHeight: isMobile ? '50px' : isTablet ? '52px' : '56px',
                             },
                         },
                         headRow: {
                             style: {
-                                fontWeight: 500,
-                                fontSize: 14,
+                                fontWeight: 600,
+                                fontSize: isMobile ? '11px' : isTablet ? '12px' : '14px',
                                 color: '#fff',
                                 backgroundColor: 'green',
+                                minHeight: isMobile ? '40px' : isTablet ? '44px' : '48px',
+                                borderBottom: '2px solid #166534',
+                            },
+                        },
+                        headCells: {
+                            style: {
+                                paddingLeft: isMobile ? '6px' : isTablet ? '10px' : '16px',
+                                paddingRight: isMobile ? '6px' : isTablet ? '10px' : '16px',
+                                paddingTop: isMobile ? '8px' : '12px',
+                                paddingBottom: isMobile ? '8px' : '12px',
+                            },
+                        },
+                        cells: {
+                            style: {
+                                paddingLeft: isMobile ? '6px' : isTablet ? '10px' : '16px',
+                                paddingRight: isMobile ? '6px' : isTablet ? '10px' : '16px',
+                                paddingTop: isMobile ? '8px' : '12px',
+                                paddingBottom: isMobile ? '8px' : '12px',
+                            },
+                        },
+                        pagination: {
+                            style: {
+                                fontSize: isMobile ? '11px' : isTablet ? '12px' : '13px',
+                                minHeight: isMobile ? '48px' : isTablet ? '52px' : '56px',
+                                padding: isMobile ? '8px' : isTablet ? '10px' : '12px',
+                            },
+                        },
+                        subHeader: {
+                            style: {
+                                padding: '0',
                             },
                         },
                     }}

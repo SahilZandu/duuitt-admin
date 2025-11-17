@@ -381,24 +381,24 @@ const AdminprofileSettings = () => {
 
   if (initialLoading) {
     return (
-      <div className="flex justify-center items-center min-h-64">
+      <div className="flex justify-center items-center min-h-64 p-3 sm:p-6">
         <BeatLoader color="#3b82f6" size={12} />
       </div>
     );
   }
 
   return (
-    <div className="p-6 space-y-8">
-      <h2 className="text-3xl font-bold mb-6">Admin Settings</h2>
+    <div className="p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-6 md:space-y-8">
+      <h2 className="text-xl sm:text-2xl md:text-3xl font-bold mb-4 sm:mb-5 md:mb-6">Admin Settings</h2>
 
       {/* 🆕 Small Food Order Fee Setup */}
-      {/* <div className="bg-white p-6 rounded-lg shadow-sm border">
-        <h3 className="text-xl font-semibold mb-4">
+      {/* <div className="bg-white p-3 sm:p-4 md:p-6 rounded-lg shadow-sm border">
+        <h3 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4">
           Small Food Order Fee Setup
         </h3>
-        <form onSubmit={handleGstSubmit} className="space-y-4">
+        <form onSubmit={handleGstSubmit} className="space-y-3 sm:space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-2">
+            <label className="block text-xs sm:text-sm font-medium mb-1 sm:mb-2">
               Minimum Order Amount *
             </label>
             <input
@@ -408,7 +408,7 @@ const AdminprofileSettings = () => {
               onChange={handleGstInputChange}
               min="0"
               step="0.01"
-              className={`w-full px-3 py-2 border rounded-md shadow-sm ${
+              className={`w-full px-2 sm:px-3 py-1.5 sm:py-2 border rounded-md shadow-sm text-sm sm:text-base ${
                 smallOrderErros.small_order_min_amount
                   ? "border-red-500"
                   : "border-gray-300"
@@ -416,13 +416,13 @@ const AdminprofileSettings = () => {
               placeholder="Enter minimum order amount (e.g., 100)"
             />
             {smallOrderErros.small_order_min_amount && (
-              <p className="text-sm text-red-600">
+              <p className="text-xs sm:text-sm text-red-600 mt-1">
                 {smallOrderErros.small_order_min_amount}
               </p>
             )}
           </div>
           <div>
-            <label className="block text-sm font-medium mb-2">
+            <label className="block text-xs sm:text-sm font-medium mb-1 sm:mb-2">
               Small Order Fee *
             </label>
             <input
@@ -432,7 +432,7 @@ const AdminprofileSettings = () => {
               onChange={handleGstInputChange}
               min="0"
               step="0.01"
-              className={`w-full px-3 py-2 border rounded-md shadow-sm ${
+              className={`w-full px-2 sm:px-3 py-1.5 sm:py-2 border rounded-md shadow-sm text-sm sm:text-base ${
                 smallOrderErros.small_order_fee
                   ? "border-red-500"
                   : "border-gray-300"
@@ -440,32 +440,32 @@ const AdminprofileSettings = () => {
               placeholder="Enter small order fee"
             />
             {smallOrderErros.small_order_fee && (
-              <p className="text-sm text-red-600">
+              <p className="text-xs sm:text-sm text-red-600 mt-1">
                 {smallOrderErros.small_order_fee}
               </p>
             )}
           </div>
 
-          <div className="flex gap-4 pt-4">
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 pt-3 sm:pt-4">
             <Button
               type="submit"
               disabled={smallOrderLoading}
-              className="bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-md disabled:opacity-50"
+              className="bg-green-600 hover:bg-green-700 text-white py-2 px-3 sm:px-4 rounded-md disabled:opacity-50 text-xs sm:text-sm font-medium w-full sm:w-auto"
             >
               {smallOrderLoading ? (
                 <>
                   <BeatLoader color="white" size={8} className="mr-2" />
-                  Saving...
+                  <span className="text-xs sm:text-sm">Saving...</span>
                 </>
               ) : (
-                "Save Small Order Fee"
+                <span className="text-xs sm:text-sm">Save Small Order Fee</span>
               )}
             </Button>
             <Button
               type="button"
               onClick={handleGstReset}
               disabled={smallOrderLoading}
-              className="bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-md disabled:opacity-50"
+              className="bg-gray-600 hover:bg-gray-700 text-white py-2 px-3 sm:px-4 rounded-md disabled:opacity-50 text-xs sm:text-sm font-medium w-full sm:w-auto"
             >
               Reset
             </Button>
@@ -474,13 +474,13 @@ const AdminprofileSettings = () => {
       </div> */}
 
       {/* Contact Information Form */}
-      <div className="bg-white p-6 rounded-lg shadow-sm border">
-        <h3 className="text-xl font-semibold mb-4">
+      <div className="bg-white p-3 sm:p-4 md:p-6 rounded-lg shadow-sm border">
+        <h3 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4">
           Support Contact Information
         </h3>
-        <form onSubmit={handleContactSubmit} className="space-y-4">
+        <form onSubmit={handleContactSubmit} className="space-y-3 sm:space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-2">
+            <label className="block text-xs sm:text-sm font-medium mb-1 sm:mb-2">
               Support Email *
             </label>
             <input
@@ -488,18 +488,18 @@ const AdminprofileSettings = () => {
               name="email"
               value={contactFormData.email}
               onChange={handleContactInputChange}
-              className={`w-full px-3 py-2 border rounded-md shadow-sm ${
+              className={`w-full px-2 sm:px-3 py-1.5 sm:py-2 border rounded-md shadow-sm text-sm sm:text-base ${
                 contactErrors.email ? "border-red-500" : "border-gray-300"
               }`}
               placeholder="Enter support email"
             />
             {contactErrors.email && (
-              <p className="text-sm text-red-600">{contactErrors.email}</p>
+              <p className="text-xs sm:text-sm text-red-600 mt-1">{contactErrors.email}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2">
+            <label className="block text-xs sm:text-sm font-medium mb-1 sm:mb-2">
               Support Phone *
             </label>
             <input
@@ -507,17 +507,17 @@ const AdminprofileSettings = () => {
               name="phone"
               value={contactFormData.phone}
               onChange={handleContactInputChange}
-              className={`w-full px-3 py-2 border rounded-md shadow-sm ${
+              className={`w-full px-2 sm:px-3 py-1.5 sm:py-2 border rounded-md shadow-sm text-sm sm:text-base ${
                 contactErrors.phone ? "border-red-500" : "border-gray-300"
               }`}
               placeholder="Enter support number"
             />
             {contactErrors.phone && (
-              <p className="text-sm text-red-600">{contactErrors.phone}</p>
+              <p className="text-xs sm:text-sm text-red-600 mt-1">{contactErrors.phone}</p>
             )}
           </div>
 
-          <div className="flex gap-4 pt-4">
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 pt-3 sm:pt-4">
             {hasPermission(
               userPermissions,
               "Support Settings",
@@ -526,15 +526,15 @@ const AdminprofileSettings = () => {
               <Button
                 type="submit"
                 disabled={contactLoading}
-                className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-md disabled:opacity-50"
+                className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-3 sm:px-4 rounded-md disabled:opacity-50 text-xs sm:text-sm font-medium w-full sm:w-auto"
               >
                 {contactLoading ? (
                   <>
                     <BeatLoader color="white" size={8} className="mr-2" />
-                    Updating...
+                    <span className="text-xs sm:text-sm">Updating...</span>
                   </>
                 ) : (
-                  "Update Contact Info"
+                  <span className="text-xs sm:text-sm">Update Contact Info</span>
                 )}
               </Button>
             )}
@@ -542,7 +542,7 @@ const AdminprofileSettings = () => {
               type="button"
               onClick={handleContactReset}
               disabled={contactLoading}
-              className="bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-md disabled:opacity-50"
+              className="bg-gray-600 hover:bg-gray-700 text-white py-2 px-3 sm:px-4 rounded-md disabled:opacity-50 text-xs sm:text-sm font-medium w-full sm:w-auto"
             >
               Reset
             </Button>
@@ -551,18 +551,18 @@ const AdminprofileSettings = () => {
       </div>
 
       {/* Privacy Policy Form */}
-      {/* <div className="bg-white p-6 rounded-lg shadow-sm border">
-        <h3 className="text-xl font-semibold mb-4">Privacy Policy</h3>
+      {/* <div className="bg-white p-3 sm:p-4 md:p-6 rounded-lg shadow-sm border">
+        <h3 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4">Privacy Policy</h3>
 
-        <div className="mb-4">
+        <div className="mb-3 sm:mb-4">
           <div className="border-b border-gray-200">
-            <nav className="-mb-px flex space-x-8">
+            <nav className="-mb-px flex flex-wrap space-x-4 sm:space-x-8 overflow-x-auto">
               {userTypes.map((type) => (
                 <button
                   key={type}
                   type="button"
                   onClick={() => setPrivacyActiveTab(type)}
-                  className={`py-2 px-1 border-b-2 font-medium text-sm capitalize ${
+                  className={`py-2 px-1 border-b-2 font-medium text-xs sm:text-sm capitalize whitespace-nowrap ${
                     privacyActiveTab === type
                       ? "border-blue-500 text-blue-600"
                       : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
@@ -575,9 +575,9 @@ const AdminprofileSettings = () => {
           </div>
         </div>
 
-        <form onSubmit={handlePrivacyPolicySubmit} className="space-y-4">
+        <form onSubmit={handlePrivacyPolicySubmit} className="space-y-3 sm:space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-2">
+            <label className="block text-xs sm:text-sm font-medium mb-2">
               Privacy Policy for {privacyActiveTab}
             </label>
             <CKEditor
@@ -616,19 +616,19 @@ const AdminprofileSettings = () => {
             />
           </div>
 
-          <div className="flex gap-4 pt-4">
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 pt-3 sm:pt-4">
             <Button
               type="submit"
               disabled={privacyLoading}
-              className="bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-md disabled:opacity-50"
+              className="bg-green-600 hover:bg-green-700 text-white py-2 px-3 sm:px-4 rounded-md disabled:opacity-50 text-xs sm:text-sm font-medium w-full sm:w-auto"
             >
               {privacyLoading ? (
                 <>
                   <BeatLoader color="white" size={8} className="mr-2" />
-                  Updating...
+                  <span className="text-xs sm:text-sm">Updating...</span>
                 </>
               ) : (
-                `Update ${privacyActiveTab} Privacy Policy`
+                <span className="text-xs sm:text-sm">Update {privacyActiveTab} Privacy Policy</span>
               )}
             </Button>
           </div>
@@ -636,18 +636,18 @@ const AdminprofileSettings = () => {
       </div> */}
 
       {/* Terms and Conditions Form */}
-      {/* <div className="bg-white p-6 rounded-lg shadow-sm border">
-        <h3 className="text-xl font-semibold mb-4">Terms and Conditions</h3>
+      {/* <div className="bg-white p-3 sm:p-4 md:p-6 rounded-lg shadow-sm border">
+        <h3 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4">Terms and Conditions</h3>
 
-        <div className="mb-4">
+        <div className="mb-3 sm:mb-4">
           <div className="border-b border-gray-200">
-            <nav className="-mb-px flex space-x-8">
+            <nav className="-mb-px flex flex-wrap space-x-4 sm:space-x-8 overflow-x-auto">
               {userTypes.map((type) => (
                 <button
                   key={type}
                   type="button"
                   onClick={() => setTermsActiveTab(type)}
-                  className={`py-2 px-1 border-b-2 font-medium text-sm capitalize ${
+                  className={`py-2 px-1 border-b-2 font-medium text-xs sm:text-sm capitalize whitespace-nowrap ${
                     termsActiveTab === type
                       ? "border-purple-500 text-purple-600"
                       : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
@@ -660,9 +660,9 @@ const AdminprofileSettings = () => {
           </div>
         </div>
 
-        <form onSubmit={handleTermsSubmit} className="space-y-4">
+        <form onSubmit={handleTermsSubmit} className="space-y-3 sm:space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-2">
+            <label className="block text-xs sm:text-sm font-medium mb-2">
               Terms and Conditions for {termsActiveTab}
             </label>
             <CKEditor
@@ -695,19 +695,19 @@ const AdminprofileSettings = () => {
             />
           </div>
 
-          <div className="flex gap-4 pt-4">
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 pt-3 sm:pt-4">
             <Button
               type="submit"
               disabled={termsLoading}
-              className="bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-md disabled:opacity-50"
+              className="bg-purple-600 hover:bg-purple-700 text-white py-2 px-3 sm:px-4 rounded-md disabled:opacity-50 text-xs sm:text-sm font-medium w-full sm:w-auto"
             >
               {termsLoading ? (
                 <>
                   <BeatLoader color="white" size={8} className="mr-2" />
-                  Updating...
+                  <span className="text-xs sm:text-sm">Updating...</span>
                 </>
               ) : (
-                `Update ${termsActiveTab} Terms & Conditions`
+                <span className="text-xs sm:text-sm">Update {termsActiveTab} Terms & Conditions</span>
               )}
             </Button>
           </div>
@@ -715,18 +715,18 @@ const AdminprofileSettings = () => {
       </div> */}
 
       {/* Open Source Libraries Form */}
-      {/* <div className="bg-white p-6 rounded-lg shadow-sm border">
-        <h3 className="text-xl font-semibold mb-4">Open Source Libraries</h3>
+      {/* <div className="bg-white p-3 sm:p-4 md:p-6 rounded-lg shadow-sm border">
+        <h3 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4">Open Source Libraries</h3>
 
-        <div className="mb-4">
+        <div className="mb-3 sm:mb-4">
           <div className="border-b border-gray-200">
-            <nav className="-mb-px flex space-x-8">
+            <nav className="-mb-px flex flex-wrap space-x-4 sm:space-x-8 overflow-x-auto">
               {userTypes.map((type) => (
                 <button
                   key={type}
                   type="button"
                   onClick={() => setLibrariesActiveTab(type)}
-                  className={`py-2 px-1 border-b-2 font-medium text-sm capitalize ${
+                  className={`py-2 px-1 border-b-2 font-medium text-xs sm:text-sm capitalize whitespace-nowrap ${
                     librariesActiveTab === type
                       ? "border-orange-500 text-orange-600"
                       : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
@@ -739,9 +739,9 @@ const AdminprofileSettings = () => {
           </div>
         </div>
 
-        <form onSubmit={handleLibrariesSubmit} className="space-y-4">
+        <form onSubmit={handleLibrariesSubmit} className="space-y-3 sm:space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-2">
+            <label className="block text-xs sm:text-sm font-medium mb-2">
               Open Source Libraries for {librariesActiveTab}
             </label>
             <CKEditor
@@ -774,19 +774,19 @@ const AdminprofileSettings = () => {
             />
           </div>
 
-          <div className="flex gap-4 pt-4">
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 pt-3 sm:pt-4">
             <Button
               type="submit"
               disabled={librariesLoading}
-              className="bg-orange-600 hover:bg-orange-700 text-white py-2 px-4 rounded-md disabled:opacity-50"
+              className="bg-orange-600 hover:bg-orange-700 text-white py-2 px-3 sm:px-4 rounded-md disabled:opacity-50 text-xs sm:text-sm font-medium w-full sm:w-auto"
             >
               {librariesLoading ? (
                 <>
                   <BeatLoader color="white" size={8} className="mr-2" />
-                  Updating...
+                  <span className="text-xs sm:text-sm">Updating...</span>
                 </>
               ) : (
-                `Update ${librariesActiveTab} Libraries`
+                <span className="text-xs sm:text-sm">Update {librariesActiveTab} Libraries</span>
               )}
             </Button>
           </div>

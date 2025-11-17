@@ -102,15 +102,15 @@ function OverallRiderReport() {
   );
 
   return (
-    <div className="p-4 bg-white rounded shadow-md">
-      <h2 className="text-xl font-semibold mb-4 text-green-700">
-        Overall Rider <br />
-        <span className="text-sm font-normal">(Ride & Parcel) Report</span>
+    <div className="p-3 sm:p-4 bg-white rounded shadow-md">
+      <h2 className="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 text-green-700">
+        Overall Rider <br className="sm:hidden" />
+        <span className="text-xs sm:text-sm font-normal">(Ride & Parcel) Report</span>
       </h2>
 
       {/* Filter Controls */}
-      <div className="bg-gray-50 border border-gray-200 rounded-xl p-3 md:p-4 shadow-sm mb-4">
-        <div className="flex flex-col md:flex-row md:items-center gap-3">
+      <div className="bg-gray-50 border border-gray-200 rounded-xl p-3 md:p-4 shadow-sm mb-3 sm:mb-4">
+        <div className="flex flex-col md:flex-row md:items-center gap-2 sm:gap-3">
           <select
             value={filterType}
             onChange={(e) => {
@@ -119,7 +119,7 @@ function OverallRiderReport() {
               setStartDate("");
               setEndDate("");
             }}
-            className="border rounded px-5 py-5"
+            className="border rounded px-3 sm:px-5 py-2 sm:py-5 text-sm sm:text-base w-full md:w-auto"
           >
             <option value="daily">Daily</option>
             <option value="weekly">Weekly</option>
@@ -133,7 +133,7 @@ function OverallRiderReport() {
               type="date"
               value={date || today} // use state, fallback to today
               onChange={(e) => setDate(e.target.value)}
-              className="border rounded px-2 py-1"
+              className="border rounded px-2 py-1 text-sm sm:text-base w-full md:w-auto"
             />
           )}
 
@@ -143,13 +143,13 @@ function OverallRiderReport() {
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="border rounded px-2 py-1"
+                className="border rounded px-2 py-1 text-sm sm:text-base w-full md:w-auto"
               />
               <input
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="border rounded px-2 py-1"
+                className="border rounded px-2 py-1 text-sm sm:text-base w-full md:w-auto"
               />
             </>
           )}
@@ -157,7 +157,7 @@ function OverallRiderReport() {
           <button
             onClick={handleSubmit}
             disabled={loading}
-            className="bg-blue-600 text-white px-4 py-1 rounded hover:bg-blue-700 disabled:opacity-50"
+            className="bg-blue-600 text-white px-4 py-2 sm:py-1 rounded hover:bg-blue-700 disabled:opacity-50 text-sm sm:text-base w-full md:w-auto"
           >
             {loading ? "Loading..." : "Search"}
           </button>
@@ -165,7 +165,7 @@ function OverallRiderReport() {
 
         {/* Week Range Below */}
         {report && (
-          <div className="mt-3 p-3 bg-green-100 border border-green-300 rounded-lg font-semibold">
+          <div className="mt-3 p-2 sm:p-3 bg-green-100 border border-green-300 rounded-lg font-semibold text-xs sm:text-sm">
             Search Date Range:{" "}
             <strong>
               {new Date(report.dateRange.start).toLocaleDateString("en-GB")}
@@ -189,7 +189,7 @@ function OverallRiderReport() {
               setSearchQuery(e.target.value);
               setCurrentPage(1); // reset to first page on search
             }}
-            className="border px-3 py-1 rounded w-1/3"
+            className="border px-3 py-1 rounded w-full sm:w-1/3 text-sm"
           />
         </div>
       )}
@@ -197,56 +197,57 @@ function OverallRiderReport() {
       {/* Riders Table */}
       {currentRiders.length > 0 ? (
         <>
-          <table className="w-full border-collapse border border-gray-300 text-sm">
-            <thead className="bg-green-100 text-green-700">
-              <tr>
-                <th className="border p-2">S.No</th>
-                <th className="border p-2">Rider Name</th>
-                <th className="border p-2">Email</th>
-                <th className="border p-2">Phone</th>
-                <th className="border p-2">Total Earnings</th>
-                <th className="border p-2">Rider Earnings</th>
-                <th className="border p-2">Rider Debit</th>
-                <th className="border p-2">Duuitt Commission</th>
-                <th className="border p-2">Total Orders</th>
-                <th className="border p-2">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {currentRiders.map((r, idx) => (
-                <React.Fragment key={idx}>
-                  <tr className="hover:bg-gray-100">
-                    <td className="border p-2">{idx + 1}</td>
-                    <td className="border p-2 font-semibold">{r.rider.name}</td>
-                    <td className="border p-2">{r.rider.email}</td>
-                    <td className="border p-2">{r.rider.phone}</td>
-                    <td className="border p-2">{r.totalEarnings}</td>
-                    <td className="border p-2">
-                      {r.wallet.totalRiderEarnings.toFixed(2)}
-                    </td>
-                    <td className="border p-2">
-                      {r.wallet.totalRiderDebit.toFixed(2)}
-                    </td>
-                    <td className="border p-2">
-                      {r.wallet.totalAdminCommission?.toFixed(2) || 0}
-                    </td>
-                    <td className="border p-2">{r.totalOrders}</td>
-                    <td className="border p-2 text-center">
-                      <button
-                        onClick={() => toggleRiderView(r.rider._id)}
-                        className="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700"
-                      >
-                        {expandedRider === r.rider._id ? "Hide" : "View"}
-                      </button>
-                    </td>
-                  </tr>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse border border-gray-300 text-xs sm:text-sm min-w-[800px]">
+              <thead className="bg-green-100 text-green-700">
+                <tr>
+                  <th className="border p-1 sm:p-2">S.No</th>
+                  <th className="border p-1 sm:p-2">Rider Name</th>
+                  <th className="border p-1 sm:p-2">Email</th>
+                  <th className="border p-1 sm:p-2">Phone</th>
+                  <th className="border p-1 sm:p-2">Total Earnings</th>
+                  <th className="border p-1 sm:p-2">Rider Earnings</th>
+                  <th className="border p-1 sm:p-2">Rider Debit</th>
+                  <th className="border p-1 sm:p-2">Duuitt Commission</th>
+                  <th className="border p-1 sm:p-2">Total Orders</th>
+                  <th className="border p-1 sm:p-2">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {currentRiders.map((r, idx) => (
+                  <React.Fragment key={idx}>
+                    <tr className="hover:bg-gray-100">
+                      <td className="border p-1 sm:p-2">{startIndex + idx + 1}</td>
+                      <td className="border p-1 sm:p-2 font-semibold">{r.rider.name}</td>
+                      <td className="border p-1 sm:p-2 break-all">{r.rider.email}</td>
+                      <td className="border p-1 sm:p-2">{r.rider.phone}</td>
+                      <td className="border p-1 sm:p-2">{r.totalEarnings}</td>
+                      <td className="border p-1 sm:p-2">
+                        {r.wallet.totalRiderEarnings.toFixed(2)}
+                      </td>
+                      <td className="border p-1 sm:p-2">
+                        {r.wallet.totalRiderDebit.toFixed(2)}
+                      </td>
+                      <td className="border p-1 sm:p-2">
+                        {r.wallet.totalAdminCommission?.toFixed(2) || 0}
+                      </td>
+                      <td className="border p-1 sm:p-2">{r.totalOrders}</td>
+                      <td className="border p-1 sm:p-2 text-center">
+                        <button
+                          onClick={() => toggleRiderView(r.rider._id)}
+                          className="bg-green-600 text-white px-2 sm:px-3 py-1 rounded hover:bg-green-700 text-xs sm:text-sm"
+                        >
+                          {expandedRider === r.rider._id ? "Hide" : "View"}
+                        </button>
+                      </td>
+                    </tr>
 
                   {/* Expanded Details */}
                   {expandedRider === r.rider._id && (
                     <tr>
-                      <td colSpan={8} className="border p-3 bg-gray-50">
+                      <td colSpan={10} className="border p-2 sm:p-3 bg-gray-50">
                         {/* Orders Table */}
-                        <h4 className="font-semibold mb-2 text-green-700">
+                        <h4 className="font-semibold mb-2 text-green-700 text-sm sm:text-base">
                           Orders
                         </h4>
                         <input
@@ -268,7 +269,7 @@ function OverallRiderReport() {
                               ),
                             }));
                           }}
-                          className="border px-2 py-1 rounded mb-2 w-1/3"
+                          className="border px-2 py-1 rounded mb-2 w-full sm:w-1/3 text-xs sm:text-sm"
                         />
                         <div className="overflow-x-auto mb-4">
                           {(() => {
@@ -303,73 +304,75 @@ function OverallRiderReport() {
 
                             return (
                               <>
-                                <table className="w-full border-collapse border border-gray-300 text-xs">
-                                  <thead className="bg-gray-100 text-green-700">
-                                    <tr>
-                                      <th className="border p-2">S.No.</th>
-                                      <th className="border p-2">Order ID</th>
-                                      <th className="border p-2">
-                                        Total Amount
-                                      </th>
-                                      <th className="border p-2">
-                                        Delivery Fee
-                                      </th>
-                                      <th className="border p-2">
-                                        Distance Fee
-                                      </th>
-                                      <th className="border p-2">GST</th>
-                                      <th className="border p-2">
-                                        Platform Fee
-                                      </th>
-                                      <th className="border p-2">
-                                        Duuitt Commission
-                                      </th>
-                                      <th className="border p-2">Order Date</th>
-                                    </tr>
-                                  </thead>
-                                  <tbody>
-                                    {visibleOrders.map((o, i) => (
-                                      <tr key={i}>
-                                        <td className="border p-2">{i + 1}</td>
-                                        <td className="border p-2">
-                                          {o.order_id}
-                                        </td>
-                                        <td className="border p-2">
-                                          {o.total_amount}
-                                        </td>
-                                        <td className="border p-2">
-                                          {o.billing_detail.delivery_fee}
-                                        </td>
-                                        <td className="border p-2">
-                                          {o.billing_detail.distance_fee}
-                                        </td>
-                                        <td className="border p-2">
-                                          {o.billing_detail.gst_fee.toFixed(2)}
-                                        </td>
-                                        <td className="border p-2">
-                                          {o.billing_detail.platform_fee}
-                                        </td>
-                                        <td className="border p-2">
-                                          {o.admin_commission_amount}
-                                        </td>
-                                        <td className="border p-2">
-                                          {new Date(
-                                            o.createdAt
-                                          ).toLocaleDateString("en-IN", {
-                                            year: "numeric",
-                                            month: "short",
-                                            day: "2-digit",
-                                          })}
-                                        </td>
+                                <div className="overflow-x-auto">
+                                  <table className="w-full border-collapse border border-gray-300 text-[10px] sm:text-xs min-w-[600px]">
+                                    <thead className="bg-gray-100 text-green-700">
+                                      <tr>
+                                        <th className="border p-1 sm:p-2">S.No.</th>
+                                        <th className="border p-1 sm:p-2">Order ID</th>
+                                        <th className="border p-1 sm:p-2">
+                                          Total Amount
+                                        </th>
+                                        <th className="border p-1 sm:p-2">
+                                          Delivery Fee
+                                        </th>
+                                        <th className="border p-1 sm:p-2">
+                                          Distance Fee
+                                        </th>
+                                        <th className="border p-1 sm:p-2">GST</th>
+                                        <th className="border p-1 sm:p-2">
+                                          Platform Fee
+                                        </th>
+                                        <th className="border p-1 sm:p-2">
+                                          Duuitt Commission
+                                        </th>
+                                        <th className="border p-1 sm:p-2">Order Date</th>
                                       </tr>
-                                    ))}
-                                  </tbody>
-                                </table>
+                                    </thead>
+                                    <tbody>
+                                      {visibleOrders.map((o, i) => (
+                                        <tr key={i}>
+                                          <td className="border p-1 sm:p-2">{i + 1}</td>
+                                          <td className="border p-1 sm:p-2 break-all">
+                                            {o.order_id}
+                                          </td>
+                                          <td className="border p-1 sm:p-2">
+                                            {o.total_amount}
+                                          </td>
+                                          <td className="border p-1 sm:p-2">
+                                            {o.billing_detail.delivery_fee}
+                                          </td>
+                                          <td className="border p-1 sm:p-2">
+                                            {o.billing_detail.distance_fee}
+                                          </td>
+                                          <td className="border p-1 sm:p-2">
+                                            {o.billing_detail.gst_fee.toFixed(2)}
+                                          </td>
+                                          <td className="border p-1 sm:p-2">
+                                            {o.billing_detail.platform_fee}
+                                          </td>
+                                          <td className="border p-1 sm:p-2">
+                                            {o.admin_commission_amount}
+                                          </td>
+                                          <td className="border p-1 sm:p-2">
+                                            {new Date(
+                                              o.createdAt
+                                            ).toLocaleDateString("en-IN", {
+                                              year: "numeric",
+                                              month: "short",
+                                              day: "2-digit",
+                                            })}
+                                          </td>
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                </div>
 
                                 {/* Pagination Controls */}
                                 {totalPages > 1 && (
-                                  <div className="flex justify-between items-center mt-2">
-                                    <span>
+                                  <div className="flex flex-col sm:flex-row justify-between items-center mt-2 gap-2">
+                                    <span className="text-xs sm:text-sm">
                                       Page {page} of {totalPages}
                                     </span>
                                     <div className="space-x-2">
@@ -392,7 +395,7 @@ function OverallRiderReport() {
                                           }))
                                         }
                                         disabled={page === 1}
-                                        className="px-3 py-1 border rounded disabled:opacity-50"
+                                        className="px-2 sm:px-3 py-1 border rounded disabled:opacity-50 text-xs sm:text-sm"
                                       >
                                         Prev
                                       </button>
@@ -415,7 +418,7 @@ function OverallRiderReport() {
                                           }))
                                         }
                                         disabled={page === totalPages}
-                                        className="px-3 py-1 border rounded disabled:opacity-50"
+                                        className="px-2 sm:px-3 py-1 border rounded disabled:opacity-50 text-xs sm:text-sm"
                                       >
                                         Next
                                       </button>
@@ -430,7 +433,7 @@ function OverallRiderReport() {
                         <hr></hr>
 
                         {/* Credit Table */}
-                        <h4 className="font-semibold mb-2 text-green-700">
+                        <h4 className="font-semibold mb-2 text-green-700 text-sm sm:text-base">
                           Weekly Credit Earnings
                         </h4>
                         <input
@@ -452,7 +455,7 @@ function OverallRiderReport() {
                               ),
                             }));
                           }}
-                          className="border px-2 py-1 rounded mb-2 w-1/3"
+                          className="border px-2 py-1 rounded mb-2 w-full sm:w-1/3 text-xs sm:text-sm"
                         />
                         <div className="overflow-x-auto mb-4">
                           {(() => {
@@ -479,36 +482,38 @@ function OverallRiderReport() {
 
                             return (
                               <>
-                                <table className="w-full border-collapse border border-gray-300 text-xs">
-                                  <thead className="bg-gray-100 text-green-700">
-                                    <tr>
-                                      <th className="border p-2">S.No.</th>
-                                      <th className="border p-2">Amount</th>
-                                      <th className="border p-2">Reason</th>
-                                      {/* <th className="border p-2">Status</th> */}
-                                    </tr>
-                                  </thead>
-                                  <tbody>
-                                    {visibleCredit.map((c, i) => (
-                                      <tr key={i}>
-                                        <td className="border p-2">{i + 1}</td>
-                                        <td className="border p-2">
-                                          {c.amount.toFixed(2)}
-                                        </td>
-                                        <td className="border p-2">
-                                          {c.reason}
-                                        </td>
-                                        {/* <td className="border p-2">
-                                          {c.status}
-                                        </td> */}
+                                <div className="overflow-x-auto">
+                                  <table className="w-full border-collapse border border-gray-300 text-[10px] sm:text-xs min-w-[300px]">
+                                    <thead className="bg-gray-100 text-green-700">
+                                      <tr>
+                                        <th className="border p-1 sm:p-2">S.No.</th>
+                                        <th className="border p-1 sm:p-2">Amount</th>
+                                        <th className="border p-1 sm:p-2">Reason</th>
+                                        {/* <th className="border p-2">Status</th> */}
                                       </tr>
-                                    ))}
-                                  </tbody>
-                                </table>
+                                    </thead>
+                                    <tbody>
+                                      {visibleCredit.map((c, i) => (
+                                        <tr key={i}>
+                                          <td className="border p-1 sm:p-2">{i + 1}</td>
+                                          <td className="border p-1 sm:p-2">
+                                            {c.amount.toFixed(2)}
+                                          </td>
+                                          <td className="border p-1 sm:p-2 break-words">
+                                            {c.reason}
+                                          </td>
+                                          {/* <td className="border p-2">
+                                            {c.status}
+                                          </td> */}
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                </div>
 
                                 {totalPages > 1 && (
-                                  <div className="flex justify-between items-center mt-2">
-                                    <span>
+                                  <div className="flex flex-col sm:flex-row justify-between items-center mt-2 gap-2">
+                                    <span className="text-xs sm:text-sm">
                                       Page {page} of {totalPages}
                                     </span>
                                     <div className="space-x-2">
@@ -532,7 +537,7 @@ function OverallRiderReport() {
                                           }))
                                         }
                                         disabled={page === 1}
-                                        className="px-3 py-1 border rounded disabled:opacity-50"
+                                        className="px-2 sm:px-3 py-1 border rounded disabled:opacity-50 text-xs sm:text-sm"
                                       >
                                         Prev
                                       </button>
@@ -556,7 +561,7 @@ function OverallRiderReport() {
                                           }))
                                         }
                                         disabled={page === totalPages}
-                                        className="px-3 py-1 border rounded disabled:opacity-50"
+                                        className="px-2 sm:px-3 py-1 border rounded disabled:opacity-50 text-xs sm:text-sm"
                                       >
                                         Next
                                       </button>
@@ -569,7 +574,7 @@ function OverallRiderReport() {
                         </div>
                         <hr></hr>
                         {/* Debit Table */}
-                        <h4 className="font-semibold mb-2 text-green-700">
+                        <h4 className="font-semibold mb-2 text-green-700 text-sm sm:text-base">
                           Weekly Debit Earnings
                         </h4>
                         <input
@@ -591,7 +596,7 @@ function OverallRiderReport() {
                               ),
                             }));
                           }}
-                          className="border px-2 py-1 rounded mb-2 w-1/3"
+                          className="border px-2 py-1 rounded mb-2 w-full sm:w-1/3 text-xs sm:text-sm"
                         />
                         <div className="overflow-x-auto">
                           {(() => {
@@ -619,45 +624,47 @@ function OverallRiderReport() {
 
                             return (
                               <>
-                                <table className="w-full border-collapse border border-gray-300 text-xs">
-                                  <thead className="bg-gray-100 text-green-700">
-                                    <tr>
-                                      <th className="border p-2">S.No.</th>
-                                      <th className="border p-2">Amount</th>
+                                <div className="overflow-x-auto">
+                                  <table className="w-full border-collapse border border-gray-300 text-[10px] sm:text-xs min-w-[400px]">
+                                    <thead className="bg-gray-100 text-green-700">
+                                      <tr>
+                                        <th className="border p-1 sm:p-2">S.No.</th>
+                                        <th className="border p-1 sm:p-2">Amount</th>
 
-                                      <th className="border p-2">
-                                        Duuitt Commission
-                                      </th>
-                                      <th className="border p-2">Reason</th>
-                                      {/* <th className="border p-2">Status</th> */}
-                                    </tr>
-                                  </thead>
-                                  <tbody>
-                                    {visibleDebit.map((d, i) => (
-                                      <tr key={i}>
-                                        <td className="border p-2">{i + 1}</td>
-                                        <td className="border p-2">
-                                          {d.amount.toFixed(2)}
-                                        </td>
-                                        <td className="border p-2">
-                                          {d.admin_commission_amount?.toFixed(
-                                            2
-                                          ) || 0}
-                                        </td>
-                                        <td className="border p-2">
-                                          {d.reason}
-                                        </td>
-                                        {/* <td className="border p-2">
-                                          {d.status}
-                                        </td> */}
+                                        <th className="border p-1 sm:p-2">
+                                          Duuitt Commission
+                                        </th>
+                                        <th className="border p-1 sm:p-2">Reason</th>
+                                        {/* <th className="border p-2">Status</th> */}
                                       </tr>
-                                    ))}
-                                  </tbody>
-                                </table>
+                                    </thead>
+                                    <tbody>
+                                      {visibleDebit.map((d, i) => (
+                                        <tr key={i}>
+                                          <td className="border p-1 sm:p-2">{i + 1}</td>
+                                          <td className="border p-1 sm:p-2">
+                                            {d.amount.toFixed(2)}
+                                          </td>
+                                          <td className="border p-1 sm:p-2">
+                                            {d.admin_commission_amount?.toFixed(
+                                              2
+                                            ) || 0}
+                                          </td>
+                                          <td className="border p-1 sm:p-2 break-words">
+                                            {d.reason}
+                                          </td>
+                                          {/* <td className="border p-2">
+                                            {d.status}
+                                          </td> */}
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                </div>
 
                                 {totalPages > 1 && (
-                                  <div className="flex justify-between items-center mt-2">
-                                    <span>
+                                  <div className="flex flex-col sm:flex-row justify-between items-center mt-2 gap-2">
+                                    <span className="text-xs sm:text-sm">
                                       Page {page} of {totalPages}
                                     </span>
                                     <div className="space-x-2">
@@ -680,7 +687,7 @@ function OverallRiderReport() {
                                           }))
                                         }
                                         disabled={page === 1}
-                                        className="px-3 py-1 border rounded disabled:opacity-50"
+                                        className="px-2 sm:px-3 py-1 border rounded disabled:opacity-50 text-xs sm:text-sm"
                                       >
                                         Prev
                                       </button>
@@ -703,7 +710,7 @@ function OverallRiderReport() {
                                           }))
                                         }
                                         disabled={page === totalPages}
-                                        className="px-3 py-1 border rounded disabled:opacity-50"
+                                        className="px-2 sm:px-3 py-1 border rounded disabled:opacity-50 text-xs sm:text-sm"
                                       >
                                         Next
                                       </button>
@@ -720,18 +727,19 @@ function OverallRiderReport() {
                 </React.Fragment>
               ))}
             </tbody>
-          </table>
+            </table>
+          </div>
 
           {/* Pagination Controls */}
-          <div className="flex justify-between items-center mt-3">
-            <span>
+          <div className="flex flex-col sm:flex-row justify-between items-center mt-3 gap-2">
+            <span className="text-xs sm:text-sm">
               Page {currentPage} of {totalPages}
             </span>
             <div className="space-x-2">
               <button
                 onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
                 disabled={currentPage === 1}
-                className="px-3 py-1 border rounded disabled:opacity-50"
+                className="px-2 sm:px-3 py-1 border rounded disabled:opacity-50 text-xs sm:text-sm"
               >
                 Prev
               </button>
@@ -740,7 +748,7 @@ function OverallRiderReport() {
                   setCurrentPage((p) => Math.min(p + 1, totalPages))
                 }
                 disabled={currentPage === totalPages}
-                className="px-3 py-1 border rounded disabled:opacity-50"
+                className="px-2 sm:px-3 py-1 border rounded disabled:opacity-50 text-xs sm:text-sm"
               >
                 Next
               </button>
@@ -748,30 +756,32 @@ function OverallRiderReport() {
           </div>
         </>
       ) : (
-        <table className="w-full border-collapse border border-gray-300 text-sm">
-          <thead className="bg-green-100 text-green-700">
-            <tr>
-              <th className="border p-2">Rider Name</th>
-              <th className="border p-2">Email</th>
-              <th className="border p-2">Phone</th>
-              <th className="border p-2">Total Earnings</th>
-              <th className="border p-2">Rider Earnings</th>
-              <th className="border p-2">Rider Debit</th>
-              <th className="border p-2">Duuitt Commission</th>
-              <th className="border p-2">Total Orders</th>
-              <th className="border p-2">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {report?.riderReports?.length === 0 && (
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse border border-gray-300 text-xs sm:text-sm min-w-[600px]">
+            <thead className="bg-green-100 text-green-700">
               <tr>
-                <td colSpan={9} className="border p-3 text-center">
-                  No riders found for the selected criteria.
-                </td>
+                <th className="border p-1 sm:p-2">Rider Name</th>
+                <th className="border p-1 sm:p-2">Email</th>
+                <th className="border p-1 sm:p-2">Phone</th>
+                <th className="border p-1 sm:p-2">Total Earnings</th>
+                <th className="border p-1 sm:p-2">Rider Earnings</th>
+                <th className="border p-1 sm:p-2">Rider Debit</th>
+                <th className="border p-1 sm:p-2">Duuitt Commission</th>
+                <th className="border p-1 sm:p-2">Total Orders</th>
+                <th className="border p-1 sm:p-2">Action</th>
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {report?.riderReports?.length === 0 && (
+                <tr>
+                  <td colSpan={9} className="border p-2 sm:p-3 text-center text-xs sm:text-sm">
+                    No riders found for the selected criteria.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

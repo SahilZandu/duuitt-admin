@@ -191,6 +191,8 @@ const BannerList = () => {
       selector: (row) => row.title || "N/A",
       sortable: true,
       grow: 1.5,
+      wrap: true,
+      minWidth: "150px",
     },
     {
       name: "Images",
@@ -202,7 +204,7 @@ const BannerList = () => {
                 key={i}
                 src={url}
                 alt={`banner-${i}`}
-                className="w-14 h-14 object-cover rounded cursor-pointer"
+                className="w-12 h-12 sm:w-14 sm:h-14 object-cover rounded cursor-pointer"
                 crossOrigin="anonymous"
                 onClick={() => handlePreviewClick(row)}
                 title="Click to preview"
@@ -217,12 +219,14 @@ const BannerList = () => {
         </div>
       ),
       grow: 1.5,
+      minWidth: "120px",
     },
     {
       name: "Created At",
       selector: (row) => OrderDateFormat(row.createdAt),
       sortable: true,
-      width: "160px",
+      minWidth: "140px",
+      wrap: true,
     },
     // {
     //   name: "Expires At",
@@ -235,7 +239,7 @@ const BannerList = () => {
       cell: (row) => (
         <button
           onClick={() => handleStatusClick(row)}
-          className={`px-3 py-1 rounded-full text-xs font-semibold ${
+          className={`px-2 sm:px-3 py-1 rounded-full text-xs font-semibold ${
             row.status === "active"
               ? "bg-green-100 text-green-800 hover:bg-green-200"
               : "bg-red-100 text-red-800 hover:bg-red-200"
@@ -245,7 +249,7 @@ const BannerList = () => {
         </button>
       ),
       sortable: true,
-      width: "120px",
+      minWidth: "100px",
     },
     {
       name: "Actions",
@@ -271,28 +275,28 @@ const BannerList = () => {
           )}
         </div>
       ),
-      width: "100px",
+      minWidth: "80px",
     },
   ];
 
   return (
     <div className="page">
-      <div className="page-header mb-6 flex justify-between items-center">
-        <h1 className="text-2xl font-semibold">Banner List</h1>
+      <div className="page-header mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <h1 className="text-xl sm:text-2xl font-semibold">Banner List</h1>
         {hasPermission(userPermissions, "Banners", "banner_add") && (
           <Button
             onClick={() => {
               setEditingBanner(null);
               setModalOpen(true);
             }}
-            className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+            className="w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm sm:text-base"
           >
             Add Banner
           </Button>
         )}
       </div>
 
-      <div className="bg-white shadow-md rounded-lg overflow-hidden">
+      <div className="bg-white shadow-md rounded-lg overflow-hidden overflow-x-auto">
         <DataTable
           columns={columns}
           data={banners}
@@ -300,8 +304,9 @@ const BannerList = () => {
           pagination
           paginationPerPage={10}
           highlightOnHover
+          responsive
           noDataComponent={
-            <div className="py-4 text-gray-600">No banners found</div>
+            <div className="py-4 text-gray-600 text-center">No banners found</div>
           }
           paginationRowsPerPageOptions={[10, 25, 50]}
           customStyles={{
@@ -314,9 +319,21 @@ const BannerList = () => {
             headRow: {
               style: {
                 fontWeight: 500,
-                fontSize: 16,
+                fontSize: 14,
                 color: "#fff",
                 backgroundColor: "#2563eb",
+              },
+            },
+            cells: {
+              style: {
+                fontSize: "14px",
+                padding: "8px",
+              },
+            },
+            headCells: {
+              style: {
+                fontSize: "14px",
+                padding: "8px",
               },
             },
           }}
@@ -364,19 +381,19 @@ const BannerList = () => {
 
       {/* Preview Modal */}
       {previewModalOpen && previewBanner && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-[999] px-4">
-          <div className="bg-white p-6 rounded-lg w-full max-w-4xl relative max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-[999] px-2 sm:px-4 py-4">
+          <div className="bg-white p-4 sm:p-6 rounded-lg w-full max-w-4xl relative max-h-[90vh] overflow-y-auto">
             <button
               onClick={() => {
                 setPreviewModalOpen(false);
                 setPreviewBanner(null);
               }}
-              className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-2xl font-bold"
+              className="absolute top-2 right-2 sm:top-4 sm:right-4 text-gray-500 hover:text-gray-700 text-2xl font-bold z-10"
             >
               ×
             </button>
 
-            <h2 className="text-2xl font-semibold mb-6">Banner Preview</h2>
+            <h2 className="text-xl sm:text-2xl font-semibold mb-4 sm:mb-6 pr-8">Banner Preview</h2>
 
             {/* Banner Content with Background - Mobile View Style */}
             <div
@@ -384,16 +401,16 @@ const BannerList = () => {
                 backgroundColor: previewBanner.backgroundColor || "#ffffff",
                 color: previewBanner.backgroundColorText || "#000000",
               }}
-              className="rounded-lg mb-6 overflow-hidden max-w-[375px] mx-auto shadow-lg"
+              className="rounded-lg mb-4 sm:mb-6 overflow-hidden w-full max-w-[375px] mx-auto shadow-lg"
             >
               {/* Title and Description */}
-              <div className="p-4">
-                <h3 className="text-lg font-bold mb-2">{previewBanner.title}</h3>
-                <p className="text-sm mb-3">{previewBanner.description}</p>
+              <div className="p-3 sm:p-4">
+                <h3 className="text-base sm:text-lg font-bold mb-2">{previewBanner.title}</h3>
+                <p className="text-xs sm:text-sm mb-3">{previewBanner.description}</p>
               </div>
 
               {/* Banner Images */}
-              <div className="px-4 pb-3">
+              <div className="px-3 sm:px-4 pb-3">
                 {previewBanner.image_urls?.map((url, i) => (
                   <div key={i} className="relative mb-3">
                     <img
@@ -403,7 +420,7 @@ const BannerList = () => {
                       crossOrigin="anonymous"
                     />
                     {previewBanner.image_size && (
-                      <span className="absolute bottom-2 right-2 bg-black bg-opacity-60 text-white text-xs px-2 py-1 rounded">
+                      <span className="absolute bottom-2 right-2 bg-black bg-opacity-60 text-white text-[10px] sm:text-xs px-2 py-1 rounded">
                         {previewBanner.image_size.width} × {previewBanner.image_size.height}
                       </span>
                     )}
@@ -413,12 +430,12 @@ const BannerList = () => {
 
               {/* Additional Details inside banner area */}
               {previewBanner.additional_details?.length > 0 && (
-                <div className="px-4 pb-4">
-                  <div className="grid grid-cols-2 gap-3">
+                <div className="px-3 sm:px-4 pb-4">
+                  <div className="grid grid-cols-2 gap-2 sm:gap-3">
                     {previewBanner.additional_details.map((detail, i) => (
                       <div
                         key={i}
-                        className="bg-white bg-opacity-20 backdrop-blur-sm rounded-lg p-3 text-center"
+                        className="bg-white bg-opacity-20 backdrop-blur-sm rounded-lg p-2 sm:p-3 text-center"
                       >
                         {detail.image && (
                           <img
@@ -426,14 +443,14 @@ const BannerList = () => {
                             alt={detail.name}
                             className={`mb-2 object-cover mx-auto ${
                               detail.box_type === "circle"
-                                ? "rounded-full w-12 h-12"
-                                : "rounded w-full h-20"
+                                ? "rounded-full w-10 h-10 sm:w-12 sm:h-12"
+                                : "rounded w-full h-16 sm:h-20"
                             }`}
                             crossOrigin="anonymous"
                           />
                         )}
-                        <h5 className="font-semibold text-xs mb-1">{detail.name}</h5>
-                        <p className="text-[10px] opacity-90 line-clamp-2">{detail.details}</p>
+                        <h5 className="font-semibold text-[10px] sm:text-xs mb-1">{detail.name}</h5>
+                        <p className="text-[9px] sm:text-[10px] opacity-90 line-clamp-2">{detail.details}</p>
                       </div>
                     ))}
                   </div>
@@ -442,11 +459,11 @@ const BannerList = () => {
             </div>
 
             {/* Meta Information */}
-            <div className="grid grid-cols-2 gap-4 text-sm">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs sm:text-sm">
               <div>
                 <span className="font-semibold">Status: </span>
                 <span
-                  className={`px-2 py-1 rounded ${
+                  className={`px-2 py-1 rounded text-xs ${
                     previewBanner.status === "active"
                       ? "bg-green-100 text-green-800"
                       : "bg-red-100 text-red-800"
@@ -457,23 +474,23 @@ const BannerList = () => {
               </div>
               <div>
                 <span className="font-semibold">Created At: </span>
-                {OrderDateFormat(previewBanner.createdAt)}
+                <span className="break-words">{OrderDateFormat(previewBanner.createdAt)}</span>
               </div>
               {previewBanner.expireAt && (
-                <div>
+                <div className="sm:col-span-2">
                   <span className="font-semibold">Expires At: </span>
-                  {OrderDateFormat(previewBanner.expireAt)}
+                  <span className="break-words">{OrderDateFormat(previewBanner.expireAt)}</span>
                 </div>
               )}
             </div>
 
-            <div className="mt-6 flex justify-end">
+            <div className="mt-4 sm:mt-6 flex justify-end">
               <Button
                 onClick={() => {
                   setPreviewModalOpen(false);
                   setPreviewBanner(null);
                 }}
-                className="px-6 py-2 bg-gray-600 text-white rounded hover:bg-gray-700"
+                className="w-full sm:w-auto px-6 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 text-sm sm:text-base"
               >
                 Close
               </Button>

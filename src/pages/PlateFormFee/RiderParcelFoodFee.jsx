@@ -269,11 +269,11 @@ const RiderParcelFoodFee = () => {
     );
 
   return (
-    <div className="w-full h-screen bg-gray-100">
+    <div className="w-full min-h-screen bg-gray-100">
       <div className="flex flex-col h-full">
         {/* Header */}
-        <div className="bg-green-600 text-white p-6 shadow-md flex justify-between items-center">
-          <h2 className="text-2xl font-semibold">Configuration Settings</h2>
+        <div className="bg-green-600 text-white p-4 sm:p-6 shadow-md flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <h2 className="text-xl sm:text-2xl font-semibold">Configuration Settings</h2>
 
           {hasPermission(
             userPermissions,
@@ -285,7 +285,7 @@ const RiderParcelFoodFee = () => {
             activeTab !== "ride_delivery" && (
               <button
                 onClick={() => setIsEditing(true)}
-                className="flex items-center bg-white text-green-600 px-4 py-2 rounded shadow hover:bg-gray-100"
+                className="flex items-center bg-white text-green-600 px-3 sm:px-4 py-2 rounded shadow hover:bg-gray-100 text-sm sm:text-base whitespace-nowrap"
               >
                 <FaEdit className="mr-2" /> Edit
               </button>
@@ -293,40 +293,40 @@ const RiderParcelFoodFee = () => {
         </div>
 
         {/* Tabs */}
-        <div className="flex space-x-4 border-b p-4 bg-white">
+        <div className="flex flex-wrap gap-2 sm:gap-0 sm:space-x-2 md:space-x-4 border-b p-3 sm:p-4 bg-white overflow-x-auto">
           <button
-            className={`pb-2 px-4 rounded-t-lg font-medium ${
+            className={`pb-2 px-3 sm:px-4 rounded-t-lg font-medium text-xs sm:text-sm md:text-base whitespace-nowrap ${
               activeTab === "rider_parcel"
                 ? "bg-green-600 text-white"
-                : "text-gray-600"
+                : "text-gray-600 hover:bg-gray-100"
             }`}
             onClick={() => setActiveTab("rider_parcel")}
           >
-            Rider & Parcel Fee
+            Rider & Parcel
           </button>
           <button
-            className={`pb-2 px-4 rounded-t-lg font-medium ${
-              activeTab === "food" ? "bg-green-600 text-white" : "text-gray-600"
+            className={`pb-2 px-3 sm:px-4 rounded-t-lg font-medium text-xs sm:text-sm md:text-base whitespace-nowrap ${
+              activeTab === "food" ? "bg-green-600 text-white" : "text-gray-600 hover:bg-gray-100"
             }`}
             onClick={() => setActiveTab("food")}
           >
             Food Fee
           </button>
           <button
-            className={`pb-2 px-4 rounded-t-lg font-medium ${
+            className={`pb-2 px-3 sm:px-4 rounded-t-lg font-medium text-xs sm:text-sm md:text-base whitespace-nowrap ${
               activeTab === "small_order"
                 ? "bg-green-600 text-white"
-                : "text-gray-600"
+                : "text-gray-600 hover:bg-gray-100"
             }`}
             onClick={() => setActiveTab("small_order")}
           >
-            Small Order Fee
+            Small Order
           </button>
           <button
-            className={`pb-2 px-4 rounded-t-lg font-medium ${
+            className={`pb-2 px-3 sm:px-4 rounded-t-lg font-medium text-xs sm:text-sm md:text-base whitespace-nowrap ${
               activeTab === "ride_delivery"
                 ? "bg-green-600 text-white"
-                : "text-gray-600"
+                : "text-gray-600 hover:bg-gray-100"
             }`}
             onClick={() => setActiveTab("ride_delivery")}
           >
@@ -335,27 +335,27 @@ const RiderParcelFoodFee = () => {
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-auto p-6 space-y-6 bg-gray-50">
+        <div className="flex-1 overflow-auto p-4 sm:p-6 space-y-4 sm:space-y-6 bg-gray-50">
           {/* Rider & Parcel Fee */}
           {activeTab === "rider_parcel" && (
-            <div className="bg-white p-6 rounded-lg shadow-sm border max-w-md mx-auto">
-              <label className="block mb-2">Rider & Parcel Fee</label>
+            <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border max-w-md mx-auto w-full">
+              <label className="block mb-2 text-sm sm:text-base font-medium">Rider & Parcel Fee</label>
               <input
                 type="number"
                 name="rider_parcel_fee"
                 value={formData.rider_parcel_fee}
                 onChange={handleChange}
                 disabled={!isEditing}
-                className="border p-2 rounded w-full mb-4 disabled:bg-gray-100"
+                className="border p-2 sm:p-3 rounded w-full mb-4 disabled:bg-gray-100 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-green-500"
               />
-              <label className="block mb-2">GST %</label>
+              <label className="block mb-2 text-sm sm:text-base font-medium">GST %</label>
               <input
                 type="number"
                 name="rider_parcel_gst"
                 value={formData.rider_parcel_gst}
                 onChange={handleChange}
                 disabled={!isEditing}
-                className="border p-2 rounded w-full mb-4 disabled:bg-gray-100"
+                className="border p-2 sm:p-3 rounded w-full mb-4 disabled:bg-gray-100 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-green-500"
               />
               {isEditing && (
                 <button
@@ -363,7 +363,7 @@ const RiderParcelFoodFee = () => {
                   disabled={saving}
                   className={`${
                     saving ? "bg-gray-400" : "bg-green-600 hover:bg-green-700"
-                  } text-white px-6 py-2 rounded w-full`}
+                  } text-white px-4 sm:px-6 py-2 rounded w-full text-sm sm:text-base transition-colors`}
                 >
                   {saving ? "Saving..." : "Save"}
                 </button>
@@ -373,24 +373,24 @@ const RiderParcelFoodFee = () => {
 
           {/* Food Fee */}
           {activeTab === "food" && (
-            <div className="bg-white p-6 rounded-lg shadow-sm border max-w-md mx-auto">
-              <label className="block mb-2">Food Fee</label>
+            <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border max-w-md mx-auto w-full">
+              <label className="block mb-2 text-sm sm:text-base font-medium">Food Fee</label>
               <input
                 type="number"
                 name="food_fee"
                 value={formData.food_fee}
                 onChange={handleChange}
                 disabled={!isEditing}
-                className="border p-2 rounded w-full mb-4 disabled:bg-gray-100"
+                className="border p-2 sm:p-3 rounded w-full mb-4 disabled:bg-gray-100 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-green-500"
               />
-              <label className="block mb-2">GST %</label>
+              <label className="block mb-2 text-sm sm:text-base font-medium">GST %</label>
               <input
                 type="number"
                 name="food_gst"
                 value={formData.food_gst}
                 onChange={handleChange}
                 disabled={!isEditing}
-                className="border p-2 rounded w-full mb-4 disabled:bg-gray-100"
+                className="border p-2 sm:p-3 rounded w-full mb-4 disabled:bg-gray-100 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-green-500"
               />
               {isEditing && (
                 <button
@@ -398,7 +398,7 @@ const RiderParcelFoodFee = () => {
                   disabled={saving}
                   className={`${
                     saving ? "bg-gray-400" : "bg-green-600 hover:bg-green-700"
-                  } text-white px-6 py-2 rounded w-full`}
+                  } text-white px-4 sm:px-6 py-2 rounded w-full text-sm sm:text-base transition-colors`}
                 >
                   {saving ? "Saving..." : "Save"}
                 </button>
@@ -408,59 +408,61 @@ const RiderParcelFoodFee = () => {
 
           {/* Small Order Fee */}
           {activeTab === "small_order" && (
-            <div className="bg-white p-6 rounded-lg shadow-sm border max-w-2xl mx-auto">
-              <h3 className="text-xl font-semibold mb-4">
+            <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border max-w-2xl mx-auto w-full">
+              <h3 className="text-lg sm:text-xl font-semibold mb-4">
                 Small Food Order Fee Setup
               </h3>
               <form onSubmit={handleGstSubmit}>
-                <table className="w-full border border-gray-200 rounded-lg overflow-hidden">
-                  <thead className="bg-gray-100">
-                    <tr>
-                      <th className="text-left px-4 py-2 border">Field</th>
-                      <th className="text-left px-4 py-2 border">Value</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td className="px-4 py-2 border font-medium">
-                        Minimum Order Amount *
-                      </td>
-                      <td className="px-4 py-2 border">
-                        <input
-                          type="number"
-                          name="small_order_min_amount"
-                          value={smallOrderedAmtData.small_order_min_amount}
-                          onChange={handleGstInputChange}
-                          className={`w-full px-3 py-2 border rounded-md shadow-sm ${
-                            smallOrderErros.small_order_min_amount
-                              ? "border-red-500"
-                              : "border-gray-300"
-                          }`}
-                        />
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="px-4 py-2 border font-medium">
-                        Small Order Fee *
-                      </td>
-                      <td className="px-4 py-2 border">
-                        <input
-                          type="number"
-                          name="small_order_fee"
-                          value={smallOrderedAmtData.small_order_fee}
-                          onChange={handleGstInputChange}
-                          className={`w-full px-3 py-2 border rounded-md shadow-sm ${
-                            smallOrderErros.small_order_fee
-                              ? "border-red-500"
-                              : "border-gray-300"
-                          }`}
-                        />
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+                <div className="overflow-x-auto">
+                  <table className="w-full border border-gray-200 rounded-lg overflow-hidden">
+                    <thead className="bg-gray-100">
+                      <tr>
+                        <th className="text-left px-2 sm:px-4 py-2 border text-xs sm:text-sm md:text-base">Field</th>
+                        <th className="text-left px-2 sm:px-4 py-2 border text-xs sm:text-sm md:text-base">Value</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td className="px-2 sm:px-4 py-2 border font-medium text-xs sm:text-sm">
+                          Minimum Order Amount *
+                        </td>
+                        <td className="px-2 sm:px-4 py-2 border">
+                          <input
+                            type="number"
+                            name="small_order_min_amount"
+                            value={smallOrderedAmtData.small_order_min_amount}
+                            onChange={handleGstInputChange}
+                            className={`w-full px-2 sm:px-3 py-2 border rounded-md shadow-sm text-sm sm:text-base focus:outline-none focus:ring-2 ${
+                              smallOrderErros.small_order_min_amount
+                                ? "border-red-500 focus:ring-red-500"
+                                : "border-gray-300 focus:ring-green-500"
+                            }`}
+                          />
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="px-2 sm:px-4 py-2 border font-medium text-xs sm:text-sm">
+                          Small Order Fee *
+                        </td>
+                        <td className="px-2 sm:px-4 py-2 border">
+                          <input
+                            type="number"
+                            name="small_order_fee"
+                            value={smallOrderedAmtData.small_order_fee}
+                            onChange={handleGstInputChange}
+                            className={`w-full px-2 sm:px-3 py-2 border rounded-md shadow-sm text-sm sm:text-base focus:outline-none focus:ring-2 ${
+                              smallOrderErros.small_order_fee
+                                ? "border-red-500 focus:ring-red-500"
+                                : "border-gray-300 focus:ring-green-500"
+                            }`}
+                          />
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
 
-                <div className="flex gap-4 pt-4">
+                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-4">
                   {hasPermission(
                     userPermissions,
                     "Fees & Orders Settings",
@@ -469,7 +471,7 @@ const RiderParcelFoodFee = () => {
                     <button
                       type="submit"
                       disabled={smallOrderLoading}
-                      className="bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-md disabled:opacity-50"
+                      className="bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-md disabled:opacity-50 text-sm sm:text-base transition-colors"
                     >
                       {smallOrderLoading ? "Saving..." : "Save Small Order Fee"}
                     </button>
@@ -477,7 +479,7 @@ const RiderParcelFoodFee = () => {
                   <button
                     type="button"
                     onClick={fetchAdminSettings}
-                    className="bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-md"
+                    className="bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-md text-sm sm:text-base transition-colors"
                   >
                     Reset
                   </button>
@@ -488,77 +490,79 @@ const RiderParcelFoodFee = () => {
 
           {/* Ride & Delivery Settings */}
           {activeTab === "ride_delivery" && (
-            <div className="bg-white p-6 rounded-lg shadow-sm border max-w-2xl mx-auto">
-              <h3 className="text-xl font-semibold mb-4">
+            <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm border max-w-2xl mx-auto w-full">
+              <h3 className="text-lg sm:text-xl font-semibold mb-4">
                 Ride & Delivery Settings
               </h3>
               <form onSubmit={handleRideDeliverySubmit}>
-                <table className="w-full border border-gray-200 rounded-lg overflow-hidden">
-                  <thead className="bg-gray-100">
-                    <tr>
-                      <th className="text-left px-4 py-2 border">Field</th>
-                      <th className="text-left px-4 py-2 border">Value</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td className="px-4 py-2 border font-medium">
-                        Max Free Rides *
-                      </td>
-                      <td className="px-4 py-2 border">
-                        <input
-                          type="number"
-                          name="max_free_rides"
-                          value={rideDeliveryData.max_free_rides}
-                          onChange={handleRideDeliveryInputChange}
-                          className={`w-full px-3 py-2 border rounded-md shadow-sm ${
-                            rideDeliveryErrors.max_free_rides
-                              ? "border-red-500"
-                              : "border-gray-300"
-                          }`}
-                        />
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="px-4 py-2 border font-medium">
-                        Minimum Balance Required *
-                      </td>
-                      <td className="px-4 py-2 border">
-                        <input
-                          type="number"
-                          name="min_balance_required"
-                          value={rideDeliveryData.min_balance_required}
-                          onChange={handleRideDeliveryInputChange}
-                          className={`w-full px-3 py-2 border rounded-md shadow-sm ${
-                            rideDeliveryErrors.min_balance_required
-                              ? "border-red-500"
-                              : "border-gray-300"
-                          }`}
-                        />
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="px-4 py-2 border font-medium">
-                        Max Delivery Distance (KM) *
-                      </td>
-                      <td className="px-4 py-2 border">
-                        <input
-                          type="number"
-                          name="max_delivery_distance_km"
-                          value={rideDeliveryData.max_delivery_distance_km}
-                          onChange={handleRideDeliveryInputChange}
-                          className={`w-full px-3 py-2 border rounded-md shadow-sm ${
-                            rideDeliveryErrors.max_delivery_distance_km
-                              ? "border-red-500"
-                              : "border-gray-300"
-                          }`}
-                        />
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+                <div className="overflow-x-auto">
+                  <table className="w-full border border-gray-200 rounded-lg overflow-hidden">
+                    <thead className="bg-gray-100">
+                      <tr>
+                        <th className="text-left px-2 sm:px-4 py-2 border text-xs sm:text-sm md:text-base">Field</th>
+                        <th className="text-left px-2 sm:px-4 py-2 border text-xs sm:text-sm md:text-base">Value</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td className="px-2 sm:px-4 py-2 border font-medium text-xs sm:text-sm">
+                          Max Free Rides *
+                        </td>
+                        <td className="px-2 sm:px-4 py-2 border">
+                          <input
+                            type="number"
+                            name="max_free_rides"
+                            value={rideDeliveryData.max_free_rides}
+                            onChange={handleRideDeliveryInputChange}
+                            className={`w-full px-2 sm:px-3 py-2 border rounded-md shadow-sm text-sm sm:text-base focus:outline-none focus:ring-2 ${
+                              rideDeliveryErrors.max_free_rides
+                                ? "border-red-500 focus:ring-red-500"
+                                : "border-gray-300 focus:ring-green-500"
+                            }`}
+                          />
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="px-2 sm:px-4 py-2 border font-medium text-xs sm:text-sm">
+                          Minimum Balance Required *
+                        </td>
+                        <td className="px-2 sm:px-4 py-2 border">
+                          <input
+                            type="number"
+                            name="min_balance_required"
+                            value={rideDeliveryData.min_balance_required}
+                            onChange={handleRideDeliveryInputChange}
+                            className={`w-full px-2 sm:px-3 py-2 border rounded-md shadow-sm text-sm sm:text-base focus:outline-none focus:ring-2 ${
+                              rideDeliveryErrors.min_balance_required
+                                ? "border-red-500 focus:ring-red-500"
+                                : "border-gray-300 focus:ring-green-500"
+                            }`}
+                          />
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="px-2 sm:px-4 py-2 border font-medium text-xs sm:text-sm">
+                          Max Delivery Distance (KM) *
+                        </td>
+                        <td className="px-2 sm:px-4 py-2 border">
+                          <input
+                            type="number"
+                            name="max_delivery_distance_km"
+                            value={rideDeliveryData.max_delivery_distance_km}
+                            onChange={handleRideDeliveryInputChange}
+                            className={`w-full px-2 sm:px-3 py-2 border rounded-md shadow-sm text-sm sm:text-base focus:outline-none focus:ring-2 ${
+                              rideDeliveryErrors.max_delivery_distance_km
+                                ? "border-red-500 focus:ring-red-500"
+                                : "border-gray-300 focus:ring-green-500"
+                            }`}
+                          />
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
 
-                <div className="flex gap-4 pt-4">
+                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-4">
                   {hasPermission(
                     userPermissions,
                     "Fees & Orders Settings",
@@ -567,7 +571,7 @@ const RiderParcelFoodFee = () => {
                     <button
                       type="submit"
                       disabled={rideDeliveryLoading}
-                      className="bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-md disabled:opacity-50"
+                      className="bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-md disabled:opacity-50 text-sm sm:text-base transition-colors"
                     >
                       {rideDeliveryLoading ? "Saving..." : "Save Settings"}
                     </button>
@@ -575,7 +579,7 @@ const RiderParcelFoodFee = () => {
                   <button
                     type="button"
                     onClick={fetchAdminSettings}
-                    className="bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-md"
+                    className="bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-md text-sm sm:text-base transition-colors"
                   >
                     Reset
                   </button>

@@ -141,6 +141,11 @@ const AppFeedBacks = () => {
       name: 'ID',
       selector: row => row._id,
       sortable: true,
+      minWidth: '80px',
+      wrap: true,
+      cell: row => (
+        <span className="text-xs sm:text-sm break-all">{row._id?.slice(-8) || 'N/A'}</span>
+      ),
     },
     {
       name: 'Customer',
@@ -148,11 +153,11 @@ const AppFeedBacks = () => {
       sortable: true,
       cell: row => (
         <div className="flex flex-col">
-          <span className="font-medium">{row.name || 'N/A'}</span>
-          <span className="text-sm text-gray-500">{row.phone}</span>
+          <span className="font-medium text-xs sm:text-sm">{row.name || 'N/A'}</span>
+          <span className="text-xs text-gray-500">{row.phone}</span>
         </div>
       ),
-      width: '200px',
+      minWidth: '150px',
     },
     // {
     //   name: 'Rating',
@@ -171,23 +176,25 @@ const AppFeedBacks = () => {
       selector: row => row.feedback,
       cell: row => (
         <div className="max-w-xs">
-          <p className="text-sm line-clamp-3" title={row.feedback}>
+          <p className="text-xs sm:text-sm line-clamp-2 sm:line-clamp-3" title={row.feedback}>
             {row.feedback || 'No feedback text'}
           </p>
         </div>
       ),
-      width: '300px',
+      minWidth: '200px',
+      wrap: true,
     },
     {
       name: 'Date',
       selector: row => row.createdAt,
       sortable: true,
       cell: row => (
-        <span className="text-sm">
+        <span className="text-xs sm:text-sm">
           {row.createdAt ? new Date(row.createdAt).toLocaleDateString() : 'N/A'}
         </span>
       ),
-      width: '120px',
+      minWidth: '100px',
+      wrap: true,
     },
     // {
     //   name: 'Actions',
@@ -240,8 +247,9 @@ const AppFeedBacks = () => {
           borderRightColor: '#e5e7eb',
         },
         fontWeight: '600',
-        fontSize: '14px',
+        fontSize: '12px',
         color: '#374151',
+        padding: '8px 4px',
       },
     },
     cells: {
@@ -251,8 +259,9 @@ const AppFeedBacks = () => {
           borderRightWidth: '1px',
           borderRightColor: '#f3f4f6',
         },
-        fontSize: '14px',
+        fontSize: '12px',
         color: '#6b7280',
+        padding: '8px 4px',
       },
     },
   };
@@ -284,30 +293,31 @@ const AppFeedBacks = () => {
   ];
 
   return (
-    <div className="p-6">
+    <div className="p-3 sm:p-6">
       {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">App Feedbacks</h1>
-        <p className="text-gray-600">Manage and review feedbacks from customers, riders, and vendors</p>
+      <div className="mb-4 sm:mb-6">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">App Feedbacks</h1>
+        <p className="text-sm sm:text-base text-gray-600">Manage and review feedbacks from customers, riders, and vendors</p>
       </div>
 
       {/* Tabs */}
-      <div className="mb-6">
-        <div className="border-b border-gray-200">
-          <nav className="-mb-px flex space-x-8">
+      <div className="mb-4 sm:mb-6">
+        <div className="border-b border-gray-200 overflow-x-auto">
+          <nav className="-mb-px flex space-x-4 sm:space-x-8 min-w-max sm:min-w-0">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => handleTabChange(tab.id)}
-                className={`group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm ${activeTab === tab.id
+                className={`group inline-flex items-center py-3 sm:py-4 px-1 border-b-2 font-medium text-xs sm:text-sm whitespace-nowrap ${activeTab === tab.id
                     ? 'border-blue-500 text-blue-600'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                   }`}
               >
-                <Icon path={tab.icon} size={0.9} className="mr-2" />
-                {tab.label}
+                <Icon path={tab.icon} size={0.8} className="mr-1 sm:mr-2" />
+                <span className="hidden sm:inline">{tab.label}</span>
+                <span className="sm:hidden">{tab.label.split(' ')[0]}</span>
                 {tab.count > 0 && (
-                  <span className={`ml-2 py-0.5 px-2 rounded-full text-xs ${activeTab === tab.id
+                  <span className={`ml-1 sm:ml-2 py-0.5 px-1.5 sm:px-2 rounded-full text-[10px] sm:text-xs ${activeTab === tab.id
                       ? 'bg-blue-100 text-blue-600'
                       : 'bg-gray-100 text-gray-600'
                     }`}>
@@ -321,30 +331,30 @@ const AppFeedBacks = () => {
       </div>
 
       {/* Search and Filters */}
-      <div className="mb-6 flex items-center justify-between">
-        <div className="flex items-center space-x-4">
-          <div className="relative">
+      <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-0">
+        <div className="flex items-center space-x-4 w-full sm:w-auto">
+          <div className="relative flex-1 sm:flex-none">
             <input
               type="text"
               placeholder="Search feedbacks..."
               value={searchTerm}
               onChange={handleSearch}
-              className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-64"
+              className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-full sm:w-64 text-sm"
             />
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </div>
           </div>
         </div>
-        <div className="text-sm text-gray-600">
+        <div className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">
           Total: {filteredFeedbacks.length} feedbacks
         </div>
       </div>
 
       {/* Data Table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-x-auto">
         <DataTable
           columns={columns}
           data={filteredFeedbacks}
@@ -358,15 +368,16 @@ const AppFeedBacks = () => {
           paginationPerPage={perPage}
           paginationRowsPerPageOptions={[10, 15, 25, 50]}
           customStyles={customStyles}
+          responsive
           noDataComponent={
-            <div className="flex flex-col items-center justify-center py-12">
+            <div className="flex flex-col items-center justify-center py-8 sm:py-12 px-4">
               <div className="text-gray-400 mb-4">
-                <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-8 h-8 sm:w-12 sm:h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
               </div>
-              <h3 className="text-lg font-medium text-gray-900 mb-1">No feedbacks found</h3>
-              <p className="text-gray-500">
+              <h3 className="text-base sm:text-lg font-medium text-gray-900 mb-1">No feedbacks found</h3>
+              <p className="text-xs sm:text-sm text-gray-500 text-center">
                 {searchTerm
                   ? `No feedbacks match your search "${searchTerm}"`
                   : `No ${activeTab} feedbacks available`

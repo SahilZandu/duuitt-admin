@@ -457,8 +457,8 @@ const RolePermission = () => {
 
   if (loading) {
     return (
-      <div className="p-6">
-        <div className="mt-6 bg-white rounded-lg shadow p-6">
+      <div className="p-4 sm:p-6">
+        <div className="mt-4 sm:mt-6 bg-white rounded-lg shadow p-4 sm:p-6">
           <div className="flex justify-center items-center h-64">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
           </div>
@@ -469,13 +469,13 @@ const RolePermission = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
-      <div className="p-6">
+      <div className="p-4 sm:p-6">
         {/* Success/Error Messages */}
         {success && (
-          <div className="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg flex items-center justify-between">
-            <div className="flex items-center">
+          <div className="mb-4 bg-green-100 border border-green-400 text-green-700 px-3 sm:px-4 py-2 sm:py-3 rounded-lg flex items-center justify-between text-sm sm:text-base">
+            <div className="flex items-center flex-1 mr-2">
               <svg
-                className="w-5 h-5 mr-2"
+                className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0"
                 fill="currentColor"
                 viewBox="0 0 20 20"
               >
@@ -485,11 +485,11 @@ const RolePermission = () => {
                   clipRule="evenodd"
                 />
               </svg>
-              {success}
+              <span className="break-words">{success}</span>
             </div>
             <button
               onClick={() => setSuccess("")}
-              className="text-green-700 hover:text-green-900"
+              className="text-green-700 hover:text-green-900 flex-shrink-0"
             >
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                 <path
@@ -503,10 +503,10 @@ const RolePermission = () => {
         )}
 
         {error && (
-          <div className="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg flex items-center justify-between">
-            <div className="flex items-center">
+          <div className="mb-4 bg-red-100 border border-red-400 text-red-700 px-3 sm:px-4 py-2 sm:py-3 rounded-lg flex items-center justify-between text-sm sm:text-base">
+            <div className="flex items-center flex-1 mr-2">
               <svg
-                className="w-5 h-5 mr-2"
+                className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0"
                 fill="currentColor"
                 viewBox="0 0 20 20"
               >
@@ -516,11 +516,11 @@ const RolePermission = () => {
                   clipRule="evenodd"
                 />
               </svg>
-              {error}
+              <span className="break-words">{error}</span>
             </div>
             <button
               onClick={() => setError("")}
-              className="text-red-700 hover:text-red-900"
+              className="text-red-700 hover:text-red-900 flex-shrink-0"
             >
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                 <path
@@ -534,19 +534,19 @@ const RolePermission = () => {
         )}
 
         {/* Tab Navigation */}
-        <div className="mt-6 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
-          <div className="p-8 bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 text-white">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+        <div className="mt-4 sm:mt-6 bg-white rounded-xl sm:rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+          <div className="p-4 sm:p-6 md:p-8 bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 text-white">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-6">
               <div>
-                <h2 className="text-3xl font-bold mb-2">Roles & Permissions</h2>
-                <p className="text-indigo-100 text-lg">
+                <h2 className="text-2xl sm:text-3xl font-bold mb-2">Roles & Permissions</h2>
+                <p className="text-indigo-100 text-sm sm:text-base md:text-lg">
                   Manage user roles and their permissions
                 </p>
               </div>
             </div>
 
             {/* Tab Buttons */}
-            <div className="mt-6 flex space-x-4">
+            <div className="mt-4 sm:mt-6 flex flex-wrap gap-2 sm:gap-0 sm:space-x-4">
               {hasPermission(
                 userPermissions,
                 "Role Permission",
@@ -554,13 +554,13 @@ const RolePermission = () => {
               ) && (
                 <button
                   onClick={() => setActiveTab("roles")}
-                  className={`px-6 py-3 rounded-xl font-bold text-lg transition-all duration-200 ${
+                  className={`px-4 sm:px-6 py-2 sm:py-3 rounded-xl font-bold text-sm sm:text-base md:text-lg transition-all duration-200 whitespace-nowrap ${
                     activeTab === "roles"
                       ? "bg-indigo-600 text-white shadow-lg"
                       : "bg-indigo-200 text-gray-700 hover:bg-indigo-300"
                   }`}
                 >
-                  Roles Management
+                  Roles
                 </button>
               )}
               {hasPermission(
@@ -570,13 +570,13 @@ const RolePermission = () => {
               ) && (
                 <button
                   onClick={() => setActiveTab("permissions")}
-                  className={`px-6 py-3 rounded-xl font-bold text-lg transition-all duration-200 ${
+                  className={`px-4 sm:px-6 py-2 sm:py-3 rounded-xl font-bold text-sm sm:text-base md:text-lg transition-all duration-200 whitespace-nowrap ${
                     activeTab === "permissions"
                       ? "bg-indigo-600 text-white shadow-lg"
                       : "bg-indigo-200 text-gray-700 hover:bg-indigo-300"
                   }`}
                 >
-                  Permissions Management
+                  Permissions
                 </button>
               )}
             </div>
@@ -586,9 +586,9 @@ const RolePermission = () => {
           {activeTab === "roles" && (
             <div>
               {/* Roles Header */}
-              <div className="p-6 border-b border-gray-200 bg-gray-50">
-                <div className="flex justify-between items-center">
-                  <h3 className="text-xl font-bold text-gray-800">
+              <div className="p-4 sm:p-6 border-b border-gray-200 bg-gray-50">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-0">
+                  <h3 className="text-lg sm:text-xl font-bold text-gray-800">
                     Roles Management
                   </h3>
                   {hasPermission(
@@ -606,10 +606,10 @@ const RolePermission = () => {
                         clearMessages();
                         setShowModal(true);
                       }}
-                      className="bg-green-600 text-white px-6 py-3 rounded-xl hover:bg-green-700 transition-all duration-200 shadow-lg hover:shadow-xl flex items-center gap-2 font-bold"
+                      className="bg-green-600 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-xl hover:bg-green-700 transition-all duration-200 shadow-lg hover:shadow-xl flex items-center gap-2 font-bold text-sm sm:text-base whitespace-nowrap"
                     >
                       <svg
-                        className="w-5 h-5"
+                        className="w-4 h-4 sm:w-5 sm:h-5"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -632,19 +632,19 @@ const RolePermission = () => {
                 <table className="w-full">
                   <thead className="bg-gradient-to-r from-indigo-50 to-purple-50">
                     <tr>
-                      <th className="px-8 py-6 text-left text-sm font-bold text-indigo-800 uppercase tracking-wider">
+                      <th className="px-2 sm:px-4 md:px-8 py-3 sm:py-4 md:py-6 text-left text-xs sm:text-sm font-bold text-indigo-800 uppercase tracking-wider">
                         Role Name
                       </th>
-                      <th className="px-8 py-6 text-left text-sm font-bold text-indigo-800 uppercase tracking-wider">
+                      <th className="px-2 sm:px-4 md:px-8 py-3 sm:py-4 md:py-6 text-left text-xs sm:text-sm font-bold text-indigo-800 uppercase tracking-wider">
                         Permissions
                       </th>
-                      <th className="px-8 py-6 text-left text-sm font-bold text-indigo-800 uppercase tracking-wider">
+                      <th className="hidden md:table-cell px-2 sm:px-4 md:px-8 py-3 sm:py-4 md:py-6 text-left text-xs sm:text-sm font-bold text-indigo-800 uppercase tracking-wider">
                         Created At
                       </th>
-                      <th className="px-8 py-6 text-left text-sm font-bold text-indigo-800 uppercase tracking-wider">
+                      <th className="hidden lg:table-cell px-2 sm:px-4 md:px-8 py-3 sm:py-4 md:py-6 text-left text-xs sm:text-sm font-bold text-indigo-800 uppercase tracking-wider">
                         Updated At
                       </th>
-                      <th className="px-8 py-6 text-left text-sm font-bold text-indigo-800 uppercase tracking-wider">
+                      <th className="px-2 sm:px-4 md:px-8 py-3 sm:py-4 md:py-6 text-left text-xs sm:text-sm font-bold text-indigo-800 uppercase tracking-wider">
                         Actions
                       </th>
                     </tr>
@@ -657,13 +657,13 @@ const RolePermission = () => {
                           index % 2 === 0 ? "bg-white" : "bg-gray-50"
                         }`}
                       >
-                        <td className="px-8 py-6 whitespace-nowrap">
-                          <div className="text-lg font-bold text-gray-900">
+                        <td className="px-2 sm:px-4 md:px-8 py-3 sm:py-4 md:py-6 whitespace-nowrap">
+                          <div className="text-sm sm:text-base md:text-lg font-bold text-gray-900">
                             {role.name}
                           </div>
                         </td>
-                        <td className="px-8 py-6">
-                          <div className="flex flex-wrap gap-2">
+                        <td className="px-2 sm:px-4 md:px-8 py-3 sm:py-4 md:py-6">
+                          <div className="flex flex-wrap gap-1 sm:gap-2">
                             {(() => {
                               // Extract permissions from nested structure
                               let rolePermissions = [];
@@ -706,7 +706,7 @@ const RolePermission = () => {
                                 return uniqueTypes.map((type) => (
                                   <span
                                     key={type}
-                                    className="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-gradient-to-r from-indigo-100 to-purple-100 text-indigo-800 border border-indigo-200"
+                                    className="inline-flex items-center px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-indigo-100 to-purple-100 text-indigo-800 border border-indigo-200"
                                     title={`Type: ${type}`}
                                   >
                                     {type}
@@ -714,7 +714,7 @@ const RolePermission = () => {
                                 ));
                               } else {
                                 return (
-                                  <span className="text-gray-500 text-sm italic">
+                                  <span className="text-gray-500 text-xs sm:text-sm italic">
                                     No permissions assigned
                                   </span>
                                 );
@@ -723,7 +723,7 @@ const RolePermission = () => {
                           </div>
                         </td>
 
-                        <td className="px-8 py-6 whitespace-nowrap text-sm text-gray-600">
+                        <td className="hidden md:table-cell px-2 sm:px-4 md:px-8 py-3 sm:py-4 md:py-6 whitespace-nowrap text-xs sm:text-sm text-gray-600">
                           {role.createdAt
                             ? new Date(role.createdAt).toLocaleDateString(
                                 "en-US",
@@ -737,7 +737,7 @@ const RolePermission = () => {
                               )
                             : "N/A"}
                         </td>
-                        <td className="px-8 py-6 whitespace-nowrap text-sm text-gray-600">
+                        <td className="hidden lg:table-cell px-2 sm:px-4 md:px-8 py-3 sm:py-4 md:py-6 whitespace-nowrap text-xs sm:text-sm text-gray-600">
                           {role.updatedAt
                             ? new Date(role.updatedAt).toLocaleDateString(
                                 "en-US",
@@ -751,8 +751,8 @@ const RolePermission = () => {
                               )
                             : "N/A"}
                         </td>
-                        <td className="px-8 py-6 whitespace-nowrap text-sm font-medium">
-                          <div className="flex space-x-3">
+                        <td className="px-2 sm:px-4 md:px-8 py-3 sm:py-4 md:py-6 whitespace-nowrap text-xs sm:text-sm font-medium">
+                          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
                             {hasPermission(
                               userPermissions,
                               "Role Permission",
@@ -760,10 +760,10 @@ const RolePermission = () => {
                             ) && (
                               <button
                                 onClick={() => handleEdit(role)}
-                                className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-all duration-200 shadow-md hover:shadow-lg flex items-center gap-2 font-semibold"
+                                className="bg-indigo-600 text-white px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 rounded-lg hover:bg-indigo-700 transition-all duration-200 shadow-md hover:shadow-lg flex items-center justify-center gap-1 sm:gap-2 font-semibold text-xs sm:text-sm"
                               >
                                 <svg
-                                  className="w-4 h-4"
+                                  className="w-3 h-3 sm:w-4 sm:h-4"
                                   fill="none"
                                   stroke="currentColor"
                                   viewBox="0 0 24 24"
@@ -785,10 +785,10 @@ const RolePermission = () => {
                             ) && (
                               <button
                                 onClick={() => handleDelete(role)}
-                                className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-all duration-200 shadow-md hover:shadow-lg flex items-center gap-2 font-semibold"
+                                className="bg-red-600 text-white px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 rounded-lg hover:bg-red-700 transition-all duration-200 shadow-md hover:shadow-lg flex items-center justify-center gap-1 sm:gap-2 font-semibold text-xs sm:text-sm"
                               >
                                 <svg
-                                  className="w-4 h-4"
+                                  className="w-3 h-3 sm:w-4 sm:h-4"
                                   fill="none"
                                   stroke="currentColor"
                                   viewBox="0 0 24 24"
@@ -815,12 +815,12 @@ const RolePermission = () => {
 
           {/* Delete Confirmation Modal */}
           {showDeleteModal && (
-            <div className="fixed inset-0 bg-black bg-opacity-50 overflow-y-auto h-full w-full z-50 flex items-center justify-center p-4">
-              <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md">
-                <div className="p-8 text-center">
-                  <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100 mb-6">
+            <div className="fixed inset-0 bg-black bg-opacity-50 overflow-y-auto h-full w-full z-[9999] flex items-center justify-center p-2 sm:p-4">
+              <div className="relative bg-white rounded-xl sm:rounded-2xl shadow-2xl w-full max-w-md max-h-[95vh] sm:max-h-[90vh] overflow-y-auto">
+                <div className="p-4 sm:p-6 md:p-8 text-center">
+                  <div className="mx-auto flex items-center justify-center h-12 w-12 sm:h-14 sm:w-14 md:h-16 md:w-16 rounded-full bg-red-100 mb-4 sm:mb-5 md:mb-6">
                     <svg
-                      className="h-8 w-8 text-red-600"
+                      className="h-6 w-6 sm:h-7 sm:w-7 md:h-8 md:w-8 text-red-600"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -834,10 +834,10 @@ const RolePermission = () => {
                     </svg>
                   </div>
 
-                  <h3 className="text-2xl font-bold text-gray-900 mb-4">
+                  <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900 mb-3 sm:mb-4">
                     Delete Team Member
                   </h3>
-                  <p className="text-lg text-gray-600 mb-8">
+                  <p className="text-sm sm:text-base md:text-lg text-gray-600 mb-6 sm:mb-7 md:mb-8">
                     Are you sure you want to delete{" "}
                     <span className="font-bold text-indigo-600">
                       {roleToDelete?.name || roleToDelete?.email}
@@ -845,25 +845,25 @@ const RolePermission = () => {
                     ? This action cannot be undone.
                   </p>
 
-                  <div className="flex space-x-4">
+                  <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
                     <button
                       onClick={() => {
                         setShowDeleteModal(false);
                         setRoleToDelete(null);
                       }}
                       disabled={saving}
-                      className="flex-1 px-6 py-3 text-lg font-bold text-gray-800 bg-gray-200 rounded-xl hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 border-2 border-gray-300"
+                      className="flex-1 px-4 sm:px-5 md:px-6 py-2 sm:py-2.5 md:py-3 text-sm sm:text-base md:text-lg font-bold text-gray-800 bg-gray-200 rounded-lg sm:rounded-xl hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 border-2 border-gray-300"
                     >
                       Cancel
                     </button>
                     <button
                       onClick={confirmDelete}
                       disabled={saving}
-                      className="flex-1 px-6 py-3 text-lg font-bold text-white bg-red-600 rounded-xl hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition-all duration-200 border-2 border-red-700"
+                      className="flex-1 px-4 sm:px-5 md:px-6 py-2 sm:py-2.5 md:py-3 text-sm sm:text-base md:text-lg font-bold text-white bg-red-600 rounded-lg sm:rounded-xl hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition-all duration-200 border-2 border-red-700"
                     >
                       {saving && (
                         <svg
-                          className="animate-spin h-5 w-5"
+                          className="animate-spin h-4 w-4 sm:h-5 sm:w-5"
                           fill="none"
                           viewBox="0 0 24 24"
                         >
@@ -893,9 +893,9 @@ const RolePermission = () => {
           {activeTab === "permissions" && (
             <div>
               {/* Permissions Header */}
-              <div className="p-6 border-b border-gray-200 bg-gray-50">
-                <div className="flex justify-between items-center">
-                  <h3 className="text-xl font-bold text-gray-800">
+              <div className="p-4 sm:p-5 md:p-6 border-b border-gray-200 bg-gray-50">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4">
+                  <h3 className="text-lg sm:text-xl font-bold text-gray-800">
                     Permissions Management
                   </h3>
                   {hasPermission(
@@ -913,10 +913,10 @@ const RolePermission = () => {
                         clearMessages();
                         setShowPermissionModal(true);
                       }}
-                      className="bg-green-600 text-white px-6 py-3 rounded-xl hover:bg-green-700 transition-all duration-200 shadow-lg hover:shadow-xl flex items-center gap-2 font-bold"
+                      className="w-full sm:w-auto bg-green-600 text-white px-4 sm:px-5 md:px-6 py-2 sm:py-2.5 md:py-3 rounded-lg sm:rounded-xl hover:bg-green-700 transition-all duration-200 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 font-bold text-sm sm:text-base"
                     >
                       <svg
-                        className="w-5 h-5"
+                        className="w-4 h-4 sm:w-5 sm:h-5"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -935,35 +935,35 @@ const RolePermission = () => {
               </div>
 
               {/* Grouped Permissions Display */}
-              <div className="p-6">
+              <div className="p-4 sm:p-5 md:p-6">
                 {permissions.length > 0 ? (
-                  <div className="space-y-6">
+                  <div className="space-y-4 sm:space-y-5 md:space-y-6">
                     {Object.keys(groupedPermissions).length > 0 ? (
                       Object.entries(groupedPermissions).map(
                         ([type, typePermissions]) => (
                           <div
                             key={type}
-                            className="bg-white rounded-xl border border-gray-200 shadow-sm"
+                            className="bg-white rounded-lg sm:rounded-xl border border-gray-200 shadow-sm"
                           >
-                            <div className="p-4 bg-gradient-to-r from-indigo-50 to-purple-50 border-b border-gray-200">
-                              <h4 className="text-lg font-bold text-indigo-800 capitalize">
+                            <div className="p-3 sm:p-4 bg-gradient-to-r from-indigo-50 to-purple-50 border-b border-gray-200">
+                              <h4 className="text-base sm:text-lg font-bold text-indigo-800 capitalize">
                                 {type} Permissions ({typePermissions.length})
                               </h4>
                             </div>
-                            <div className="p-4">
-                              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                            <div className="p-3 sm:p-4">
+                              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
                                 {typePermissions.map((permission) => (
                                   <div
                                     key={permission._id || permission.id}
-                                    className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200"
+                                    className="flex items-center justify-between p-2 sm:p-3 bg-gray-50 rounded-lg border border-gray-200"
                                   >
-                                    <div className="flex items-center space-x-3">
-                                      <div className="w-3 h-3 bg-indigo-500 rounded-full"></div>
-                                      <div>
-                                        <span className="text-sm font-medium text-gray-800">
+                                    <div className="flex items-center space-x-2 sm:space-x-3 min-w-0">
+                                      <div className="w-2 h-2 sm:w-3 sm:h-3 bg-indigo-500 rounded-full flex-shrink-0"></div>
+                                      <div className="min-w-0">
+                                        <span className="text-xs sm:text-sm font-medium text-gray-800 break-words">
                                           {permission.name}
                                         </span>
-                                        <div className="text-xs text-gray-500">
+                                        <div className="text-xs text-gray-500 truncate">
                                           ID: {permission._id || permission.id}
                                         </div>
                                       </div>
@@ -999,26 +999,26 @@ const RolePermission = () => {
                         )
                       )
                     ) : (
-                      <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
-                        <div className="p-4 bg-gradient-to-r from-indigo-50 to-purple-50 border-b border-gray-200">
-                          <h4 className="text-lg font-bold text-indigo-800">
+                      <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 shadow-sm">
+                        <div className="p-3 sm:p-4 bg-gradient-to-r from-indigo-50 to-purple-50 border-b border-gray-200">
+                          <h4 className="text-base sm:text-lg font-bold text-indigo-800">
                             All Permissions ({permissions.length})
                           </h4>
                         </div>
-                        <div className="p-4">
-                          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div className="p-3 sm:p-4">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
                             {permissions.map((permission) => (
                               <div
                                 key={permission._id || permission.id}
-                                className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200"
+                                className="flex items-center justify-between p-2 sm:p-3 bg-gray-50 rounded-lg border border-gray-200"
                               >
-                                <div className="flex items-center space-x-3">
-                                  <div className="w-3 h-3 bg-indigo-500 rounded-full"></div>
-                                  <div>
-                                    <span className="text-sm font-medium text-gray-800">
+                                <div className="flex items-center space-x-2 sm:space-x-3 min-w-0">
+                                  <div className="w-2 h-2 sm:w-3 sm:h-3 bg-indigo-500 rounded-full flex-shrink-0"></div>
+                                  <div className="min-w-0">
+                                    <span className="text-xs sm:text-sm font-medium text-gray-800 break-words">
                                       {permission.name}
                                     </span>
-                                    <div className="text-xs text-gray-500">
+                                    <div className="text-xs text-gray-500 truncate">
                                       Type: {permission.type || "N/A"} | ID:{" "}
                                       {permission._id || permission.id}
                                     </div>
@@ -1030,11 +1030,11 @@ const RolePermission = () => {
                                       permission._id || permission.id
                                     )
                                   }
-                                  className="text-red-600 hover:text-red-800 p-1"
+                                  className="text-red-600 hover:text-red-800 p-1 flex-shrink-0"
                                   title="Delete permission"
                                 >
                                   <svg
-                                    className="w-4 h-4"
+                                    className="w-3 h-3 sm:w-4 sm:h-4"
                                     fill="none"
                                     stroke="currentColor"
                                     viewBox="0 0 24 24"
@@ -1055,11 +1055,11 @@ const RolePermission = () => {
                     )}
                   </div>
                 ) : (
-                  <div className="text-center py-12">
-                    <div className="text-gray-500 text-lg">
+                  <div className="text-center py-8 sm:py-10 md:py-12">
+                    <div className="text-gray-500 text-base sm:text-lg">
                       No permissions found
                     </div>
-                    <p className="text-gray-400 mt-2">
+                    <p className="text-gray-400 mt-2 text-sm sm:text-base">
                       Create your first permission to get started
                     </p>
                   </div>
@@ -1071,11 +1071,11 @@ const RolePermission = () => {
 
         {/* Add/Edit Modal */}
         {showModal && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 overflow-y-auto h-full w-full z-50 flex items-center justify-center p-4">
-            <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-              <div className="p-8">
-                <div className="flex items-center justify-between mb-8">
-                  <h3 className="text-3xl font-bold text-gray-900">
+          <div className="fixed inset-0 bg-black bg-opacity-50 overflow-y-auto h-full w-full z-[9999] flex items-start sm:items-center justify-center p-2 sm:p-4">
+            <div className="relative bg-white rounded-xl sm:rounded-2xl shadow-2xl w-full max-w-2xl my-4 sm:my-0 max-h-[calc(100vh-2rem)] sm:max-h-[90vh] flex flex-col">
+              <div className="p-4 sm:p-6 md:p-8 flex-shrink-0">
+                <div className="flex items-center justify-between mb-4 sm:mb-6 md:mb-8">
+                  <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900">
                     {editingRole ? "Edit Role" : "Add New Role"}
                   </h3>
                   <button
@@ -1090,7 +1090,7 @@ const RolePermission = () => {
                     className="text-gray-400 hover:text-gray-600 transition-colors"
                   >
                     <svg
-                      className="w-8 h-8"
+                      className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -1104,10 +1104,12 @@ const RolePermission = () => {
                     </svg>
                   </button>
                 </div>
+              </div>
 
-                <div className="space-y-6">
+              <div className="px-4 sm:px-6 md:px-8 pb-4 sm:pb-6 md:pb-8 flex-1 overflow-y-auto">
+                <div className="space-y-4 sm:space-y-5 md:space-y-6">
                   <div>
-                    <label className="block text-lg font-bold text-gray-800 mb-3">
+                    <label className="block text-sm sm:text-base md:text-lg font-bold text-gray-800 mb-2 sm:mb-3">
                       Role Name <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -1116,22 +1118,22 @@ const RolePermission = () => {
                       onChange={(e) =>
                         setFormData({ ...formData, name: e.target.value })
                       }
-                      className="w-full border-2 border-indigo-200 rounded-xl px-4 py-4 text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200"
+                      className="w-full border-2 border-indigo-200 rounded-lg sm:rounded-xl px-3 sm:px-4 py-2 sm:py-3 md:py-4 text-sm sm:text-base md:text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200"
                       placeholder="Enter role name"
                       disabled={formData.name === "super_admin"} // disable if super_admin
                     />
                   </div>
 
                   <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <label className="block text-lg font-bold text-gray-800">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-2 sm:mb-3 gap-2">
+                      <label className="block text-sm sm:text-base md:text-lg font-bold text-gray-800">
                         Permissions
                       </label>
                       {Object.keys(groupedPermissions).length > 0 && (
                         <button
                           type="button"
                           onClick={handleSelectAll}
-                          className="text-sm bg-indigo-100 text-indigo-700 px-3 py-1 rounded-lg hover:bg-indigo-200 transition-colors font-medium"
+                          className="text-xs sm:text-sm bg-indigo-100 text-indigo-700 px-2 sm:px-3 py-1 rounded-lg hover:bg-indigo-200 transition-colors font-medium"
                         >
                           {Array.isArray(formData.permissions) &&
                           formData.permissions.length === permissions.length
@@ -1140,9 +1142,9 @@ const RolePermission = () => {
                         </button>
                       )}
                     </div>
-                    <div className="max-h-80 overflow-y-auto border-2 border-indigo-200 rounded-xl p-4">
+                    <div className="max-h-[40vh] overflow-y-auto border-2 border-indigo-200 rounded-lg sm:rounded-xl p-3 sm:p-4">
                       {Object.keys(groupedPermissions).length > 0 ? (
-                        <div className="space-y-4">
+                        <div className="space-y-3 sm:space-y-4">
                           {Object.entries(groupedPermissions).map(
                             ([type, typePermissions]) => {
                               const typePermissionIds = typePermissions.map(
@@ -1162,10 +1164,10 @@ const RolePermission = () => {
                               return (
                                 <div
                                   key={type}
-                                  className="border border-gray-200 rounded-lg p-3"
+                                  className="border border-gray-200 rounded-lg p-2 sm:p-3"
                                 >
-                                  <div className="flex items-center justify-between mb-2 border-b border-gray-200 pb-2">
-                                    <h5 className="text-sm font-bold text-indigo-800 capitalize">
+                                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-2 border-b border-gray-200 pb-2 gap-2">
+                                    <h5 className="text-xs sm:text-sm font-bold text-indigo-800 capitalize">
                                       {type} Permissions (
                                       {typePermissions.length})
                                     </h5>
@@ -1174,7 +1176,7 @@ const RolePermission = () => {
                                       onClick={() =>
                                         handleSelectAllForType(type)
                                       }
-                                      className={`text-xs px-2 py-1 rounded transition-colors font-medium ${
+                                      className={`text-xs px-2 py-1 rounded transition-colors font-medium whitespace-nowrap ${
                                         allTypeSelected
                                           ? "bg-red-100 text-red-700 hover:bg-red-200"
                                           : "bg-indigo-100 text-indigo-700 hover:bg-indigo-200"
@@ -1185,11 +1187,11 @@ const RolePermission = () => {
                                         : "Select All"}
                                     </button>
                                   </div>
-                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                     {typePermissions.map((permission) => (
                                       <label
                                         key={permission._id || permission.id}
-                                        className="flex items-center p-2 hover:bg-indigo-50 rounded-lg transition-colors"
+                                        className="flex items-center p-1.5 sm:p-2 hover:bg-indigo-50 rounded-lg transition-colors"
                                       >
                                         <input
                                           type="checkbox"
@@ -1206,9 +1208,9 @@ const RolePermission = () => {
                                               permission._id || permission.id
                                             )
                                           }
-                                          className="w-4 h-4 text-indigo-600 border-2 border-indigo-300 rounded focus:ring-indigo-500"
+                                          className="w-3 h-3 sm:w-4 sm:h-4 text-indigo-600 border-2 border-indigo-300 rounded focus:ring-indigo-500 flex-shrink-0"
                                         />
-                                        <span className="ml-2 text-sm font-medium text-gray-700">
+                                        <span className="ml-2 text-xs sm:text-sm font-medium text-gray-700 break-words">
                                           {permission.name}
                                         </span>
                                       </label>
@@ -1232,8 +1234,10 @@ const RolePermission = () => {
                     </div>
                   </div>
                 </div>
+              </div>
 
-                <div className="flex justify-end space-x-4 mt-8">
+              <div className="px-4 sm:px-6 md:px-8 pb-4 sm:pb-6 md:pb-8 border-t border-gray-200 flex-shrink-0">
+                <div className="flex flex-col sm:flex-row justify-end gap-3 sm:gap-4 mt-4">
                   <button
                     onClick={() => {
                       setShowModal(false);
@@ -1244,18 +1248,18 @@ const RolePermission = () => {
                       });
                     }}
                     disabled={saving}
-                    className="px-8 py-4 text-lg font-bold text-gray-800 bg-gray-200 rounded-xl hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 border-2 border-gray-300"
+                    className="px-4 sm:px-6 md:px-8 py-2 sm:py-3 md:py-4 text-sm sm:text-base md:text-lg font-bold text-gray-800 bg-gray-200 rounded-lg sm:rounded-xl hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 border-2 border-gray-300"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleSave}
                     disabled={saving}
-                    className="px-8 py-4 text-lg font-bold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-3 shadow-lg hover:shadow-xl transition-all duration-200 border-2 border-indigo-700"
+                    className="px-4 sm:px-6 md:px-8 py-2 sm:py-3 md:py-4 text-sm sm:text-base md:text-lg font-bold text-white bg-indigo-600 rounded-lg sm:rounded-xl hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 sm:gap-3 shadow-lg hover:shadow-xl transition-all duration-200 border-2 border-indigo-700"
                   >
                     {saving && (
                       <svg
-                        className="animate-spin h-6 w-6"
+                        className="animate-spin h-4 w-4 sm:h-5 sm:w-5 md:h-6 md:w-6"
                         fill="none"
                         viewBox="0 0 24 24"
                       >
@@ -1288,11 +1292,11 @@ const RolePermission = () => {
 
         {/* Permission Creation Modal */}
         {showPermissionModal && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 overflow-y-auto h-full w-full z-50 flex items-center justify-center p-4">
-            <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md">
-              <div className="p-8">
-                <div className="flex items-center justify-between mb-8">
-                  <h3 className="text-2xl font-bold text-gray-900">
+          <div className="fixed inset-0 bg-black bg-opacity-50 overflow-y-auto h-full w-full z-[9999] flex items-center justify-center p-2 sm:p-4">
+            <div className="relative bg-white rounded-xl sm:rounded-2xl shadow-2xl w-full max-w-md max-h-[95vh] sm:max-h-[90vh] overflow-y-auto">
+              <div className="p-4 sm:p-6 md:p-8">
+                <div className="flex items-center justify-between mb-4 sm:mb-6 md:mb-8">
+                  <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900">
                     Create New Permission
                   </h3>
                   <button
@@ -1308,7 +1312,7 @@ const RolePermission = () => {
                     className="text-gray-400 hover:text-gray-600 transition-colors"
                   >
                     <svg
-                      className="w-6 h-6"
+                      className="w-5 h-5 sm:w-6 sm:h-6"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -1323,9 +1327,9 @@ const RolePermission = () => {
                   </button>
                 </div>
 
-                <div className="space-y-6">
+                <div className="space-y-4 sm:space-y-5 md:space-y-6">
                   <div>
-                    <label className="block text-lg font-bold text-gray-800 mb-3">
+                    <label className="block text-sm sm:text-base md:text-lg font-bold text-gray-800 mb-2 sm:mb-3">
                       Permission Name <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -1337,13 +1341,13 @@ const RolePermission = () => {
                           name: e.target.value,
                         })
                       }
-                      className="w-full border-2 border-indigo-200 rounded-xl px-4 py-4 text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200"
+                      className="w-full border-2 border-indigo-200 rounded-lg sm:rounded-xl px-3 sm:px-4 py-2 sm:py-3 md:py-4 text-sm sm:text-base md:text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200"
                       placeholder="e.g., view_customer, banner_add"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-lg font-bold text-gray-800 mb-3">
+                    <label className="block text-sm sm:text-base md:text-lg font-bold text-gray-800 mb-2 sm:mb-3">
                       Permission Type <span className="text-red-500">*</span>
                     </label>
                     <select
@@ -1355,7 +1359,7 @@ const RolePermission = () => {
                           customType: "",
                         })
                       }
-                      className="w-full border-2 border-indigo-200 rounded-xl px-4 py-4 text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200"
+                      className="w-full border-2 border-indigo-200 rounded-lg sm:rounded-xl px-3 sm:px-4 py-2 sm:py-3 md:py-4 text-sm sm:text-base md:text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200"
                     >
                       <option value="">Select permission type</option>
                       {/* Existing types from API */}
@@ -1374,7 +1378,7 @@ const RolePermission = () => {
 
                   {permissionFormData.type === "other" && (
                     <div>
-                      <label className="block text-lg font-bold text-gray-800 mb-3">
+                      <label className="block text-sm sm:text-base md:text-lg font-bold text-gray-800 mb-2 sm:mb-3">
                         Custom Permission Type{" "}
                         <span className="text-red-500">*</span>
                       </label>
@@ -1387,14 +1391,14 @@ const RolePermission = () => {
                             customType: e.target.value,
                           })
                         }
-                        className="w-full border-2 border-indigo-200 rounded-xl px-4 py-4 text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200"
+                        className="w-full border-2 border-indigo-200 rounded-lg sm:rounded-xl px-3 sm:px-4 py-2 sm:py-3 md:py-4 text-sm sm:text-base md:text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200"
                         placeholder="Enter custom permission type (e.g., analytics, notifications)"
                       />
                     </div>
                   )}
                 </div>
 
-                <div className="flex justify-end space-x-4 mt-8">
+                <div className="flex flex-col sm:flex-row justify-end gap-3 sm:gap-4 mt-4 sm:mt-6 md:mt-8">
                   <button
                     onClick={() => {
                       setShowPermissionModal(false);
@@ -1406,18 +1410,18 @@ const RolePermission = () => {
                       });
                     }}
                     disabled={saving}
-                    className="px-6 py-3 text-lg font-bold text-gray-800 bg-gray-200 rounded-xl hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 border-2 border-gray-300"
+                    className="px-4 sm:px-5 md:px-6 py-2 sm:py-2.5 md:py-3 text-sm sm:text-base md:text-lg font-bold text-gray-800 bg-gray-200 rounded-lg sm:rounded-xl hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 border-2 border-gray-300"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleCreatePermission}
                     disabled={saving}
-                    className="px-6 py-3 text-lg font-bold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-3 shadow-lg hover:shadow-xl transition-all duration-200 border-2 border-indigo-700"
+                    className="px-4 sm:px-5 md:px-6 py-2 sm:py-2.5 md:py-3 text-sm sm:text-base md:text-lg font-bold text-white bg-indigo-600 rounded-lg sm:rounded-xl hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 sm:gap-3 shadow-lg hover:shadow-xl transition-all duration-200 border-2 border-indigo-700"
                   >
                     {saving && (
                       <svg
-                        className="animate-spin h-5 w-5"
+                        className="animate-spin h-4 w-4 sm:h-5 sm:w-5"
                         fill="none"
                         viewBox="0 0 24 24"
                       >

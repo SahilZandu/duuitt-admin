@@ -46,9 +46,9 @@ const TwentyFourHourAutoCancel = () => {
   }, []);
 
   if (loading)
-    return <p className="text-center mt-10 text-lg">Loading orders...</p>;
+    return <p className="text-center mt-10 text-sm sm:text-lg">Loading orders...</p>;
   if (error)
-    return <p className="text-center mt-10 text-red-500">Error: {error}</p>;
+    return <p className="text-center mt-10 text-sm sm:text-base text-red-500">Error: {error}</p>;
 
   const filteredOrders = orders.filter((order) => {
     const searchLower = search.toLowerCase();
@@ -69,9 +69,9 @@ const TwentyFourHourAutoCancel = () => {
   const totalPages = Math.ceil(filteredOrders.length / itemsPerPage);
 
   return (
-    <div className="p-6 font-sans bg-gray-50 min-h-screen">
-      <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
-        <h1 className="text-3xl font-semibold text-gray-800">
+    <div className="p-3 sm:p-6 font-sans bg-gray-50 min-h-screen">
+      <div className="flex flex-col md:flex-row justify-between items-center mb-4 sm:mb-6 gap-3 sm:gap-4">
+        <h1 className="text-xl sm:text-2xl md:text-3xl font-semibold text-gray-800">
           🕒 4-Hour Auto Cancel Orders
         </h1>
         <input
@@ -79,12 +79,12 @@ const TwentyFourHourAutoCancel = () => {
           placeholder="🔍 Search by Order ID, Customer, Rider..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="border border-gray-300 rounded-xl p-3 w-full md:w-96 focus:ring-2 focus:ring-green-500 focus:outline-none"
+          className="border border-gray-300 rounded-xl p-2 sm:p-3 w-full md:w-96 text-sm sm:text-base focus:ring-2 focus:ring-green-500 focus:outline-none"
         />
       </div>
 
       <div className="overflow-x-auto bg-white rounded-2xl shadow-lg border border-gray-200">
-        <table className="min-w-full text-sm">
+        <table className="min-w-[800px] w-full text-xs sm:text-sm">
           <thead className="bg-green-600 text-white sticky top-0">
             <tr>
               {[
@@ -98,7 +98,7 @@ const TwentyFourHourAutoCancel = () => {
                 "Created",
                 "Updated",
               ].map((title) => (
-                <th key={title} className="py-3 px-4 text-left font-medium">
+                <th key={title} className="py-2 sm:py-3 px-2 sm:px-4 text-left font-medium text-xs sm:text-sm">
                   {title}
                 </th>
               ))}
@@ -107,7 +107,7 @@ const TwentyFourHourAutoCancel = () => {
           <tbody>
             {currentOrders.length === 0 ? (
               <tr>
-                <td colSpan="9" className="text-center py-10 text-gray-500">
+                <td colSpan="9" className="text-center py-8 sm:py-10 text-gray-500 text-xs sm:text-sm">
                   No matching orders found.
                 </td>
               </tr>
@@ -119,37 +119,37 @@ const TwentyFourHourAutoCancel = () => {
                     idx % 2 === 0 ? "bg-gray-50" : "bg-white"
                   } hover:bg-green-50 transition`}
                 >
-                  <td className="py-3 px-4 font-medium text-gray-700">
+                  <td className="py-2 sm:py-3 px-2 sm:px-4 font-medium text-gray-700 break-all text-[10px] sm:text-xs">
                     {order._id}
                   </td>
-                  <td className="py-3 px-4">
-                    <div className="font-semibold text-gray-800">
+                  <td className="py-2 sm:py-3 px-2 sm:px-4">
+                    <div className="font-semibold text-gray-800 text-xs sm:text-sm">
                       {order.customer?.name || "-"}
                     </div>
-                    <div className="text-xs text-gray-500">
+                    <div className="text-[10px] sm:text-xs text-gray-500">
                       {order.customer?.phone}
                     </div>
                   </td>
-                  <td className="py-3 px-4">
-                    <div className="font-semibold text-gray-800">
+                  <td className="py-2 sm:py-3 px-2 sm:px-4">
+                    <div className="font-semibold text-gray-800 text-xs sm:text-sm">
                       {order.rider?.name || "-"}
                     </div>
-                    <div className="text-xs text-gray-500">
+                    <div className="text-[10px] sm:text-xs text-gray-500">
                       {order.rider?.phone}
                     </div>
                   </td>
-                  <td className="py-3 px-4">
-                    <div className="font-semibold text-gray-800">
+                  <td className="py-2 sm:py-3 px-2 sm:px-4">
+                    <div className="font-semibold text-gray-800 text-xs sm:text-sm">
                       {order.restaurant?.name || "-"}
                     </div>
-                    <div className="text-xs text-gray-500">
+                    <div className="text-[10px] sm:text-xs text-gray-500">
                       {order.restaurant?.phone}
                     </div>
                   </td>
-                  <td className="py-3 px-4 capitalize">{order.order_type}</td>
-                  <td className="py-3 px-4">
+                  <td className="py-2 sm:py-3 px-2 sm:px-4 capitalize text-xs sm:text-sm">{order.order_type}</td>
+                  <td className="py-2 sm:py-3 px-2 sm:px-4">
                     <span
-                      className={`px-3 py-1 text-xs rounded-full font-medium ${
+                      className={`px-2 sm:px-3 py-1 text-[10px] sm:text-xs rounded-full font-medium ${
                         statusColors[order.status?.toLowerCase()] ||
                         "bg-gray-100 text-gray-700 border border-gray-300"
                       }`}
@@ -157,17 +157,17 @@ const TwentyFourHourAutoCancel = () => {
                       {order.status}
                     </span>
                     <br />
-                    <span className="text-xs text-gray-500">
+                    <span className="text-[10px] sm:text-xs text-gray-500">
                       {order.order_cancel_by}
                     </span>
                   </td>
-                  <td className="py-3 px-4 font-semibold text-gray-800">
+                  <td className="py-2 sm:py-3 px-2 sm:px-4 font-semibold text-gray-800 text-xs sm:text-sm">
                     {order.total_amount || "0.00"}
                   </td>
-                  <td className="py-3 px-4 text-gray-600">
+                  <td className="py-2 sm:py-3 px-2 sm:px-4 text-gray-600 text-[10px] sm:text-xs">
                     {formatDate(order.createdAt)}
                   </td>
-                  <td className="py-3 px-4 text-gray-600">
+                  <td className="py-2 sm:py-3 px-2 sm:px-4 text-gray-600 text-[10px] sm:text-xs">
                     {formatDate(order.updatedAt)}
                   </td>
                 </tr>
@@ -179,11 +179,11 @@ const TwentyFourHourAutoCancel = () => {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex justify-end mt-6 gap-2">
+        <div className="flex flex-col sm:flex-row justify-end items-center mt-4 sm:mt-6 gap-2">
           <button
             onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
             disabled={currentPage === 1}
-            className={`px-4 py-2 rounded-lg border text-sm font-medium transition-all duration-200 ${
+            className={`px-3 sm:px-4 py-2 rounded-lg border text-xs sm:text-sm font-medium transition-all duration-200 ${
               currentPage === 1
                 ? "bg-gray-200 text-gray-500 cursor-not-allowed border-gray-300"
                 : "bg-white text-green-600 border-green-500 hover:bg-green-50"
@@ -192,7 +192,7 @@ const TwentyFourHourAutoCancel = () => {
             Previous
           </button>
 
-          <span className="px-3 py-2 text-sm font-medium text-gray-700">
+          <span className="px-2 sm:px-3 py-2 text-xs sm:text-sm font-medium text-gray-700">
             Page {currentPage} of {totalPages}
           </span>
 
@@ -201,7 +201,7 @@ const TwentyFourHourAutoCancel = () => {
               setCurrentPage((prev) => Math.min(prev + 1, totalPages))
             }
             disabled={currentPage === totalPages}
-            className={`px-4 py-2 rounded-lg border text-sm font-medium transition-all duration-200 ${
+            className={`px-3 sm:px-4 py-2 rounded-lg border text-xs sm:text-sm font-medium transition-all duration-200 ${
               currentPage === totalPages
                 ? "bg-gray-200 text-gray-500 cursor-not-allowed border-gray-300"
                 : "bg-white text-green-600 border-green-500 hover:bg-green-50"

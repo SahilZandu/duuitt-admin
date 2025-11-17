@@ -551,13 +551,13 @@ const TeamMember = () => {
           </div>
         )}
 
-        <div className="mt-6 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+        <div className="mt-4 sm:mt-6 bg-white rounded-lg sm:rounded-2xl shadow-lg sm:shadow-xl border border-gray-100 overflow-hidden">
           {/* Header Section */}
-          <div className="p-8 bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 text-white">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+          <div className="p-4 sm:p-6 md:p-8 bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 text-white">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4 md:gap-6">
               <div>
-                <h2 className="text-3xl font-bold mb-2">Team Members</h2>
-                <p className="text-indigo-100 text-lg">
+                <h2 className="text-xl sm:text-2xl md:text-3xl font-bold mb-1 sm:mb-2">Team Members</h2>
+                <p className="text-indigo-100 text-sm sm:text-base md:text-lg">
                   Manage your team members and their roles
                 </p>
               </div>
@@ -581,10 +581,10 @@ const TeamMember = () => {
                     clearMessages();
                     setShowModal(true);
                   }}
-                  className="bg-green-600 text-white px-8 py-4 rounded-xl hover:bg-green-700 transition-all duration-200 shadow-lg hover:shadow-xl flex items-center gap-3 font-bold text-lg border-2 border-green-700"
+                  className="w-full sm:w-auto bg-green-600 text-white px-4 sm:px-6 md:px-8 py-2 sm:py-3 md:py-4 rounded-lg sm:rounded-xl hover:bg-green-700 transition-all duration-200 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 sm:gap-3 font-semibold sm:font-bold text-sm sm:text-base md:text-lg border-2 border-green-700"
                 >
                   <svg
-                    className="w-6 h-6"
+                    className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -603,12 +603,12 @@ const TeamMember = () => {
           </div>
 
           {/* Search and Filter Section */}
-          <div className="p-6 bg-gradient-to-r from-gray-50 to-blue-50">
-            <div className="flex flex-col sm:flex-row gap-6 items-center justify-between">
-              <div className="relative flex-1 max-w-lg">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+          <div className="p-3 sm:p-4 md:p-6 bg-gradient-to-r from-gray-50 to-blue-50">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 md:gap-6 items-stretch sm:items-center justify-between">
+              <div className="relative flex-1 max-w-full sm:max-w-lg">
+                <div className="absolute inset-y-0 left-0 pl-3 sm:pl-4 flex items-center pointer-events-none">
                   <svg
-                    className="h-6 w-6 text-indigo-400"
+                    className="h-4 w-4 sm:h-5 sm:w-5 md:h-6 md:w-6 text-indigo-400"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -623,56 +623,56 @@ const TeamMember = () => {
                 </div>
                 <input
                   type="text"
-                  placeholder="Search team members by name, email, or role..."
+                  placeholder="Search team members..."
                   value={searchTerm}
                   onChange={(e) => {
                     setSearchTerm(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="block w-full pl-12 pr-4 py-4 border-2 border-indigo-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 text-lg shadow-sm"
+                  className="block w-full pl-9 sm:pl-10 md:pl-12 pr-3 sm:pr-4 py-2 sm:py-3 md:py-4 border-2 border-indigo-200 rounded-lg sm:rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 text-xs sm:text-sm md:text-base lg:text-lg shadow-sm"
                 />
               </div>
-              <div className="flex items-center gap-3 bg-white px-4 py-3 rounded-xl shadow-sm border border-indigo-200">
-                <span className="text-sm font-medium text-gray-700">Show:</span>
+              <div className="flex items-center gap-2 sm:gap-3 bg-white px-3 sm:px-4 py-2 sm:py-3 rounded-lg sm:rounded-xl shadow-sm border border-indigo-200">
+                <span className="text-xs sm:text-sm font-medium text-gray-700 whitespace-nowrap">Show:</span>
                 <select
                   value={itemsPerPage}
                   onChange={(e) => handleItemsPerPageChange(e.target.value)}
-                  className="border-2 border-indigo-200 rounded-lg px-8 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-medium"
+                  className="border-2 border-indigo-200 rounded-md sm:rounded-lg px-2 sm:px-4 md:px-6 lg:px-8 py-1 sm:py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-medium text-xs sm:text-sm"
                 >
                   <option value={5}>5</option>
                   <option value={10}>10</option>
                   <option value={25}>25</option>
                   <option value={50}>50</option>
                 </select>
-                <span className="text-sm text-gray-600">per page</span>
+                <span className="text-xs sm:text-sm text-gray-600 whitespace-nowrap hidden sm:inline">per page</span>
               </div>
             </div>
           </div>
 
           {/* Table Section */}
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full hidden md:table">
               <thead className="bg-gradient-to-r from-indigo-50 to-purple-50">
                 <tr>
-                  <th className="px-8 py-6 text-left text-sm font-bold text-indigo-800 uppercase tracking-wider">
+                  <th className="px-4 lg:px-8 py-4 lg:py-6 text-left text-xs lg:text-sm font-bold text-indigo-800 uppercase tracking-wider">
                     Name
                   </th>
-                  <th className="px-8 py-6 text-left text-sm font-bold text-indigo-800 uppercase tracking-wider">
+                  <th className="px-4 lg:px-8 py-4 lg:py-6 text-left text-xs lg:text-sm font-bold text-indigo-800 uppercase tracking-wider hidden xl:table-cell">
                     Email
                   </th>
-                  <th className="px-8 py-6 text-left text-sm font-bold text-indigo-800 uppercase tracking-wider">
+                  <th className="px-4 lg:px-8 py-4 lg:py-6 text-left text-xs lg:text-sm font-bold text-indigo-800 uppercase tracking-wider">
                     Role
                   </th>
-                  <th className="px-8 py-6 text-left text-sm font-bold text-indigo-800 uppercase tracking-wider">
+                  <th className="px-4 lg:px-8 py-4 lg:py-6 text-left text-xs lg:text-sm font-bold text-indigo-800 uppercase tracking-wider hidden lg:table-cell">
                     Phone
                   </th>
-                  <th className="px-8 py-6 text-left text-sm font-bold text-indigo-800 uppercase tracking-wider">
+                  <th className="px-4 lg:px-8 py-4 lg:py-6 text-left text-xs lg:text-sm font-bold text-indigo-800 uppercase tracking-wider">
                     Status
                   </th>
-                  <th className="px-8 py-6 text-left text-sm font-bold text-indigo-800 uppercase tracking-wider">
+                  <th className="px-4 lg:px-8 py-4 lg:py-6 text-left text-xs lg:text-sm font-bold text-indigo-800 uppercase tracking-wider hidden lg:table-cell">
                     Last Login
                   </th>
-                  <th className="px-8 py-6 text-left text-sm font-bold text-indigo-800 uppercase tracking-wider">
+                  <th className="px-4 lg:px-8 py-4 lg:py-6 text-left text-xs lg:text-sm font-bold text-indigo-800 uppercase tracking-wider">
                     Actions
                   </th>
                 </tr>
@@ -680,12 +680,12 @@ const TeamMember = () => {
               <tbody className="bg-white divide-y divide-gray-100">
                 {currentMembers.length === 0 ? (
                   <tr>
-                    <td colSpan="7" className="px-8 py-12 text-center">
-                      <div className="text-gray-500 text-lg">
+                    <td colSpan="7" className="px-4 lg:px-8 py-8 lg:py-12 text-center">
+                      <div className="text-gray-500 text-sm lg:text-lg">
                         {loading ? "Loading team members..." : "No team members found"}
                       </div>
                       {!loading && (
-                        <div className="text-sm text-gray-400 mt-2">
+                        <div className="text-xs lg:text-sm text-gray-400 mt-2">
                           Add your first team member using the "Add New Member" button
                         </div>
                       )}
@@ -699,11 +699,11 @@ const TeamMember = () => {
                       index % 2 === 0 ? "bg-white" : "bg-gray-50"
                     }`}
                   >
-                    <td className="px-8 py-6 whitespace-nowrap">
+                    <td className="px-4 lg:px-8 py-4 lg:py-6 whitespace-nowrap">
                       <div className="flex items-center">
-                        <div className="flex-shrink-0 h-14 w-14">
-                          <div className="h-14 w-14 rounded-full bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg">
-                            <span className="text-lg font-bold text-white">
+                        <div className="flex-shrink-0 h-10 w-10 lg:h-14 lg:w-14">
+                          <div className="h-10 w-10 lg:h-14 lg:w-14 rounded-full bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-md lg:shadow-lg">
+                            <span className="text-sm lg:text-lg font-bold text-white">
                               {member.name
                                 ? member.name
                                     .split(" ")
@@ -713,40 +713,40 @@ const TeamMember = () => {
                             </span>
                           </div>
                         </div>
-                        <div className="ml-6">
-                          <div className="text-lg font-bold text-gray-900">
+                        <div className="ml-3 lg:ml-6">
+                          <div className="text-sm lg:text-lg font-bold text-gray-900">
                             {member.name || member.email || "Unknown"}
                           </div>
-                          <div className="text-sm text-indigo-600 font-medium">
+                          <div className="text-xs lg:text-sm text-indigo-600 font-medium xl:hidden">
                             {member.email}
                           </div>
                         </div>
                       </div>
                     </td>
-                    <td className="px-8 py-6 whitespace-nowrap">
-                      <div className="text-lg font-medium text-gray-900">
+                    <td className="px-4 lg:px-8 py-4 lg:py-6 whitespace-nowrap hidden xl:table-cell">
+                      <div className="text-sm lg:text-lg font-medium text-gray-900">
                         {member.email}
                       </div>
                     </td>
-                    <td className="px-8 py-6 whitespace-nowrap">
-                      <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-bold bg-gradient-to-r from-indigo-100 to-purple-100 text-indigo-800 border border-indigo-200">
+                    <td className="px-4 lg:px-8 py-4 lg:py-6 whitespace-nowrap">
+                      <span className="inline-flex items-center px-2 lg:px-4 py-1 lg:py-2 rounded-full text-xs lg:text-sm font-bold bg-gradient-to-r from-indigo-100 to-purple-100 text-indigo-800 border border-indigo-200">
                         {member.role?.name || member.type || "N/A"}
                       </span>
                     </td>
 
-                    <td className="px-8 py-6 whitespace-nowrap">
-                      <div className="text-lg font-medium text-gray-900">
+                    <td className="px-4 lg:px-8 py-4 lg:py-6 whitespace-nowrap hidden lg:table-cell">
+                      <div className="text-sm lg:text-lg font-medium text-gray-900">
                         {member.phone}
                       </div>
                     </td>
-                    <td className="px-8 py-6 whitespace-nowrap">
+                    <td className="px-4 lg:px-8 py-4 lg:py-6 whitespace-nowrap">
                       {hasPermission(
                         userPermissions,
                         "Team Member",
                         "team_member_change_status"
                       ) && (
                         <span
-                          className={`inline-flex items-center px-4 py-2 rounded-full text-sm font-bold cursor-pointer ${
+                          className={`inline-flex items-center px-2 lg:px-4 py-1 lg:py-2 rounded-full text-xs lg:text-sm font-bold cursor-pointer ${
                             (
                               member.isActive !== undefined
                                 ? member.isActive
@@ -755,10 +755,10 @@ const TeamMember = () => {
                               ? "bg-gradient-to-r from-green-100 to-emerald-100 text-green-800 border border-green-200"
                               : "bg-gradient-to-r from-red-100 to-pink-100 text-red-800 border border-red-200"
                           }`}
-                          onClick={() => handleStatusToggle(member)} // show confirmation modal
+                          onClick={() => handleStatusToggle(member)}
                         >
                           <div
-                            className={`w-2 h-2 rounded-full mr-2 ${
+                            className={`w-1.5 h-1.5 lg:w-2 lg:h-2 rounded-full mr-1.5 lg:mr-2 ${
                               (
                                 member.isActive !== undefined
                                   ? member.isActive
@@ -779,15 +779,15 @@ const TeamMember = () => {
                       )}
                     </td>
 
-                    <td className="px-8 py-6 whitespace-nowrap">
-                      <div className="text-lg font-medium text-gray-900">
+                    <td className="px-4 lg:px-8 py-4 lg:py-6 whitespace-nowrap hidden lg:table-cell">
+                      <div className="text-sm lg:text-lg font-medium text-gray-900">
                         {member.updatedAt
                           ? new Date(member.updatedAt).toLocaleDateString()
                           : "Never"}
                       </div>
                     </td>
-                    <td className="px-8 py-6 whitespace-nowrap text-sm font-medium">
-                      <div className="flex space-x-3">
+                    <td className="px-4 lg:px-8 py-4 lg:py-6 whitespace-nowrap text-xs lg:text-sm font-medium">
+                      <div className="flex space-x-1 lg:space-x-2">
                         {hasPermission(
                           userPermissions,
                           "Team Member",
@@ -795,10 +795,10 @@ const TeamMember = () => {
                         ) && (
                           <button
                             onClick={() => handleEdit(member)}
-                            className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-all duration-200 shadow-md hover:shadow-lg flex items-center gap-2 font-semibold"
+                            className="bg-indigo-600 text-white px-2 lg:px-4 py-1.5 lg:py-2 rounded-md lg:rounded-lg hover:bg-indigo-700 transition-all duration-200 shadow-sm lg:shadow-md hover:shadow-md lg:hover:shadow-lg flex items-center gap-1 lg:gap-2 font-semibold"
                           >
                             <svg
-                              className="w-4 h-4"
+                              className="w-3 h-3 lg:w-4 lg:h-4"
                               fill="none"
                               stroke="currentColor"
                               viewBox="0 0 24 24"
@@ -810,7 +810,7 @@ const TeamMember = () => {
                                 d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
                               />
                             </svg>
-                            Edit
+                            <span className="hidden lg:inline">Edit</span>
                           </button>
                         )}
                         {hasPermission(
@@ -820,10 +820,10 @@ const TeamMember = () => {
                         ) && (
                           <button
                             onClick={() => handleDelete(member)}
-                            className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-all duration-200 shadow-md hover:shadow-lg flex items-center gap-2 font-semibold"
+                            className="bg-red-600 text-white px-2 lg:px-4 py-1.5 lg:py-2 rounded-md lg:rounded-lg hover:bg-red-700 transition-all duration-200 shadow-sm lg:shadow-md hover:shadow-md lg:hover:shadow-lg flex items-center gap-1 lg:gap-2 font-semibold"
                           >
                             <svg
-                              className="w-4 h-4"
+                              className="w-3 h-3 lg:w-4 lg:h-4"
                               fill="none"
                               stroke="currentColor"
                               viewBox="0 0 24 24"
@@ -835,7 +835,7 @@ const TeamMember = () => {
                                 d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
                               />
                             </svg>
-                            Delete
+                            <span className="hidden lg:inline">Delete</span>
                           </button>
                         )}
                       </div>
@@ -845,28 +845,189 @@ const TeamMember = () => {
                 )}
               </tbody>
             </table>
+
+            {/* Mobile Card View */}
+            <div className="md:hidden space-y-3 p-3">
+              {currentMembers.length === 0 ? (
+                <div className="bg-white rounded-lg p-6 text-center">
+                  <div className="text-gray-500 text-sm">
+                    {loading ? "Loading team members..." : "No team members found"}
+                  </div>
+                  {!loading && (
+                    <div className="text-xs text-gray-400 mt-2">
+                      Add your first team member using the "Add New Member" button
+                    </div>
+                  )}
+                </div>
+              ) : (
+                currentMembers.map((member) => (
+                  <div
+                    key={member._id || member.id}
+                    className="bg-white rounded-lg shadow-md border border-indigo-100 p-4 space-y-3"
+                  >
+                    {/* Member Header */}
+                    <div className="flex items-center gap-3 pb-3 border-b border-gray-200">
+                      <div className="flex-shrink-0 h-12 w-12">
+                        <div className="h-12 w-12 rounded-full bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-md">
+                          <span className="text-sm font-bold text-white">
+                            {member.name
+                              ? member.name
+                                  .split(" ")
+                                  .map((n) => n[0])
+                                  .join("")
+                              : "U"}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-bold text-gray-900 truncate">
+                          {member.name || member.email || "Unknown"}
+                        </div>
+                        <div className="text-xs text-indigo-600 font-medium truncate">
+                          {member.email}
+                        </div>
+                      </div>
+                      {hasPermission(
+                        userPermissions,
+                        "Team Member",
+                        "team_member_change_status"
+                      ) && (
+                        <span
+                          className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-bold cursor-pointer flex-shrink-0 ${
+                            (
+                              member.isActive !== undefined
+                                ? member.isActive
+                                : member.status === "active"
+                            )
+                              ? "bg-gradient-to-r from-green-100 to-emerald-100 text-green-800 border border-green-200"
+                              : "bg-gradient-to-r from-red-100 to-pink-100 text-red-800 border border-red-200"
+                          }`}
+                          onClick={() => handleStatusToggle(member)}
+                        >
+                          <div
+                            className={`w-1.5 h-1.5 rounded-full mr-1.5 ${
+                              (
+                                member.isActive !== undefined
+                                  ? member.isActive
+                                  : member.status === "active"
+                              )
+                                ? "bg-green-500"
+                                : "bg-red-500"
+                            }`}
+                          ></div>
+                          {(
+                            member.isActive !== undefined
+                              ? member.isActive
+                              : member.status === "active"
+                          )
+                            ? "Active"
+                            : "Inactive"}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Member Details */}
+                    <div className="grid grid-cols-2 gap-3 text-xs">
+                      <div>
+                        <div className="text-gray-500 font-medium mb-1">Role</div>
+                        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-indigo-100 to-purple-100 text-indigo-800 border border-indigo-200">
+                          {member.role?.name || member.type || "N/A"}
+                        </span>
+                      </div>
+                      <div>
+                        <div className="text-gray-500 font-medium mb-1">Phone</div>
+                        <div className="text-gray-900 font-medium">{member.phone || "N/A"}</div>
+                      </div>
+                      <div className="col-span-2">
+                        <div className="text-gray-500 font-medium mb-1">Last Login</div>
+                        <div className="text-gray-900 font-medium">
+                          {member.updatedAt
+                            ? new Date(member.updatedAt).toLocaleDateString()
+                            : "Never"}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="flex gap-2 pt-3 border-t border-gray-200">
+                      {hasPermission(
+                        userPermissions,
+                        "Team Member",
+                        "team_member_update"
+                      ) && (
+                        <button
+                          onClick={() => handleEdit(member)}
+                          className="flex-1 bg-indigo-600 text-white px-3 py-2 rounded-lg hover:bg-indigo-700 transition-all duration-200 shadow-md hover:shadow-lg flex items-center justify-center gap-2 font-semibold text-xs"
+                        >
+                          <svg
+                            className="w-3 h-3"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                            />
+                          </svg>
+                          Edit
+                        </button>
+                      )}
+                      {hasPermission(
+                        userPermissions,
+                        "Team Member",
+                        "team_member_delete"
+                      ) && (
+                        <button
+                          onClick={() => handleDelete(member)}
+                          className="flex-1 bg-red-600 text-white px-3 py-2 rounded-lg hover:bg-red-700 transition-all duration-200 shadow-md hover:shadow-lg flex items-center justify-center gap-2 font-semibold text-xs"
+                        >
+                          <svg
+                            className="w-3 h-3"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                            />
+                          </svg>
+                          Delete
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
 
           {/* Pagination Section */}
           {totalPages > 1 && (
-            <div className="px-8 py-6 bg-gradient-to-r from-indigo-50 to-purple-50 border-t border-indigo-200">
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
-                <div className="text-lg font-medium text-indigo-800">
-                  Showing {startIndex + 1} to{" "}
-                  {Math.min(endIndex, filteredMembers.length)} of{" "}
+            <div className="px-3 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-5 md:py-6 bg-gradient-to-r from-indigo-50 to-purple-50 border-t border-indigo-200">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 md:gap-6">
+                <div className="text-xs sm:text-sm md:text-base lg:text-lg font-medium text-indigo-800">
+                  Showing {((currentPage - 1) * itemsPerPage) + 1} to{" "}
+                  {Math.min(currentPage * itemsPerPage, filteredMembers.length)} of{" "}
                   {filteredMembers.length} results
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1 sm:gap-2 md:gap-3">
                   <button
                     onClick={() => handlePageChange(currentPage - 1)}
                     disabled={currentPage === 1}
-                    className="px-6 py-3 text-lg font-bold text-indigo-700 bg-white border-2 border-indigo-300 rounded-xl hover:bg-indigo-50 hover:border-indigo-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-sm hover:shadow-md"
+                    className="px-3 sm:px-4 md:px-6 py-1.5 sm:py-2 md:py-3 text-xs sm:text-sm md:text-base lg:text-lg font-bold text-indigo-700 bg-white border-2 border-indigo-300 rounded-lg sm:rounded-xl hover:bg-indigo-50 hover:border-indigo-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-sm hover:shadow-md"
                   >
-                    Previous
+                    <span className="hidden sm:inline">Previous</span>
+                    <span className="sm:hidden">Prev</span>
                   </button>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1 sm:gap-2">
                     {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
                       let pageNum;
                       if (totalPages <= 5) {
@@ -883,9 +1044,9 @@ const TeamMember = () => {
                         <button
                           key={pageNum}
                           onClick={() => handlePageChange(pageNum)}
-                          className={`px-4 py-3 text-lg font-bold rounded-xl transition-all duration-200 ${
+                          className={`px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 md:py-3 text-xs sm:text-sm md:text-base lg:text-lg font-bold rounded-lg sm:rounded-xl transition-all duration-200 ${
                             currentPage === pageNum
-                              ? "bg-indigo-600 text-white shadow-lg"
+                              ? "bg-indigo-600 text-white shadow-md lg:shadow-lg"
                               : "text-indigo-700 bg-white border-2 border-indigo-300 hover:bg-indigo-50 hover:border-indigo-400 shadow-sm hover:shadow-md"
                           }`}
                         >
@@ -898,7 +1059,7 @@ const TeamMember = () => {
                   <button
                     onClick={() => handlePageChange(currentPage + 1)}
                     disabled={currentPage === totalPages}
-                    className="px-6 py-3 text-lg font-bold text-indigo-700 bg-white border-2 border-indigo-300 rounded-xl hover:bg-indigo-50 hover:border-indigo-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-sm hover:shadow-md"
+                    className="px-3 sm:px-4 md:px-6 py-1.5 sm:py-2 md:py-3 text-xs sm:text-sm md:text-base lg:text-lg font-bold text-indigo-700 bg-white border-2 border-indigo-300 rounded-lg sm:rounded-xl hover:bg-indigo-50 hover:border-indigo-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-sm hover:shadow-md"
                   >
                     Next
                   </button>
@@ -910,11 +1071,11 @@ const TeamMember = () => {
 
         {/* Add/Edit Modal */}
         {showModal && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 overflow-y-auto h-full w-full z-50 flex items-center justify-center p-4">
-            <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-              <div className="p-8">
-                <div className="flex items-center justify-between mb-8">
-                  <h3 className="text-3xl font-bold text-gray-900">
+          <div className="fixed inset-0 bg-black bg-opacity-50 overflow-y-auto h-full w-full z-[9999] flex items-start sm:items-center justify-center p-2 sm:p-4">
+            <div className="relative bg-white rounded-lg sm:rounded-xl md:rounded-2xl shadow-xl sm:shadow-2xl w-full max-w-2xl max-h-[95vh] sm:max-h-[90vh] overflow-y-auto my-4 sm:my-0">
+              <div className="p-4 sm:p-6 md:p-8">
+                <div className="flex items-center justify-between mb-4 sm:mb-6 md:mb-8">
+                  <h3 className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold text-gray-900">
                     {editingMember ? "Edit Team Member" : "Add New Team Member"}
                   </h3>
                   <button
@@ -929,10 +1090,10 @@ const TeamMember = () => {
                         role: "",
                       });
                     }}
-                    className="text-gray-400 hover:text-gray-600 transition-colors"
+                    className="text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
                   >
                     <svg
-                      className="w-8 h-8"
+                      className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -947,9 +1108,9 @@ const TeamMember = () => {
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 md:gap-6">
                   <div>
-                    <label className="block text-lg font-bold text-gray-800 mb-3">
+                    <label className="block text-sm sm:text-base md:text-lg font-bold text-gray-800 mb-2 sm:mb-3">
                       Full Name <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -961,7 +1122,7 @@ const TeamMember = () => {
                           setFormErrors({ ...formErrors, name: "" });
                         }
                       }}
-                      className={`w-full border-2 rounded-xl px-4 py-4 text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 ${
+                      className={`w-full border-2 rounded-lg sm:rounded-xl px-3 sm:px-4 py-2 sm:py-3 md:py-4 text-sm sm:text-base md:text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 ${
                         formErrors.name
                           ? "border-red-500 bg-red-50"
                           : "border-indigo-200"
@@ -969,14 +1130,14 @@ const TeamMember = () => {
                       placeholder="Enter full name"
                     />
                     {formErrors.name && (
-                      <p className="mt-2 text-sm text-red-600 font-medium">
+                      <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-red-600 font-medium">
                         {formErrors.name}
                       </p>
                     )}
                   </div>
 
                   <div>
-                    <label className="block text-lg font-bold text-gray-800 mb-3">
+                    <label className="block text-sm sm:text-base md:text-lg font-bold text-gray-800 mb-2 sm:mb-3">
                       Email <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -988,7 +1149,7 @@ const TeamMember = () => {
                           setFormErrors({ ...formErrors, email: "" });
                         }
                       }}
-                      className={`w-full border-2 rounded-xl px-4 py-4 text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 ${
+                      className={`w-full border-2 rounded-lg sm:rounded-xl px-3 sm:px-4 py-2 sm:py-3 md:py-4 text-sm sm:text-base md:text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 ${
                         formErrors.email
                           ? "border-red-500 bg-red-50"
                           : "border-indigo-200"
@@ -996,14 +1157,14 @@ const TeamMember = () => {
                       placeholder="Enter email address"
                     />
                     {formErrors.email && (
-                      <p className="mt-2 text-sm text-red-600 font-medium">
+                      <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-red-600 font-medium">
                         {formErrors.email}
                       </p>
                     )}
                   </div>
 
                   <div>
-                    <label className="block text-lg font-bold text-gray-800 mb-3">
+                    <label className="block text-sm sm:text-base md:text-lg font-bold text-gray-800 mb-2 sm:mb-3">
                       Role <span className="text-red-500">*</span>
                     </label>
                     <select
@@ -1014,7 +1175,7 @@ const TeamMember = () => {
                           setFormErrors({ ...formErrors, role: "" });
                         }
                       }}
-                      className={`w-full border-2 rounded-xl px-4 py-4 text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 ${
+                      className={`w-full border-2 rounded-lg sm:rounded-xl px-3 sm:px-4 py-2 sm:py-3 md:py-4 text-sm sm:text-base md:text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 ${
                         formErrors.role
                           ? "border-red-500 bg-red-50"
                           : "border-indigo-200"
@@ -1028,14 +1189,14 @@ const TeamMember = () => {
                       ))}
                     </select>
                     {formErrors.role && (
-                      <p className="mt-2 text-sm text-red-600 font-medium">
+                      <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-red-600 font-medium">
                         {formErrors.role}
                       </p>
                     )}
                   </div>
 
                   <div>
-                    <label className="block text-lg font-bold text-gray-800 mb-3">
+                    <label className="block text-sm sm:text-base md:text-lg font-bold text-gray-800 mb-2 sm:mb-3">
                       Phone Number <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -1050,7 +1211,7 @@ const TeamMember = () => {
                           setFormErrors({ ...formErrors, phone: "" });
                         }
                       }}
-                      className={`w-full border-2 rounded-xl px-4 py-4 text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 ${
+                      className={`w-full border-2 rounded-lg sm:rounded-xl px-3 sm:px-4 py-2 sm:py-3 md:py-4 text-sm sm:text-base md:text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 ${
                         formErrors.phone
                           ? "border-red-500 bg-red-50"
                           : "border-indigo-200"
@@ -1059,7 +1220,7 @@ const TeamMember = () => {
                       maxLength="10"
                     />
                     {formErrors.phone && (
-                      <p className="mt-2 text-sm text-red-600 font-medium">
+                      <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-red-600 font-medium">
                         {formErrors.phone}
                       </p>
                     )}
@@ -1067,7 +1228,7 @@ const TeamMember = () => {
 
                   {!editingMember && (
                      <div>
-                     <label className="block text-lg font-bold text-gray-800 mb-3">
+                     <label className="block text-sm sm:text-base md:text-lg font-bold text-gray-800 mb-2 sm:mb-3">
                        New Password (Optional)
                      </label>
                      <div className="relative">
@@ -1083,7 +1244,7 @@ const TeamMember = () => {
                              setFormErrors({ ...formErrors, password: "" });
                            }
                          }}
-                         className={`w-full border-2 rounded-xl px-4 py-4 pr-12 text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 ${
+                         className={`w-full border-2 rounded-lg sm:rounded-xl px-3 sm:px-4 py-2 sm:py-3 md:py-4 pr-10 sm:pr-12 text-sm sm:text-base md:text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 ${
                            formErrors.password
                              ? "border-red-500 bg-red-50"
                              : "border-indigo-200"
@@ -1093,14 +1254,14 @@ const TeamMember = () => {
                        <button
                          type="button"
                          onClick={() => setShowNewPassword(!showNewPassword)}
-                         className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-700 hover:text-indigo-600 transition-colors"
+                         className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 text-gray-700 hover:text-indigo-600 transition-colors"
                          aria-label={showNewPassword ? "Hide password" : "Show password"}
                        >
-                         {showNewPassword ? <FiEyeOff size={22} /> : <FiEye size={22} />}
+                         {showNewPassword ? <FiEyeOff size={18} className="sm:w-5 sm:h-5" /> : <FiEye size={18} className="sm:w-5 sm:h-5" />}
                        </button>
                      </div>
                      {formErrors.password && (
-                       <p className="mt-2 text-sm text-red-600 font-medium">
+                       <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-red-600 font-medium">
                          {formErrors.password}
                        </p>
                      )}
@@ -1109,7 +1270,7 @@ const TeamMember = () => {
 
                   {editingMember && loggedInUser.type === "super_admin" ? (
                     <div>
-                    <label className="block text-lg font-bold text-gray-800 mb-3">
+                    <label className="block text-sm sm:text-base md:text-lg font-bold text-gray-800 mb-2 sm:mb-3">
                       New Password (Optional)
                     </label>
                     <div className="relative">
@@ -1125,7 +1286,7 @@ const TeamMember = () => {
                             setFormErrors({ ...formErrors, password: "" });
                           }
                         }}
-                        className={`w-full border-2 rounded-xl px-4 py-4 pr-12 text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 ${
+                        className={`w-full border-2 rounded-lg sm:rounded-xl px-3 sm:px-4 py-2 sm:py-3 md:py-4 pr-10 sm:pr-12 text-sm sm:text-base md:text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 ${
                           formErrors.password
                             ? "border-red-500 bg-red-50"
                             : "border-indigo-200"
@@ -1135,14 +1296,14 @@ const TeamMember = () => {
                       <button
                         type="button"
                         onClick={() => setShowNewPassword(!showNewPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-800 hover:text-indigo-600 transition-colors z-10"
+                        className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 text-gray-800 hover:text-indigo-600 transition-colors z-10"
                         aria-label={showNewPassword ? "Hide password" : "Show password"}
                       >
-                        {showNewPassword ? <FiEyeOff size={22} className="stroke-current" /> : <FiEye size={22} className="stroke-current" />}
+                        {showNewPassword ? <FiEyeOff size={18} className="sm:w-5 sm:h-5 stroke-current" /> : <FiEye size={18} className="sm:w-5 sm:h-5 stroke-current" />}
                       </button>
                     </div>
                     {formErrors.password && (
-                      <p className="mt-2 text-sm text-red-600 font-medium">
+                      <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-red-600 font-medium">
                         {formErrors.password}
                       </p>
                     )}
@@ -1150,7 +1311,7 @@ const TeamMember = () => {
                   ) : null}
                 </div>
 
-                <div className="flex justify-end space-x-4 mt-8">
+                <div className="flex flex-col sm:flex-row justify-end gap-2 sm:gap-3 md:gap-4 mt-4 sm:mt-6 md:mt-8">
                   <button
                     onClick={() => {
                       setShowModal(false);
@@ -1166,18 +1327,18 @@ const TeamMember = () => {
                       setShowNewPassword(false);
                     }}
                     disabled={saving}
-                    className="px-8 py-4 text-lg font-bold text-gray-800 bg-gray-200 rounded-xl hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 border-2 border-gray-300"
+                    className="w-full sm:w-auto px-4 sm:px-6 md:px-8 py-2 sm:py-3 md:py-4 text-sm sm:text-base md:text-lg font-bold text-gray-800 bg-gray-200 rounded-lg sm:rounded-xl hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 border-2 border-gray-300"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleSave}
                     disabled={saving}
-                    className="px-8 py-4 text-lg font-bold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-3 shadow-lg hover:shadow-xl transition-all duration-200 border-2 border-indigo-700"
+                    className="w-full sm:w-auto px-4 sm:px-6 md:px-8 py-2 sm:py-3 md:py-4 text-sm sm:text-base md:text-lg font-bold text-white bg-indigo-600 rounded-lg sm:rounded-xl hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 sm:gap-3 shadow-lg hover:shadow-xl transition-all duration-200 border-2 border-indigo-700"
                   >
                     {saving && (
                       <svg
-                        className="animate-spin h-6 w-6"
+                        className="animate-spin h-4 w-4 sm:h-5 sm:w-5 md:h-6 md:w-6"
                         fill="none"
                         viewBox="0 0 24 24"
                       >

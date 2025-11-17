@@ -59,12 +59,12 @@ function geoJsonToLeafletCoords(coords) {
 
 function LocationSelector({ selectedState, selectedDistrict, onStateChange, onDistrictChange, availableStates, availableDistricts, isLoading, }) {
   return (
-    <div className="mb-4 p-4 bg-blue-50 border rounded-lg">
-      <h4 className="font-medium text-gray-700 mb-3">Location Selection</h4>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="mb-4 p-3 sm:p-4 bg-blue-50 border rounded-lg">
+      <h4 className="font-medium text-gray-700 mb-3 text-sm sm:text-base">Location Selection</h4>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-600 mb-1">Select State</label>
-          <select value={selectedState} onChange={(e) => onStateChange(e.target.value)} disabled={isLoading} className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          <label className="block text-xs sm:text-sm font-medium text-gray-600 mb-1">Select State</label>
+          <select value={selectedState} onChange={(e) => onStateChange(e.target.value)} disabled={isLoading} className="w-full px-2 sm:px-3 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm">
             <option value="">Choose a state...</option>
             {availableStates.map((state) => (
               <option key={state} value={state}>{state}</option>
@@ -72,8 +72,8 @@ function LocationSelector({ selectedState, selectedDistrict, onStateChange, onDi
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-600 mb-1">Select District</label>
-          <select value={selectedDistrict} onChange={(e) => onDistrictChange(e.target.value)} disabled={!selectedState || isLoading} className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100">
+          <label className="block text-xs sm:text-sm font-medium text-gray-600 mb-1">Select District</label>
+          <select value={selectedDistrict} onChange={(e) => onDistrictChange(e.target.value)} disabled={!selectedState || isLoading} className="w-full px-2 sm:px-3 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100 text-sm">
             <option value="">Choose a district...</option>
             {availableDistricts.map((district) => (
               <option key={district} value={district}>{district}</option>
@@ -82,8 +82,8 @@ function LocationSelector({ selectedState, selectedDistrict, onStateChange, onDi
         </div>
       </div>
       {isLoading && (
-        <div className="mt-2 text-sm text-blue-600 flex items-center">
-          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600 mr-2"></div>
+        <div className="mt-2 text-xs sm:text-sm text-blue-600 flex items-center">
+          <div className="animate-spin rounded-full h-3 w-3 sm:h-4 sm:w-4 border-b-2 border-blue-600 mr-2"></div>
           Loading boundary data...
         </div>
       )}
@@ -219,7 +219,8 @@ function MapFeatures({ polygon, mapCenter, mapZoom }) {
   const map = useMap();
   useEffect(() => {
     if (polygon.length > 0) {
-      map.fitBounds(polygon, { padding: [50, 50], maxZoom: 15 });
+      const isMobile = window.innerWidth < 640;
+      map.fitBounds(polygon, { padding: isMobile ? [20, 20] : [50, 50], maxZoom: 15 });
     } else if (mapCenter) {
       map.setView(mapCenter, mapZoom || 10);
     }
@@ -623,48 +624,48 @@ export default function MapPolygonEditor({ form, setForm, polygons }) {
   return (
     <div>
       <LocationSelector selectedState={selectedState} selectedDistrict={selectedDistrict} onStateChange={handleStateChange} onDistrictChange={handleDistrictChange} availableStates={availableStates} availableDistricts={availableDistricts} isLoading={isLoading} />
-      <div className="mb-4 p-4 bg-gray-50 border rounded-lg">
-        <div className="flex items-center justify-between mb-2">
-          <h4 className="font-medium text-gray-700">Boundary Level</h4>
-          <div className="flex items-center gap-3">
-            <label className="flex items-center gap-2 text-sm font-semibold">
-              <input type="checkbox" checked={autoCreateMode} onChange={() => setAutoCreateMode(!autoCreateMode)} className="w-4 h-4" />
+      <div className="mb-4 p-3 sm:p-4 bg-gray-50 border rounded-lg">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-2 gap-3">
+          <h4 className="font-medium text-gray-700 text-sm sm:text-base">Boundary Level</h4>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
+            <label className="flex items-center gap-2 text-xs sm:text-sm font-semibold">
+              <input type="checkbox" checked={autoCreateMode} onChange={() => setAutoCreateMode(!autoCreateMode)} className="w-3 h-3 sm:w-4 sm:h-4" />
               <span className={autoCreateMode ? "text-green-600" : "text-gray-600"}>{autoCreateMode ? "Auto" : "Manual"} Mode</span>
             </label>
-            <div className="flex items-center gap-2 text-sm">
+            <div className="flex items-center gap-2 text-xs sm:text-sm">
               <span className="text-gray-600">Level:</span>
-              <select value={selectedBoundaryType} onChange={(e) => setSelectedBoundaryType(e.target.value)} className="px-3 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-blue-500">
+              <select value={selectedBoundaryType} onChange={(e) => setSelectedBoundaryType(e.target.value)} className="px-2 sm:px-3 py-1 border border-gray-300 rounded text-xs sm:text-sm focus:ring-2 focus:ring-blue-500">
                 <option value="state">State Level</option>
                 <option value="district" disabled={!selectedState}>District Level</option>
               </select>
             </div>
-            <button onClick={applySelectedBoundary} disabled={(selectedBoundaryType === "state" && !selectedState) || (selectedBoundaryType === "district" && !selectedDistrict)} className="px-3 py-2 bg-blue-100 text-blue-700 rounded hover:bg-blue-200 disabled:opacity-50 text-sm">Use selected boundary</button>
+            <button onClick={applySelectedBoundary} disabled={(selectedBoundaryType === "state" && !selectedState) || (selectedBoundaryType === "district" && !selectedDistrict)} className="px-2 sm:px-3 py-1 sm:py-2 bg-blue-100 text-blue-700 rounded hover:bg-blue-200 disabled:opacity-50 text-xs sm:text-sm whitespace-nowrap w-full sm:w-auto">Use selected boundary</button>
           </div>
         </div>
-        <p className="text-xs text-gray-500">Use selected boundary will auto-create polygon for chosen State/District. For Sub-district, click a highlighted area on the map.</p>
-        <div className="mt-3 flex flex-wrap gap-2 text-sm">
-          <button onClick={autoNameFromSelection} className="px-3 py-2 border rounded hover:bg-gray-50">Auto name from selection</button>
-          <button onClick={autoNameFromLocation} className="px-3 py-2 border rounded hover:bg-gray-50">Auto name from location</button>
-          <button onClick={() => setForm({ ...form, name: "" })} className="px-3 py-2 border rounded hover:bg-gray-50">Reset name</button>
-          <button onClick={() => { pushHistory(); handleReset(); }} className="px-3 py-2 border rounded hover:bg-gray-50">Reset polygon</button>
-          <button onClick={undo} className="px-3 py-2 border rounded hover:bg-gray-50">Undo</button>
+        <p className="text-[10px] sm:text-xs text-gray-500">Use selected boundary will auto-create polygon for chosen State/District. For Sub-district, click a highlighted area on the map.</p>
+        <div className="mt-3 flex flex-wrap gap-2 text-xs sm:text-sm">
+          <button onClick={autoNameFromSelection} className="px-2 sm:px-3 py-1 sm:py-2 border rounded hover:bg-gray-50">Auto name from selection</button>
+          <button onClick={autoNameFromLocation} className="px-2 sm:px-3 py-1 sm:py-2 border rounded hover:bg-gray-50">Auto name from location</button>
+          <button onClick={() => setForm({ ...form, name: "" })} className="px-2 sm:px-3 py-1 sm:py-2 border rounded hover:bg-gray-50">Reset name</button>
+          <button onClick={() => { pushHistory(); handleReset(); }} className="px-2 sm:px-3 py-1 sm:py-2 border rounded hover:bg-gray-50">Reset polygon</button>
+          <button onClick={undo} className="px-2 sm:px-3 py-1 sm:py-2 border rounded hover:bg-gray-50">Undo</button>
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs sm:text-sm">
           <span className="text-gray-600">Shapes:</span>
-          <input type="number" min={1} max={50} value={shapeSizeKm} onChange={(e) => setShapeSizeKm(Math.max(1, Number(e.target.value) || 1))} className="w-20 px-2 py-1 border rounded" />
+          <input type="number" min={1} max={50} value={shapeSizeKm} onChange={(e) => setShapeSizeKm(Math.max(1, Number(e.target.value) || 1))} className="w-16 sm:w-20 px-2 py-1 border rounded text-xs sm:text-sm" />
           <span className="text-gray-500">km size</span>
-          <button onClick={() => setActiveShapeTool("triangle") || buildTriangle()} className={`px-3 py-1 border rounded hover:bg-gray-50 ${activeShapeTool==="triangle"?"bg-gray-100":""}`}>Triangle</button>
-          <button onClick={() => setActiveShapeTool("rectangle") || buildRectangle()} className={`px-3 py-1 border rounded hover:bg-gray-50 ${activeShapeTool==="rectangle"?"bg-gray-100":""}`}>Rectangle</button>
-          <button onClick={() => setActiveShapeTool("circle") || buildCircle()} className={`px-3 py-1 border rounded hover:bg-gray-50 ${activeShapeTool==="circle"?"bg-gray-100":""}`}>Circle</button>
-          <button onClick={() => setActiveShapeTool("hexagon") || buildHexagon()} className={`px-3 py-1 border rounded hover:bg-gray-50 ${activeShapeTool==="hexagon"?"bg-gray-100":""}`}>Hexagon</button>
-          <label className="ml-2 inline-flex items-center gap-1"><input type="checkbox" checked={appendShapes} onChange={(e) => setAppendShapes(e.target.checked)} /> Append</label>
-          <label className="ml-4 inline-flex items-center gap-1"><input type="checkbox" checked={eraseMode} onChange={(e) => setEraseMode(e.target.checked)} /> Erase points</label>
-          <label className="ml-2 inline-flex items-center gap-1"><input type="checkbox" checked={moveMode} onChange={(e) => setMoveMode(e.target.checked)} /> Move polygon</label>
+          <button onClick={() => setActiveShapeTool("triangle") || buildTriangle()} className={`px-2 sm:px-3 py-1 border rounded hover:bg-gray-50 text-xs sm:text-sm ${activeShapeTool==="triangle"?"bg-gray-100":""}`}>Triangle</button>
+          <button onClick={() => setActiveShapeTool("rectangle") || buildRectangle()} className={`px-2 sm:px-3 py-1 border rounded hover:bg-gray-50 text-xs sm:text-sm ${activeShapeTool==="rectangle"?"bg-gray-100":""}`}>Rectangle</button>
+          <button onClick={() => setActiveShapeTool("circle") || buildCircle()} className={`px-2 sm:px-3 py-1 border rounded hover:bg-gray-50 text-xs sm:text-sm ${activeShapeTool==="circle"?"bg-gray-100":""}`}>Circle</button>
+          <button onClick={() => setActiveShapeTool("hexagon") || buildHexagon()} className={`px-2 sm:px-3 py-1 border rounded hover:bg-gray-50 text-xs sm:text-sm ${activeShapeTool==="hexagon"?"bg-gray-100":""}`}>Hexagon</button>
+          <label className="ml-0 sm:ml-2 inline-flex items-center gap-1 text-xs sm:text-sm"><input type="checkbox" checked={appendShapes} onChange={(e) => setAppendShapes(e.target.checked)} className="w-3 h-3 sm:w-4 sm:h-4" /> Append</label>
+          <label className="ml-0 sm:ml-2 sm:ml-4 inline-flex items-center gap-1 text-xs sm:text-sm"><input type="checkbox" checked={eraseMode} onChange={(e) => setEraseMode(e.target.checked)} className="w-3 h-3 sm:w-4 sm:h-4" /> Erase points</label>
+          <label className="ml-0 sm:ml-2 inline-flex items-center gap-1 text-xs sm:text-sm"><input type="checkbox" checked={moveMode} onChange={(e) => setMoveMode(e.target.checked)} className="w-3 h-3 sm:w-4 sm:h-4" /> Move polygon</label>
           {/* <label className="ml-2 inline-flex items-center gap-1"><input type="checkbox" checked={cutAreaMode} onChange={(e) => setCutAreaMode(e.target.checked)} /> Cut area (circle)</label> */}
         </div>
       </div>
 
-      <div className="h-[600px] w-full border rounded overflow-hidden mb-2 relative">
+      <div className="h-[400px] sm:h-[500px] md:h-[600px] w-full border rounded overflow-hidden mb-2 relative">
         <MapContainer center={mapCenter} zoom={mapZoom} className="h-full w-full" key={`${mapCenter[0]}-${mapCenter[1]}-${mapZoom}`}>
           <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap contributors" />
           <ClickHandler onClick={handleAddPoint} onAnchor={setAnchorLatLng} eraseMode={eraseMode} onEraseAtLatLng={(latlng)=>{
@@ -779,22 +780,22 @@ export default function MapPolygonEditor({ form, setForm, polygons }) {
           )}
           <ExistingPolygons polygons={polygons} selectedId={selectedId} setSelectedId={setSelectedId} />
         </MapContainer>
-        <div className="absolute top-2 right-2 bg-white shadow rounded p-3 flex flex-col space-y-2 min-w-[220px] max-h-[580px] overflow-y-auto">
+        <div className="absolute top-2 right-2 bg-white shadow rounded p-2 sm:p-3 flex flex-col space-y-2 w-[180px] sm:w-auto sm:min-w-[220px] max-h-[380px] sm:max-h-[580px] overflow-y-auto z-[1000]">
           <div className="border-b pb-2 mb-2">
-            <label className="flex items-center space-x-2 text-sm font-semibold">
-              <input type="checkbox" checked={autoCreateMode} onChange={() => setAutoCreateMode(!autoCreateMode)} className="w-4 h-4" />
+            <label className="flex items-center space-x-2 text-xs sm:text-sm font-semibold">
+              <input type="checkbox" checked={autoCreateMode} onChange={() => setAutoCreateMode(!autoCreateMode)} className="w-3 h-3 sm:w-4 sm:h-4" />
               <span className={autoCreateMode ? "text-green-600" : "text-gray-600"}>Auto Create Mode</span>
             </label>
-            <p className="text-xs text-gray-500 mt-1">{autoCreateMode ? "Click boundaries to auto-create polygons" : "Manual polygon creation"}</p>
+            <p className="text-[10px] sm:text-xs text-gray-500 mt-1">{autoCreateMode ? "Click boundaries to auto-create polygons" : "Manual polygon creation"}</p>
           </div>
           <div className="space-y-2">
-            <button onClick={() => setAutoCreateMode(!autoCreateMode)} className={`w-full text-xs px-3 py-2 rounded ${autoCreateMode ? "bg-green-100 text-green-600 hover:bg-green-200" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>{autoCreateMode ? "Disable Auto Create" : "Enable Auto Create"}</button>
-            <button onClick={handleReset} className="w-full text-xs px-3 py-2 bg-red-100 text-red-600 rounded hover:bg-red-200">Reset Polygon</button>
+            <button onClick={() => setAutoCreateMode(!autoCreateMode)} className={`w-full text-[10px] sm:text-xs px-2 sm:px-3 py-1 sm:py-2 rounded ${autoCreateMode ? "bg-green-100 text-green-600 hover:bg-green-200" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>{autoCreateMode ? "Disable Auto Create" : "Enable Auto Create"}</button>
+            <button onClick={handleReset} className="w-full text-[10px] sm:text-xs px-2 sm:px-3 py-1 sm:py-2 bg-red-100 text-red-600 rounded hover:bg-red-200">Reset Polygon</button>
             {selectedState && (
-              <button onClick={() => { const location = INDIA_LOCATIONS[selectedState]; if (location) { setMapCenter([location.lat, location.lng]); setMapZoom(location.zoom); } }} className="w-full text-xs px-3 py-2 bg-blue-100 text-blue-600 rounded hover:bg-blue-200">Center on {selectedState}</button>
+              <button onClick={() => { const location = INDIA_LOCATIONS[selectedState]; if (location) { setMapCenter([location.lat, location.lng]); setMapZoom(location.zoom); } }} className="w-full text-[10px] sm:text-xs px-2 sm:px-3 py-1 sm:py-2 bg-blue-100 text-blue-600 rounded hover:bg-blue-200">Center on {selectedState}</button>
             )}
           </div>
-          <div className="text-xs text-gray-600 border-t pt-2">
+          <div className="text-[10px] sm:text-xs text-gray-600 border-t pt-2">
             <div className="font-semibold mb-1">Statistics:</div>
             <div className="space-y-1">
               <div className="flex items-center justify-between"><span>Polygon Points:</span><span className="font-medium">{polygon.length}</span></div>
@@ -804,10 +805,10 @@ export default function MapPolygonEditor({ form, setForm, polygons }) {
       </div>
 
       <div className="mb-2">
-        <label className="block text-sm font-medium text-gray-700 mb-1">Polygon Coordinates (Lat, Lng format)</label>
-        <textarea placeholder="[[26.8467,80.9462],[26.9467,80.8462]]" value={form.polygon} onChange={(e) => setForm({ ...form, polygon: e.target.value })} className="w-full border border-gray-300 p-3 rounded font-mono text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500" rows={4} />
+        <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Polygon Coordinates (Lat, Lng format)</label>
+        <textarea placeholder="[[26.8467,80.9462],[26.9467,80.8462]]" value={form.polygon} onChange={(e) => setForm({ ...form, polygon: e.target.value })} className="w-full border border-gray-300 p-2 sm:p-3 rounded font-mono text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500" rows={3} />
         {polygon.length > 0 && (
-          <div className="text-xs text-gray-500 mt-1">Current polygon has {polygon.length} points.{polygon.length >= 3 ? " ✓ Valid polygon" : " Need at least 3 points"}</div>
+          <div className="text-[10px] sm:text-xs text-gray-500 mt-1">Current polygon has {polygon.length} points.{polygon.length >= 3 ? " ✓ Valid polygon" : " Need at least 3 points"}</div>
         )}
       </div>
     </div>

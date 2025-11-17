@@ -51,7 +51,7 @@ const RestaurantPendingList = () => {
         typeof item?.payout_amt === "number" ? item.payout_amt.toFixed(2) : "-",
       status: (
         <span
-          className={`px-2 py-1 rounded text-sm font-medium ${
+          className={`px-1.5 sm:px-2 py-0.5 sm:py-1 rounded text-[10px] sm:text-xs md:text-sm font-medium ${
             statusText.toLowerCase() === "failed"
               ? "bg-red-100 text-red-700"
               : statusText.toLowerCase() === "pending"
@@ -245,25 +245,25 @@ const RestaurantPendingList = () => {
   };
 
   return (
-    <div className="page">
-      <div className="page-header mb-7 flex flex-wrap justify-between items-center gap-4">
-        <h1 className="text-2xl font-semibold">Restaurant Payment Dues</h1>
+    <div className="page px-3 sm:px-4 md:px-6 py-4 sm:py-6">
+      <div className="page-header mb-4 sm:mb-6 md:mb-7 flex flex-col sm:flex-row flex-wrap justify-between items-start sm:items-center gap-3 sm:gap-4">
+        <h1 className="text-lg sm:text-xl md:text-2xl font-semibold text-gray-900">Restaurant Payment Dues</h1>
         {hasPermission(
           userPermissions,
           "Restaurant Payable",
           "restaurant_payable_update"
         ) && (
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col xs:flex-row items-stretch xs:items-center gap-2 sm:gap-3 w-full sm:w-auto">
             <button
               onClick={openFilePicker}
-              className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 shadow-sm"
+              className="px-3 sm:px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 active:bg-blue-800 shadow-sm transition text-xs sm:text-sm touch-manipulation"
               disabled={loading}
             >
               Import Excel
             </button>
             <button
               onClick={handleExportExcel}
-              className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 shadow-sm"
+              className="px-3 sm:px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 active:bg-green-800 shadow-sm transition text-xs sm:text-sm touch-manipulation"
               disabled={loading || !rawList.length}
             >
               Export Excel
@@ -281,90 +281,109 @@ const RestaurantPendingList = () => {
       />
 
       {error && (
-        <div className="mb-4 text-red-600 bg-red-50 border border-red-200 p-3 rounded">
+        <div className="mb-4 text-red-600 bg-red-50 border border-red-200 p-3 sm:p-4 rounded-lg text-xs sm:text-sm">
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="bg-white shadow-md rounded-lg p-6">Loading...</div>
+        <div className="bg-white shadow-md rounded-lg p-4 sm:p-6 text-center">
+          <div className="animate-spin rounded-full h-10 w-10 sm:h-12 sm:w-12 border-b-2 border-green-600 mx-auto"></div>
+          <p className="mt-3 sm:mt-4 text-gray-600 text-xs sm:text-sm">Loading payments...</p>
+        </div>
       ) : (
         <Table headers={headers} data={rows} rowKey={"_id"} className="" />
       )}
 
       {/* Modal for preview */}
       {isModalOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
-          <div className="bg-white rounded-lg shadow-lg w-[95%] md:w-[80%] lg:w-[70%] max-h-[90vh] overflow-y-auto p-6">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-semibold">Payment Review Sheet</h2>
+        <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50 p-3 sm:p-4">
+          <div className="bg-white rounded-lg shadow-lg w-full max-w-[95%] sm:max-w-[90%] md:max-w-[85%] lg:max-w-[75%] xl:max-w-[70%] max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 bg-white z-10 flex justify-between items-center p-3 sm:p-4 md:p-6 border-b border-gray-200">
+              <h2 className="text-base sm:text-lg md:text-xl font-semibold text-gray-900">Payment Review Sheet</h2>
               <button
                 onClick={closeModal}
-                className="text-gray-600 hover:text-black text-xl"
+                className="text-gray-600 hover:text-gray-900 text-xl sm:text-2xl w-8 h-8 flex items-center justify-center touch-manipulation"
               >
                 ✕
               </button>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="table-auto w-full text-left border">
-                <thead>
-                  <tr className=" bg-green-600 text-white rounded hover:bg-green-700">
-                    {importPreview.headers.map((h) => (
-                      <th
-                        key={h}
-                        className="px-3 py-2 border-b text-sm font-medium"
-                      >
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {importPreview.rows.map((r, idx) => {
-                    const status = (r.Status || "").toLowerCase();
-                    const isPaid = status === "success" || status === "paid";
-                    const invalid =
-                      isPaid &&
-                      (!r.UTR ||
-                        r.UTR.trim() === "" ||
-                        !r["Transaction Id"] ||
-                        r["Transaction Id"].trim() === "");
-                    return (
-                      <tr
-                        key={idx}
-                        className={`odd:bg-white even:bg-gray-50 ${
-                          invalid ? "bg-red-100" : ""
-                        }`}
-                      >
-                        {importPreview.headers.map((h) => (
-                          <td
-                            key={h}
-                            className="px-3 py-2 border-b text-sm whitespace-nowrap"
-                          >
-                            {String(r[h])}
-                          </td>
-                        ))}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+            <div className="p-3 sm:p-4 md:p-6">
+              <div className="overflow-x-auto -mx-3 sm:-mx-4 md:-mx-6 px-3 sm:px-4 md:px-6">
+                <table className="table-auto w-full text-left border border-gray-200">
+                  <thead>
+                    <tr className="bg-green-600 text-white">
+                      {importPreview.headers.map((h) => (
+                        <th
+                          key={h}
+                          className="px-2 sm:px-3 py-2 sm:py-2.5 border-b border-green-700 text-[10px] sm:text-xs md:text-sm font-medium whitespace-nowrap"
+                        >
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {importPreview.rows.map((r, idx) => {
+                      const status = (r.Status || "").toLowerCase();
+                      const isPaid = status === "success" || status === "paid";
+                      const invalid =
+                        isPaid &&
+                        (!r.UTR ||
+                          r.UTR.trim() === "" ||
+                          !r["Transaction Id"] ||
+                          r["Transaction Id"].trim() === "");
+                      return (
+                        <tr
+                          key={idx}
+                          className={`transition ${
+                            invalid
+                              ? "bg-red-50 hover:bg-red-100"
+                              : "odd:bg-white even:bg-gray-50 hover:bg-gray-100"
+                          }`}
+                        >
+                          {importPreview.headers.map((h) => (
+                            <td
+                              key={h}
+                              className="px-2 sm:px-3 py-2 border-b border-gray-200 text-[10px] sm:text-xs md:text-sm whitespace-nowrap"
+                            >
+                              {String(r[h])}
+                            </td>
+                          ))}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {importPreview.rows.some((r) => {
+                const status = (r.Status || "").toLowerCase();
+                const isPaid = status === "success" || status === "paid";
+                return isPaid && (!r.UTR || r.UTR.trim() === "" || !r["Transaction Id"] || r["Transaction Id"].trim() === "");
+              }) && (
+                <div className="mt-3 sm:mt-4 p-2 sm:p-3 bg-red-50 border border-red-200 rounded-lg">
+                  <p className="text-red-700 text-[10px] sm:text-xs md:text-sm font-medium">
+                    ⚠ Warning: Some rows with &ldquo;Success/Paid&rdquo; status are missing UTR or Transaction ID (highlighted in red)
+                  </p>
+                </div>
+              )}
             </div>
 
-            <div className="mt-4 flex justify-end gap-3">
+            <div className="sticky bottom-0 bg-white border-t border-gray-200 p-3 sm:p-4 md:p-6 flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3">
               <button
                 onClick={closeModal}
-                className="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400"
+                className="w-full sm:w-auto px-3 sm:px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 active:bg-gray-400 transition text-xs sm:text-sm font-medium touch-manipulation"
               >
                 Cancel
               </button>
               <button
                 onClick={handleUploadToServer}
-                className="px-4 py-2 rounded bg-green-600 text-white hover:bg-green-700"
+                className="w-full sm:w-auto px-3 sm:px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 active:bg-green-800 transition text-xs sm:text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed touch-manipulation"
                 disabled={loading}
               >
-                Submit
+                {loading ? "Uploading..." : "Submit"}
               </button>
             </div>
           </div>

@@ -165,45 +165,65 @@ const Dashboard = () => {
       name: "Order ID",
       selector: (row) => row.id, // 🔄 changed from row.order_id to row.id
       sortable: true,
+      wrap: true,
+      minWidth: "100px",
     },
     {
       name: "Order Type",
       selector: (row) => row.order_type || "N/A",
       sortable: true,
+      wrap: true,
+      minWidth: "100px",
+      omit: window.innerWidth < 768,
     },
     {
       name: "Customer Name",
       selector: (row) => row.customer || "N/A",
       sortable: true,
+      wrap: true,
+      minWidth: "120px",
     },
     {
-      name: "Disatance (Km)",
+      name: "Distance (Km)",
       selector: (row) => row.distance || "0.00",
+      wrap: true,
+      minWidth: "90px",
+      omit: window.innerWidth < 640,
     },
     {
       name: "Amount (₹)",
       selector: (row) => row.amount?.toFixed(2) || "0.00",
+      wrap: true,
+      minWidth: "100px",
     },
     {
       name: "Date",
       selector: (row) => row.date,
+      wrap: true,
+      minWidth: "100px",
+      omit: window.innerWidth < 1024,
     },
     {
-      name: "Payment Method",
+      name: "Payment",
       selector: (row) => row.payment_mode,
       sortable: true,
+      wrap: true,
+      minWidth: "100px",
+      omit: window.innerWidth < 768,
     },
     {
       name: "Status",
       selector: (row) => row.status,
       sortable: true,
+      wrap: true,
+      minWidth: "100px",
     },
     {
       name: "Actions",
       cell: (row) => (
         <a
           href={`/orders/view/${row._id}`}
-          className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded-md text-xs font-medium shadow text-center"
+          className="bg-blue-500 hover:bg-blue-600 text-white px-2 sm:px-3 py-1 rounded-md text-xs font-medium shadow text-center inline-block"
           target="_blank"
         >
           View
@@ -212,17 +232,18 @@ const Dashboard = () => {
       ignoreRowClick: true,
       allowOverflow: true,
       button: true,
+      minWidth: "80px",
     },
   ];
 
   return (
-    <div className="p-6">
-      <h2 className="text-3xl font-bold mb-6">Dashboard</h2>
+    <div className="p-4 sm:p-6">
+      <h2 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6">Dashboard</h2>
 
       {/* Filter */}
       <div className="mb-4">
         <select
-          className="border rounded px-3 py-2"
+          className="w-full sm:w-auto border rounded px-3 py-2 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-green-500"
           value={filterType}
           onChange={(e) => setFilterType(e.target.value)}
         >
@@ -237,27 +258,27 @@ const Dashboard = () => {
       </div>
 
       {filterType === "Custom Date" && (
-        <div className="flex gap-4 mb-4">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-4">
           <input
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="border px-3 py-2 rounded"
+            className="w-full sm:w-auto border px-3 py-2 rounded text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-green-500"
           />
           <input
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className="border px-3 py-2 rounded"
+            className="w-full sm:w-auto border px-3 py-2 rounded text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-green-500"
           />
         </div>
       )}
       {filterType === "Custom Month" && (
-        <div className="flex gap-4 mb-4">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-4">
           <select
             value={customMonth}
             onChange={(e) => setCustomMonth(parseInt(e.target.value))}
-            className="border px-3 py-2 rounded"
+            className="w-full sm:w-auto border px-3 py-2 rounded text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-green-500"
           >
             {Array.from({ length: 12 }, (_, i) => (
               <option key={i} value={i}>
@@ -269,7 +290,7 @@ const Dashboard = () => {
           <select
             value={customYear}
             onChange={(e) => setCustomYear(parseInt(e.target.value))}
-            className="border px-3 py-2 rounded"
+            className="w-full sm:w-auto border px-3 py-2 rounded text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-green-500"
           >
             {Array.from({ length: 10 }, (_, i) => {
               const year = new Date().getFullYear() - i;
@@ -284,7 +305,7 @@ const Dashboard = () => {
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-4 sm:mb-6">
         <StatCard
           label="Active Riders"
           icon={<Truck />}
@@ -314,16 +335,16 @@ const Dashboard = () => {
       </div>
 
       {/* Sales Chart */}
-      <div className="bg-white p-4 md:p-6 rounded-lg shadow-md mb-6">
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
-          <h4 className="font-semibold text-xl text-gray-800">
+      <div className="bg-white p-4 md:p-6 rounded-lg shadow-md mb-4 sm:mb-6">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
+          <h4 className="font-semibold text-lg sm:text-xl text-gray-800">
             Sales Analytics - {filterType}
           </h4>
 
-          <div className="flex gap-2 bg-gray-100 p-1 rounded-lg">
+          <div className="flex gap-2 bg-gray-100 p-1 rounded-lg w-full sm:w-auto">
             <button
               onClick={() => setChartType("line")}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
+              className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
                 chartType === "line"
                   ? "bg-white text-green-600 shadow-sm"
                   : "text-gray-600 hover:text-gray-800"
@@ -333,7 +354,7 @@ const Dashboard = () => {
             </button>
             <button
               onClick={() => setChartType("bar")}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
+              className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
                 chartType === "bar"
                   ? "bg-white text-green-600 shadow-sm"
                   : "text-gray-600 hover:text-gray-800"
@@ -344,25 +365,31 @@ const Dashboard = () => {
           </div>
         </div>
 
-        <ResponsiveContainer width="100%" height={350}>
+        <ResponsiveContainer width="100%" height={300} className="sm:!h-[350px]">
           {chartType === "line" ? (
             <LineChart data={filteredChartData}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
               <XAxis
                 dataKey="name"
                 stroke="#6b7280"
-                style={{ fontSize: "12px" }}
+                style={{ fontSize: "10px" }}
+                tick={{ fontSize: 10 }}
+                angle={-45}
+                textAnchor="end"
+                height={60}
               />
               <YAxis
                 yAxisId="left"
                 stroke="#6b7280"
-                style={{ fontSize: "12px" }}
+                style={{ fontSize: "10px" }}
+                tick={{ fontSize: 10 }}
               />
               <YAxis
                 yAxisId="right"
                 orientation="right"
                 stroke="#6b7280"
-                style={{ fontSize: "12px" }}
+                style={{ fontSize: "10px" }}
+                tick={{ fontSize: 10 }}
               />
               <Tooltip
                 contentStyle={{
@@ -400,18 +427,24 @@ const Dashboard = () => {
               <XAxis
                 dataKey="name"
                 stroke="#6b7280"
-                style={{ fontSize: "12px" }}
+                style={{ fontSize: "10px" }}
+                tick={{ fontSize: 10 }}
+                angle={-45}
+                textAnchor="end"
+                height={60}
               />
               <YAxis
                 yAxisId="left"
                 stroke="#6b7280"
-                style={{ fontSize: "12px" }}
+                style={{ fontSize: "10px" }}
+                tick={{ fontSize: 10 }}
               />
               <YAxis
                 yAxisId="right"
                 orientation="right"
                 stroke="#6b7280"
-                style={{ fontSize: "12px" }}
+                style={{ fontSize: "10px" }}
+                tick={{ fontSize: 10 }}
               />
               <Tooltip
                 contentStyle={{
@@ -441,39 +474,54 @@ const Dashboard = () => {
         </ResponsiveContainer>
       </div>
       <div className="bg-white shadow-md rounded-lg overflow-hidden">
-        <h4 className="font-semibold mb-2">Recent Orders</h4>
-        <DataTable
-          columns={columns}
-          data={recentOrders}
-          // progressPending={loading}
-          pagination
-          paginationPerPage={25}
-          highlightOnHover
-          noDataComponent={
-            <div className="py-4 text-gray-600">No Recent Order found</div>
-          }
-          paginationRowsPerPageOptions={[10, 25, 50]}
-          paginationComponentOptions={{
-            rowsPerPageText: "Rows per page:",
-            rangeSeparatorText: "of",
-          }}
-          customStyles={{
-            rows: {
-              style: {
-                borderBottom: "1px solid #e5e7eb",
-                fontSize: 14,
+        <h4 className="font-semibold text-lg sm:text-xl mb-3 sm:mb-4 px-4 pt-4">Recent Orders</h4>
+        <div className="overflow-x-auto">
+          <DataTable
+            columns={columns}
+            data={recentOrders}
+            // progressPending={loading}
+            pagination
+            paginationPerPage={25}
+            highlightOnHover
+            responsive
+            noDataComponent={
+              <div className="py-4 text-gray-600">No Recent Order found</div>
+            }
+            paginationRowsPerPageOptions={[10, 25, 50]}
+            paginationComponentOptions={{
+              rowsPerPageText: "Rows per page:",
+              rangeSeparatorText: "of",
+            }}
+            customStyles={{
+              rows: {
+                style: {
+                  borderBottom: "1px solid #e5e7eb",
+                  fontSize: "12px",
+                  minHeight: "48px",
+                },
               },
-            },
-            headRow: {
-              style: {
-                fontWeight: 500,
-                fontSize: 14,
-                color: "#fff",
-                backgroundColor: "green",
+              headRow: {
+                style: {
+                  fontWeight: 500,
+                  fontSize: "12px",
+                  color: "#fff",
+                  backgroundColor: "green",
+                  minHeight: "48px",
+                },
               },
-            },
-          }}
-        />
+              cells: {
+                style: {
+                  padding: "8px 12px",
+                },
+              },
+              headCells: {
+                style: {
+                  padding: "8px 12px",
+                },
+              },
+            }}
+          />
+        </div>
       </div>
     </div>
   );

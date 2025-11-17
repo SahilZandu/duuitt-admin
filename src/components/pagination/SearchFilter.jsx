@@ -10,8 +10,8 @@ const SearchFilter = ({setSearchValue,searchValue}) => {
                 type="search"
                 name="search"
                 id="search"
-                className="table-data-search p-2 border rounded-md w-48 focus:outline-none focus:ring focus:border-blue-300"
-                placeholder="Search"
+                className="table-data-search p-2 border rounded-md w-full sm:w-48 md:w-56 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                placeholder="Search..."
                 value={searchValue}
                 onChange={handleInputChange}
             />
