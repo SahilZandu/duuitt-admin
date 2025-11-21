@@ -86,6 +86,31 @@ const WalletDetails = () => {
     return total + (tx.admin_commission_amount || 0);
   }, 0);
 
+  // Calculate earnings by time periods
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfWeek = new Date(startOfToday);
+  startOfWeek.setDate(startOfToday.getDate() - startOfToday.getDay());
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const startOfYear = new Date(now.getFullYear(), 0, 1);
+
+  const calculateEarnings = (startDate) => {
+    return allTransactions
+      .filter((tx) => {
+        const txDate = new Date(tx.timestamp || tx.created_at);
+        return tx.type === "credit-earning" && tx.amount > 0 && txDate >= startDate;
+      })
+      .reduce((sum, tx) => sum + (tx.amount || 0), 0);
+  };
+
+  const todayEarnings = calculateEarnings(startOfToday);
+  const weekEarnings = calculateEarnings(startOfWeek);
+  const monthEarnings = calculateEarnings(startOfMonth);
+  const yearEarnings = calculateEarnings(startOfYear);
+  const overallEarnings = allTransactions
+    .filter((tx) => tx.type === "credit-earning" && tx.amount > 0)
+    .reduce((sum, tx) => sum + (tx.amount || 0), 0);
+
   const dayWiseData = allTransactions.reduce((acc, tx) => {
     const date = new Date(tx.timestamp || tx.created_at).toDateString();
     if (!acc[date]) {
@@ -392,6 +417,55 @@ const WalletDetails = () => {
               </div>
               <div className="text-base sm:text-lg md:text-xl font-semibold text-indigo-600">
                 {allTransactions.length}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Earnings Summary */}
+        <div className="p-3 sm:p-4 md:p-6 bg-white rounded-lg shadow-sm mb-4 sm:mb-6">
+          <h2 className="text-sm sm:text-base md:text-lg font-semibold text-gray-800 mb-3 sm:mb-4">
+            Earnings Summary
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 sm:gap-3 md:gap-4">
+            <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 p-3 sm:p-4 rounded-lg border border-emerald-200">
+              <div className="text-[10px] sm:text-xs font-medium text-gray-600 mb-1">
+                Today
+              </div>
+              <div className="text-base sm:text-lg md:text-xl font-semibold text-emerald-600 break-words">
+                ₹{todayEarnings.toFixed(2)}
+              </div>
+            </div>
+            <div className="bg-gradient-to-br from-cyan-50 to-cyan-100 p-3 sm:p-4 rounded-lg border border-cyan-200">
+              <div className="text-[10px] sm:text-xs font-medium text-gray-600 mb-1">
+                This Week
+              </div>
+              <div className="text-base sm:text-lg md:text-xl font-semibold text-cyan-600 break-words">
+                ₹{weekEarnings.toFixed(2)}
+              </div>
+            </div>
+            <div className="bg-gradient-to-br from-teal-50 to-teal-100 p-3 sm:p-4 rounded-lg border border-teal-200">
+              <div className="text-[10px] sm:text-xs font-medium text-gray-600 mb-1">
+                This Month
+              </div>
+              <div className="text-base sm:text-lg md:text-xl font-semibold text-teal-600 break-words">
+                ₹{monthEarnings.toFixed(2)}
+              </div>
+            </div>
+            <div className="bg-gradient-to-br from-sky-50 to-sky-100 p-3 sm:p-4 rounded-lg border border-sky-200">
+              <div className="text-[10px] sm:text-xs font-medium text-gray-600 mb-1">
+                This Year
+              </div>
+              <div className="text-base sm:text-lg md:text-xl font-semibold text-sky-600 break-words">
+                ₹{yearEarnings.toFixed(2)}
+              </div>
+            </div>
+            <div className="bg-gradient-to-br from-violet-50 to-violet-100 p-3 sm:p-4 rounded-lg border border-violet-200">
+              <div className="text-[10px] sm:text-xs font-medium text-gray-600 mb-1">
+                Overall
+              </div>
+              <div className="text-base sm:text-lg md:text-xl font-semibold text-violet-600 break-words">
+                ₹{overallEarnings.toFixed(2)}
               </div>
             </div>
           </div>
